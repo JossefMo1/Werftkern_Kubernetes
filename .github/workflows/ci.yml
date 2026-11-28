@@ -247,7 +247,7 @@ jobs:
         run: |
           mkdir -p vm-evidence
           # Explicit allowlist: never recursively upload /root, /etc, PKI or backups.
-          for f in ubuntu-vm-result.json version.txt docker-version.txt etcd-version.txt doctor.txt dashboard.html dashboard-state.json config.backup.sha256 container-ids-before-process-failure.txt container-ids-after-process-failure.txt restore-source-cluster-id.txt restore-target-cluster-id.txt restore-target-empty.json restore-status-paused.json restore-status-after-resume.json restore-new-identity.json; do
+          for f in ubuntu-vm-result.json version.txt docker-version.txt etcd-version.txt doctor.txt dashboard.html dashboard-state.json config.backup.sha256 container-ids-before-process-failure.txt container-ids-after-process-failure.txt restore-source-cluster-id.txt restore-target-cluster-id.txt restore-target-empty.json restore-status-paused.json restore-status-after-resume.json restore-new-identity.json restore-failure-diagnostics.txt; do
             if sudo test -f "/var/tmp/werftkern-e2e/$f"; then
               sudo cp "/var/tmp/werftkern-e2e/$f" vm-evidence/
             fi
