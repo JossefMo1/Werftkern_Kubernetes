@@ -487,7 +487,7 @@ type DemoMetadata struct {
 // Demo images are package inputs, not an unbounded image-import API. Keep the
 // local worker's automatic Docker load bounded even when an operator points the
 // agent at a custom archive. The packaged demo is far smaller than this cap;
- // the limit prevents accidental or hostile multi-hundred-megabyte imports from
+// the limit prevents accidental or hostile multi-hundred-megabyte imports from
 // consuming the host's I/O and Docker daemon budget.
 const maxDemoArchiveBytes = 256 << 20
 
