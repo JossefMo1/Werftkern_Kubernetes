@@ -157,6 +157,34 @@ func pairFiles(dir string, p pki.Pair, service bool) error {
 	}
 	return write(filepath.Join(dir, "client.key"), p.Key, service)
 }
+// ensureDataRoot recreates the package data root after a destructive identity
+// reset. MkdirAll on a missing child would otherwise leave /var/lib/werftkern
+// owned by root with mode 0700, preventing the wk-runtime etcd service from
+// traversing its new data directory. Symlinks and non-directories are rejected
+// at this privileged boundary.
+func ensureDataRoot(path string) error {
+	if strings.TrimSpace(path) == "" {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.MkdirAll(path, 0755); err != nil {
+			return err
+		}
+		info, err = os.Lstat(path)
+	}
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err = os.Chmod(path, 0755); err != nil {
+		return err
+	}
+	return os.Chown(path, 0, 0)
+}
+
 func material(p Progress) error {
 	// This function is only called before setup.json exists. Persisted installations
 	// are resumed, never silently assigned a fresh cluster identity or CA.
@@ -240,6 +268,9 @@ func material(p Progress) error {
 	etcdClient := config.Client{Server: "https://127.0.0.1:23791", CA: config.Directory + "/etcd-client-pki/ca.crt", Cert: config.Directory + "/etcd-client-pki/client.crt", Key: config.Directory + "/etcd-client-pki/client.key", ClusterID: p.ClusterID}
 	cc := config.Control{Client: controlClient, Listen: net.JoinHostPort(p.Address, "7443"), Etcd: etcdClient, DataDir: config.Data + "/control", VaultKey: config.Data + "/control/vault.key"}
 	if e = jsonFile(config.Directory+"/control.json", cc, true); e != nil {
+		return e
+	}
+	if e = ensureDataRoot(config.Data); e != nil {
 		return e
 	}
 	for _, dir := range []string{config.Data + "/control", config.Data + "/etcd"} {
