@@ -95,6 +95,12 @@ func allocationSpecMatchesWorkload(spec Spec, generation int64, w *Workload) boo
 		return Hash(spec) == Hash(w.Spec)
 	}
 	if generation < w.Generation {
+		// Lifecycle-only mutations (pause/resume) advance the generation without
+		// changing the workload spec. Keep allocations on that exact spec valid
+		// while they drain; changed specs still require an explicit history entry.
+		if Hash(spec) == Hash(w.Spec) {
+			return true
+		}
 		for _, historical := range w.History {
 			if Hash(spec) == Hash(historical) {
 				return true
