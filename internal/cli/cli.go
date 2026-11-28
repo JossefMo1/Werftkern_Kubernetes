@@ -484,16 +484,31 @@ type DemoMetadata struct {
 	Compiler      string `json:"compiler"`
 }
 
+// Demo images are package inputs, not an unbounded image-import API. Keep the
+// local worker's automatic Docker load bounded even when an operator points the
+// agent at a custom archive. The packaged demo is far smaller than this cap;
+ // the limit prevents accidental or hostile multi-hundred-megabyte imports from
+// consuming the host's I/O and Docker daemon budget.
+const maxDemoArchiveBytes = 256 << 20
+
 func verifyDemoArchive(path string) error {
 	m, e := config.Load[DemoMetadata](filepath.Join(filepath.Dir(path), "demo.json"))
 	if e != nil {
 		return e
+	}
+	imageDigest := strings.TrimPrefix(m.Image, "sha256:")
+	if len(m.Image) != len("sha256:")+64 || !strings.HasPrefix(m.Image, "sha256:") || !model.ValidSHA256(imageDigest) || !model.ValidSHA256(m.ArchiveSHA256) {
+		return errors.New("PACKAGED_DEMO_METADATA_INVALID")
 	}
 	f, e := safefile.OpenRead(path)
 	if e != nil {
 		return e
 	}
 	defer f.Close()
+	st, e := f.Stat()
+	if e != nil || !st.Mode().IsRegular() || st.Size() < 1 || st.Size() > maxDemoArchiveBytes {
+		return errors.New("PACKAGED_DEMO_ARCHIVE_SIZE_INVALID")
+	}
 	h := sha256.New()
 	if _, e = io.Copy(h, f); e != nil {
 		return e
