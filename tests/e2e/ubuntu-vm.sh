@@ -227,6 +227,65 @@ fi
 grep -q -- 'RESTORE_REQUIRES_A_NEW_CLUSTER_IDENTITY' "$private/restore-same-cluster.log"
 restore_after="$(werft status --json | python3 -c 'import json,sys;s=json.load(sys.stdin)["workloads"]["demo"];print("{}:{}:{}".format(s["generation"],s["phase"],s.get("paused", False)))')"
 [[ "$restore_before" == "$restore_after" ]]
+stage=positive-data-loss-and-restore
+source_cluster="$cluster"
+printf '%s\n' "$source_cluster" > "$out/restore-source-cluster-id.txt"
+# Simulate loss of the original single-host identity and state. The disposable
+# runner is the only target; preserve the source material below the private
+# directory solely for inspection if the test fails. No source key/config is
+# uploaded as evidence.
+systemctl stop werftkern-agent.service werftkern-control.service werftkern-etcd.service
+old_ids="$(docker ps -aq --filter "label=$filter")"
+if [[ -n "$old_ids" ]]; then
+ docker rm -f $old_ids >/dev/null
+fi
+mv /etc/werftkern "$private/source-etc"
+mv /var/lib/werftkern "$private/source-var"
+werft setup --name restored-e2e --address "$address"
+target_cluster="$(werft status --json | python3 -c 'import sys,json;print(json.load(sys.stdin)["clusterId"])')"
+[[ -n "$target_cluster" && "$target_cluster" != "$source_cluster" ]]
+printf '%s\n' "$target_cluster" > "$out/restore-target-cluster-id.txt"
+filter="org.werftkern.runtime.cluster=$target_cluster"
+werft status --json > "$out/restore-target-empty.json"
+python3 - "$out/restore-target-empty.json" <<'PY'
+import json,sys
+state=json.load(open(sys.argv[1]))
+assert state["clusterId"]
+assert not state["workloads"] and not state["allocations"] and not state["secrets"]
+PY
+werft backup restore --file "$private/config.backup" --key-file "$private/backup.key" --target-cluster "$target_cluster"
+werft status --json > "$out/restore-status-paused.json"
+python3 - "$out/restore-status-paused.json" "$target_cluster" <<'PY'
+import json,sys
+state=json.load(open(sys.argv[1]))
+assert state["clusterId"] == sys.argv[2]
+workload=state["workloads"]["demo"]
+assert workload["paused"] is True and workload["phase"] == "paused"
+assert workload["reason"] == "RESTORED_PAUSED_REVIEW_SOURCE_FENCING_AND_NODE_SELECTORS"
+assert not state["allocations"]
+PY
+stage=positive-restore-resume
+werft resume demo
+werft wait demo --timeout 120s
+assert_state 2
+probe
+werft status --json > "$out/restore-status-after-resume.json"
+python3 - "$out/restore-status-after-resume.json" "$target_cluster" "$source_cluster" <<'PY'
+import json,sys
+state=json.load(open(sys.argv[1]))
+assert state["clusterId"] == sys.argv[2] != sys.argv[3]
+workload=state["workloads"]["demo"]
+assert workload["paused"] is False and workload["phase"] == "ready"
+allocations=[a for a in state["allocations"].values() if a["desired"] == "run"]
+assert len(allocations) == 2 and all(a["phase"] == "ready" for a in allocations)
+PY
+python3 - "$out/restore-source-cluster-id.txt" "$out/restore-target-cluster-id.txt" <<'PY'
+import json,pathlib,sys
+source=pathlib.Path(sys.argv[1]).read_text().strip()
+target=pathlib.Path(sys.argv[2]).read_text().strip()
+assert source and target and source != target
+pathlib.Path(sys.argv[2].replace("restore-target-cluster-id.txt", "restore-new-identity.json")).write_text(json.dumps({"sourceClusterId":source,"targetClusterId":target,"restoredPaused":True,"resumedReady":True},indent=2)+"\n")
+PY
 stage=pause
 werft pause demo
 for _ in $(seq 1 120); do

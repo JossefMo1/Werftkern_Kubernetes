@@ -77,9 +77,27 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
         ):
             self.assertIn(value, self.script)
 
+    def test_script_exercises_positive_restore_on_new_identity(self):
+        for value in (
+            "stage=positive-data-loss-and-restore",
+            "mv /etc/werftkern",
+            "mv /var/lib/werftkern",
+            "RESTORED_PAUSED_REVIEW_SOURCE_FENCING_AND_NODE_SELECTORS",
+            "restore-status-paused.json",
+            "stage=positive-restore-resume",
+            "restore-status-after-resume.json",
+            "restore-new-identity.json",
+            "sourceClusterId",
+            "targetClusterId",
+        ):
+            self.assertIn(value, self.script)
+
     def test_workflow_allowlists_only_non_secret_live_evidence(self):
         workflow = self.workflow
         self.assertIn("dashboard.html dashboard-state.json config.backup.sha256", workflow)
+        self.assertIn("restore-source-cluster-id.txt restore-target-cluster-id.txt", workflow)
+        self.assertIn("restore-status-paused.json restore-status-after-resume.json", workflow)
+        self.assertIn("restore-new-identity.json", workflow)
         self.assertNotIn("private/config.backup", workflow)
 
 
