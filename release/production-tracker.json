@@ -35,9 +35,9 @@
     "summary": "PR #551 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551) wurde nach erfolgreichen automatisierten Checks als 0c476715554ebcd9056b2c25ac8ec749da8a455c in main übernommen. Der explizit markierte Main-Lauf 46196419946 führte den unveränderten Source-/Paketpfad auf Ubuntu 24.04.5 amd64 aus: Installation, Docker-/etcd-Lifecycle, mTLS, Controller/Worker, Workload-Recovery nach Dienst-/Docker-/etcd-Neustarts, Secret-Mount, verschlüsseltes Backup, fail-closed Same-Cluster-Restore und Cleanup bestanden live. Die veröffentlichte VM-Evidenz ist an Source-Commit, Workflow und Paket gebunden (Real-vm Job 141139106381; Artifact actual-ubuntu-vm-evidence Digest sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7e76ab7). Dashboard-UI-Prüfung, Prozessfehler-Simulation, positiver Datenverlust-/Restore-Lauf, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go."
   },
   "nextAction": {
-    "id": "E2E-N02-SINGLE-HOST-CONTINUATION",
+    "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
-    "status": "live-ubuntu-e2e-passed-partial-gates-open",
+    "status": "in-progress",
     "summary": "Der exakte Main-Commit 0c476715554ebcd9056b2c25ac8ec749da8a455c hat den privilegierten Ubuntu-24.04-Lauf für die beobachteten Installations-, Runtime-, Restart-, Backup-Negativ- und Cleanup-Stufen bestanden. Die verbleibenden Production-Gates müssen auf demselben unveränderten Kandidaten nachgewiesen werden.",
     "blockers": [
       "Dashboard-Start und UI-/Statusprüfung sind im Live-Skript noch nicht nachgewiesen.",
