@@ -317,7 +317,7 @@ func TestVerifyDemoArchiveRejectsSymlinkedPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	digest := sha256.Sum256(data)
-	metadata := fmt.Sprintf(`{"image":"example","archiveSha256":"%x","compiler":"test"}`, digest)
+	metadata := fmt.Sprintf(`{"image":"sha256:%s","archiveSha256":"%x","compiler":"test"}`, strings.Repeat("a", 64), digest)
 	if err := os.WriteFile(filepath.Join(realDir, "demo.json"), []byte(metadata), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -340,6 +340,37 @@ func TestVerifyDemoArchiveRejectsSymlinkedPaths(t *testing.T) {
 	}
 }
 
+
+func TestVerifyDemoArchiveRejectsMutableMetadataAndOversizedArchive(t *testing.T) {
+	root := t.TempDir()
+	archive := filepath.Join(root, "demo.tar")
+	if err := os.WriteFile(archive, []byte("demo-archive"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256([]byte("demo-archive"))
+	writeMetadata := func(image, archiveSHA string) {
+		t.Helper()
+		metadata := fmt.Sprintf(`{"image":%q,"archiveSha256":%q,"compiler":"test"}`, image, archiveSHA)
+		if err := os.WriteFile(filepath.Join(root, "demo.json"), []byte(metadata), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeMetadata("latest", fmt.Sprintf("%x", digest))
+	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_METADATA_INVALID" {
+		t.Fatalf("mutable image metadata accepted: %v", err)
+	}
+	writeMetadata("sha256:"+strings.Repeat("a", 64), "not-a-sha256")
+	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_METADATA_INVALID" {
+		t.Fatalf("invalid archive digest accepted: %v", err)
+	}
+	if err := os.Truncate(archive, maxDemoArchiveBytes+1); err != nil {
+		t.Fatal(err)
+	}
+	writeMetadata("sha256:"+strings.Repeat("a", 64), fmt.Sprintf("%x", digest))
+	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_ARCHIVE_SIZE_INVALID" {
+		t.Fatalf("oversized demo archive accepted: %v", err)
+	}
+}
 
 func TestMaintenanceCLIRejectsInvalidArgumentsBeforeConfigAccess(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "missing-admin.json")
