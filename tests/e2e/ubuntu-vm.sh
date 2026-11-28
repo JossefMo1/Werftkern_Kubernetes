@@ -162,6 +162,7 @@ curl --fail --silent --show-error --noproxy '*' http://127.0.0.1:8787/ > "$out/d
 grep -q -- 'LOKALER, GESCHÜTZTER ZUGANG' "$out/dashboard.html"
 unauth_status="$(curl --silent --show-error --noproxy '*' -o "$private/unauthorized.response" -w '%{http_code}' http://127.0.0.1:8787/api/state)"
 [[ "$unauth_status" == 401 ]]
+grep -q -- 'LOGIN_REQUIRED' "$private/unauthorized.response"
 login_status="$(curl --silent --show-error --noproxy '*' -o "$private/session.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8787' --data "{\"code\":\"$dashboard_code\"}" http://127.0.0.1:8787/session)"
 [[ "$login_status" == 200 ]]
 dashboard_token="$(python3 - "$private/session.json" <<'PY'
