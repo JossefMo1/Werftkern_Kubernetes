@@ -1429,3 +1429,12 @@ Die automatisierten Nachweise sind grün: [Native/runtime](https://github.com/Jo
 
 Der veröffentlichte Kandidat \`v0.2.0-dev.4-test.17\` bleibt veraltet, unsigniert und nicht unveränderlich. \`productionReady=false\` und No-Go bleiben unverändert; der nächste Kandidat muss aus dem aktuellen Main-Commit gebaut und anschließend auf Ubuntu 24.04 mit \`run_real_vm_e2e=true\` qualifiziert werden. HA/Multi-Host und Kubernetes-Production bleiben Erweiterungspfade.
 
+
+
+## Native command-response boundary hardening — PR #538 (2026-11-28)
+
+[PR #538](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/538) wurde als [1b97a12d343019868361415bdb9689d135b47732](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/1b97a12d343019868361415bdb9689d135b47732) in `main` übernommen. Die Native-Upgrade-/Recovery-Orchestrierung validiert Prozessantworten jetzt an einer zentralen, begrenzten JSON-Grenze. Beschädigtes, nicht-objektförmiges oder nicht parsebares `werft status/health`- bzw. Worker-Status-JSON wird mit stabilen `Blocked`-Fehlern abgewiesen. Die Controller-Statusantwort wird vor Staging und Journal-Erzeugung geprüft, damit keine verwaiste Update-Struktur ohne Journal entsteht; der Worker bleibt vor und nach dem Agent-Stopp fail-closed.
+
+Automatisierte Nachweise: [Native/runtime/source/package](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768442) mit [Test](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768442/job/141064656602) und [Real-etcd](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768442/job/141064656531) erfolgreich; [Kubernetes-Verträge](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768394) und [Source/Privacy](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768430) erfolgreich. Real-vm und Real-PITR wurden übersprungen. Lokal bestanden 118 Ops-Tests, `compileall` und `git diff --check`.
+
+Diese Änderung ist Runtime-/Recovery-Härtung und schließt kein Live-Single-Host-Production-Gate. Der alte `v0.2.0-dev.4-test.17`-Kandidat bleibt veraltet, unsigniert und nicht unveränderlich; ein neuer Kandidat muss aus `1b97a12d343019868361415bdb9689d135b47732` gebaut werden. `productionReady=false`, die Produktionsentscheidung bleibt no-go; HA/Multi-Host und Kubernetes-Production bleiben Erweiterungspfade.
