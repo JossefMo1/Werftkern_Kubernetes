@@ -235,13 +235,44 @@ printf '%s\n' "$source_cluster" > "$out/restore-source-cluster-id.txt"
 # directory solely for inspection if the test fails. No source key/config is
 # uploaded as evidence.
 systemctl stop werftkern-agent.service werftkern-control.service werftkern-etcd.service
+systemctl reset-failed werftkern-agent.service werftkern-control.service werftkern-etcd.service || true
+# systemd normally reaps the etcd child with the unit.  Verify the listener is
+# really gone before moving its state; a stale process would make the new
+# identity appear to have an unavailable store.  The command-line match is
+# limited to the Werftkern single-host port on this disposable VM.
+for _ in $(seq 1 30); do
+ if ! systemctl is-active --quiet werftkern-etcd.service; then break; fi
+ sleep 1
+done
+for pid_path in /proc/[0-9]*; do
+ pid="${pid_path##*/}"
+ cmdline="$(tr '\0' ' ' < "$pid_path/cmdline" 2>/dev/null || true)"
+ if [[ "$cmdline" == *"--listen-client-urls=https://127.0.0.1:23791"* ]]; then
+  kill "$pid" 2>/dev/null || true
+ fi
+done
+sleep 2
 old_ids="$(docker ps -aq --filter "label=$filter")"
 if [[ -n "$old_ids" ]]; then
  docker rm -f $old_ids >/dev/null
 fi
 mv /etc/werftkern "$private/source-etc"
 mv /var/lib/werftkern "$private/source-var"
-werft setup --name restored-e2e --address "$address"
+if ! werft setup --name restored-e2e --address "$address" > "$private/restore-setup.log" 2>&1; then
+ journalctl -u werftkern-etcd.service -n 80 --no-pager > "$private/restore-etcd-journal.log" || true
+ systemctl status werftkern-etcd.service --no-pager > "$private/restore-etcd-status.txt" || true
+ {
+  echo 'setup-output:'
+  tail -n 80 "$private/restore-setup.log"
+  echo 'service-status:'
+  cat "$private/restore-etcd-status.txt"
+  echo 'journal:'
+  cat "$private/restore-etcd-journal.log"
+ } | sed -E 's#(/etc/werftkern|/var/lib/werftkern|/root/clusterpilot-e2e-private\\.[^[:space:]]*)[^[:space:]]*#<redacted-path>#g' > "$out/restore-failure-diagnostics.txt" || true
+ cat "$private/restore-setup.log" >&2
+ cat "$private/restore-etcd-status.txt" >&2 || true
+ exit 1
+fi
 target_cluster="$(werft status --json | python3 -c 'import sys,json;print(json.load(sys.stdin)["clusterId"])')"
 [[ -n "$target_cluster" && "$target_cluster" != "$source_cluster" ]]
 printf '%s\n' "$target_cluster" > "$out/restore-target-cluster-id.txt"
