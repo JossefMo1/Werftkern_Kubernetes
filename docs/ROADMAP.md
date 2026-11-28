@@ -1,3 +1,11 @@
+## 2026-11-28 — Upgrade-Recovery an Controller-Identität gebunden (PR #526)
+
+[PR #526](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/526) wurde als [5ff7903fba44c95e64fd1a943873138d8a353e1e](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/5ff7903fba44c95e64fd1a943873138d8a353e1e) gemergt. Der Recovery-Pfad akzeptiert ein unterbrochenes Host-Update-Journal nur noch, wenn dessen Cluster-ID exakt zur privaten lokalen Controller-Konfiguration `/etc/werftkern/admin.json` passt. Ungültige, fehlende oder fremde Identitäten werden vor externer Verifikation und Host-Mutation fail-closed abgewiesen.
+
+Die finalen Checks für den unveränderten PR-Head [044abdec92153fa25cdc4b7e7e320248f5856d2](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/044abdec92153fa25cdc4b7e7e320248f5856d2) bestanden: Native [Run 46152080057](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46152080057) mit [Test 141000686509](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46152080057/job/141000686509) und [Real-etcd 141000686326](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46152080057/job/141000686326), Kubernetes [Run 46152080100](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46152080100) sowie Source/Privacy [Run 46152080068](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46152080068). Real-vm und real-PITR wurden übersprungen; the production decision remains no-go.
+
+`productionReady=false`, Countdown **9/100**. Die Änderung verbessert Upgrade-/Recovery-Sicherheit, ersetzt aber keine Live-Qualifikation auf einem unveränderlichen Kandidaten.
+
 ## 2026-11-28 — Native-Mutationsgrenze zentralisiert (PR #524)
 
 [PR #524](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/524) wurde als [948381049e3a8c781eb841d678fb012a7954b70e](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/948381049e3a8c781eb841d678fb012a7954b70e) in `main` übernommen. Alle mutierenden Native-Control-API-Pfade validieren den resultierenden Zustand jetzt an einer gemeinsamen Grenze gegen das Single-Host-Profil; Heartbeat, Reconcile, Maintenance, Gateway-, Secret- und Volume-Mutationen können die Node-/Workload-Grenzen nicht mehr umgehen. Ein API-Regressionstest deckt den zuvor möglichen Bypass ab.
