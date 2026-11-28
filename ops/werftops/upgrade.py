@@ -21,6 +21,20 @@ RECOVERABLE_PHASES=frozenset({
 
 ALLOWED_RECOVERY_SERVICES=frozenset({"werftkern-control", "werftkern-agent"})
 
+def _recovery_operation_id(value):
+    if not isinstance(value, str) or not re.fullmatch("[a-f0-9]{32}", value):
+        raise Blocked("RECOVERY_OPERATION_ID_INVALID")
+    return value
+
+def _recovery_target(value):
+    if type(value) is not dict:
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    if any(not isinstance(value.get(key), str) or not value[key].strip() for key in ("version", "packageVersion")):
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    if type(value.get("stateSchema")) is not int or value["stateSchema"] < 1:
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    return value
+
 def _recovery_services(value):
     if type(value) is not list or len(value) > len(ALLOWED_RECOVERY_SERVICES):
         raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
@@ -105,8 +119,10 @@ def recover(journal_path,package,manifest,signature,key,confirm,runner=run):
     services=_recovery_services(old.get("services", []))
     if old.get("format")!="werftkern-host-update/v1" or confirm!=old.get("id"):raise Blocked("RECOVERY_OPERATION_CONFIRMATION_REQUIRED")
     _recovery_cluster_id(old)
+    _recovery_operation_id(old.get("id"))
+    target=_recovery_target(old.get("target"))
     m=verify(package,manifest,signature,key,runner)
-    if m["stateSchema"]!=old["target"]["stateSchema"]:raise Blocked("STATE_SCHEMA_DOWNGRADE_FORBIDDEN")
+    if m["stateSchema"]!=target["stateSchema"]:raise Blocked("STATE_SCHEMA_DOWNGRADE_FORBIDDEN")
     actual=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
     if actual not in m["sources"]:raise Blocked("RECOVERY_SOURCE_VERSION_NOT_ALLOWED")
     if not pathlib.Path(journal_path).parent.joinpath("config.backup").is_file():raise Blocked("PREUPDATE_BACKUP_MISSING")
@@ -141,8 +157,9 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
             raise Blocked("UPDATE_NOT_AWAITING_QUALIFICATION")
         if j["phase"] == "completed-runtime-verified":
             return j  # historical receipt; no fresh health claim or mutation
+        _recovery_operation_id(j.get("id"))
         pending = j["phase"] == "runtime-verified-unlock-pending"
-        target=j.get("recoveryTarget",j["target"])
+        target=_recovery_target(j.get("recoveryTarget") or j.get("target"))
         installed=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
         if installed!=target["packageVersion"]:raise Blocked("INSTALLED_VERSION_MISMATCH")
         version=runner(["werft","version"]).decode().splitlines()
