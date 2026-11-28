@@ -73,7 +73,7 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
         for value in (
             "config.backup.sha256",
             "sha256sum config.backup",
-            "BACKUP_OUTPUT_ALREADY_EXISTS",
+            "dashboard-state.json",
         ):
             self.assertIn(value, self.script)
 
