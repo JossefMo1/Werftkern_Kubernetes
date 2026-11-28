@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"archive/tar"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"fmt"
@@ -305,6 +307,30 @@ func TestReadCertificateInputRejectsSymlinkedPaths(t *testing.T) {
 	}
 }
 
+func writeDemoArchive(t *testing.T, path string) (string, string) {
+	t.Helper()
+	configBytes := []byte(`{"architecture":"amd64","os":"linux"}`)
+	configDigest := sha256.Sum256(configBytes)
+	var buf bytes.Buffer
+	tw := tar.NewWriter(&buf)
+	name := fmt.Sprintf("%x.json", configDigest)
+	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0600, Size: int64(len(configBytes))}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tw.Write(configBytes); err != nil {
+		t.Fatal(err)
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	archive := buf.Bytes()
+	if err := os.WriteFile(path, archive, 0600); err != nil {
+		t.Fatal(err)
+	}
+	archiveDigest := sha256.Sum256(archive)
+	return "sha256:" + fmt.Sprintf("%x", configDigest), fmt.Sprintf("%x", archiveDigest)
+}
+
 func TestVerifyDemoArchiveRejectsSymlinkedPaths(t *testing.T) {
 	root := t.TempDir()
 	realDir := filepath.Join(root, "real")
@@ -312,12 +338,8 @@ func TestVerifyDemoArchiveRejectsSymlinkedPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	archive := filepath.Join(realDir, "demo.tar")
-	data := []byte("demo-archive")
-	if err := os.WriteFile(archive, data, 0600); err != nil {
-		t.Fatal(err)
-	}
-	digest := sha256.Sum256(data)
-	metadata := fmt.Sprintf(`{"image":"sha256:%s","archiveSha256":"%x","compiler":"test"}`, strings.Repeat("a", 64), digest)
+	imageDigest, archiveDigest := writeDemoArchive(t, archive)
+	metadata := fmt.Sprintf(`{"image":%q,"archiveSha256":%q,"compiler":"test"}`, imageDigest, archiveDigest)
 	if err := os.WriteFile(filepath.Join(realDir, "demo.json"), []byte(metadata), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -344,10 +366,7 @@ func TestVerifyDemoArchiveRejectsSymlinkedPaths(t *testing.T) {
 func TestVerifyDemoArchiveRejectsMutableMetadataAndOversizedArchive(t *testing.T) {
 	root := t.TempDir()
 	archive := filepath.Join(root, "demo.tar")
-	if err := os.WriteFile(archive, []byte("demo-archive"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	digest := sha256.Sum256([]byte("demo-archive"))
+	imageDigest, archiveDigest := writeDemoArchive(t, archive)
 	writeMetadata := func(image, archiveSHA string) {
 		t.Helper()
 		metadata := fmt.Sprintf(`{"image":%q,"archiveSha256":%q,"compiler":"test"}`, image, archiveSHA)
@@ -355,18 +374,22 @@ func TestVerifyDemoArchiveRejectsMutableMetadataAndOversizedArchive(t *testing.T
 			t.Fatal(err)
 		}
 	}
-	writeMetadata("latest", fmt.Sprintf("%x", digest))
+	writeMetadata("latest", archiveDigest)
 	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_METADATA_INVALID" {
 		t.Fatalf("mutable image metadata accepted: %v", err)
 	}
-	writeMetadata("sha256:"+strings.Repeat("a", 64), "not-a-sha256")
+	writeMetadata(imageDigest, "not-a-sha256")
 	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_METADATA_INVALID" {
 		t.Fatalf("invalid archive digest accepted: %v", err)
+	}
+	writeMetadata(imageDigest, archiveDigest)
+	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_IMAGE_DIGEST_MISMATCH" {
+		t.Fatalf("unbound image digest accepted: %v", err)
 	}
 	if err := os.Truncate(archive, maxDemoArchiveBytes+1); err != nil {
 		t.Fatal(err)
 	}
-	writeMetadata("sha256:"+strings.Repeat("a", 64), fmt.Sprintf("%x", digest))
+	writeMetadata(imageDigest, archiveDigest)
 	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_ARCHIVE_SIZE_INVALID" {
 		t.Fatalf("oversized demo archive accepted: %v", err)
 	}
