@@ -5,12 +5,11 @@ package is installed. It never receives a controller admin certificate, never
 unlocks a cluster and never retries an uncertain dpkg mutation automatically.
 """
 from __future__ import annotations
-import json
 import ipaddress
 import pathlib
 import re
 import time
-from .common import Blocked, fingerprint, host_preflight, lock, read_json, run, write_json
+from .common import Blocked, command_json, fingerprint, host_preflight, lock, read_json, run, write_json
 from . import upgrade
 
 ROOT = pathlib.Path('/var/lib/werftkern')
@@ -93,7 +92,7 @@ def install(package, manifest, signature, operation, cluster, node, staged_binar
         current = runner(['dpkg-query', '-W', '-f=${Version}', 'werftkern']).decode().strip()
         if current not in m['sources']:
             raise Blocked('WORKER_SOURCE_NOT_ALLOWED')
-        status = json.loads(runner([str(staged_binary), 'worker-status', '--json']))
+        status = command_json(runner([str(staged_binary), 'worker-status', '--json']), error='WORKER_STATUS_INVALID')
         _owned_node(status, cfg, operation, cluster, node)
         if status.get('healthy') is not True or type(status.get('heartbeatSequence')) is not int or status['heartbeatSequence'] <= 0:
             raise Blocked('LIVE_WORKER_REQUIRED_BEFORE_STOP')
@@ -111,7 +110,7 @@ def install(package, manifest, signature, operation, cluster, node, staged_binar
         empty_engine()
         # Query authoritative state again AFTER stopping. A stopped process is
         # not sufficient when another admin has removed the maintenance lock.
-        _owned_node(json.loads(runner([str(staged_binary), 'worker-status', '--json'])), cfg, operation, cluster, node)
+        _owned_node(command_json(runner([str(staged_binary), 'worker-status', '--json']), error='WORKER_STATUS_INVALID'), cfg, operation, cluster, node)
         j['phase'] = 'install-intent'; write_json(journal, j)
         runner(['dpkg', '--install', str(package)], timeout=600)
         actual = runner(['dpkg-query', '-W', '-f=${Version}', 'werftkern']).decode().strip()

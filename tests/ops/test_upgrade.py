@@ -71,6 +71,27 @@ class Upgrades(unittest.TestCase):
    with self.assertRaisesRegex(Blocked,'^RELEASE_VERIFICATION_INVALID$'):
     upgrade.apply('pkg','m','s','k','0.2.1-dev.1',runner)
   self.assertEqual(len(calls),1)
+
+ def test_malformed_source_status_is_blocked_before_staging(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);cfg=root/'etc';cfg.mkdir();(cfg/'admin.json').write_text('{}')
+   pkg=root/'target.deb';pkg.write_bytes(b'fixture-package')
+   manifest={'format':'werftkern-release/v1','version':'0.2.1-dev.1',
+             'packageVersion':'0.2.1~dev1','packageSha256':hashlib.sha256(pkg.read_bytes()).hexdigest(),
+             'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    if args[:3]==['werft','release','verify']:return json.dumps(manifest).encode()
+    if args[0]=='dpkg-query':return b'0.2.0~dev2'
+    if args[0]=='dpkg-deb':return ('werftkern' if args[-1]=='Package' else manifest['packageVersion']).encode()
+    if args[:3]==['werft','status','--json']:return b'{not-json'
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^SOURCE_STATUS_INVALID$'):
+     upgrade.apply(pkg,'manifest','sig','key',manifest['version'],runner)
+   self.assertFalse((root/'var'/'updates').exists())
+   self.assertFalse(any(a[:3]==['werft','maintenance','on'] for a in calls))
  def test_recover_rejects_completed_journal_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal.json'

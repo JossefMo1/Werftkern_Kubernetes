@@ -88,6 +88,22 @@ class WorkerUpgradeTests(unittest.TestCase):
      worker_upgrade.install(package,"manifest","sig",operation,cluster,node,"/tmp/staged-worker",runner)
    self.assertEqual(calls,[])
 
+ def test_malformed_worker_status_is_controlled_before_journal(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);cfg,package,manifest,agent=self.setup_fixture(root)
+   operation='a'*32;cluster=agent['client']['clusterId'];node=agent['nodeId'];calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    if args[:3]==['werft','release','verify']:return json.dumps(manifest).encode()
+    if args[0]=='dpkg-deb':return ('werftkern' if args[-1]=='Package' else manifest['packageVersion']).encode()
+    if args[0]=='dpkg-query':return b'0.2.0~dev3'
+    if args[0]=='/tmp/staged-worker':return b'{not-json'
+    raise AssertionError(args)
+   with mock.patch.object(worker_upgrade,'ROOT',root/'var'),mock.patch.object(worker_upgrade,'CONFIG',cfg),mock.patch.object(worker_upgrade,'TRUST',root/'trust/releases.pem'),mock.patch.object(worker_upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^WORKER_STATUS_INVALID$'):
+     worker_upgrade.install(package,'manifest','sig',operation,cluster,node,'/tmp/staged-worker',runner)
+   self.assertFalse((root/'var'/'worker-updates').exists())
+
 if __name__=="__main__":
  unittest.main()
 

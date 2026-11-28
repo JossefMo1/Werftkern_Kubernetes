@@ -4,9 +4,9 @@ The lock in the control plane deliberately does not expire: the next operator
 must inspect an interrupted update instead of allowing concurrent host updates.
 """
 from __future__ import annotations
-import json, os, pathlib, re, secrets, shutil, time
+import os, pathlib, re, secrets, shutil, time
 from . import readiness
-from .common import Blocked, digest_file, host_preflight, lock, parse_json, read_json, run, write_json
+from .common import Blocked, command_json, digest_file, host_preflight, lock, parse_json, read_json, run, write_json
 
 ROOT=pathlib.Path("/var/lib/werftkern")
 CONFIG=pathlib.Path("/etc/werftkern")
@@ -112,12 +112,15 @@ def apply(package,manifest,signature,key,confirm,runner=run):
     with lock(ROOT/"update.lock"):
         home=(ROOT/"updates")/m["packageSha256"]
         if home.exists():raise Blocked("UPDATE_JOURNAL_EXISTS_USE_RECOVERY_NOT_REAPPLY")
+        # Validate the controller response before creating the staging
+        # directory or copying the package.  A truncated/non-object response
+        # must not leave an orphaned update directory without a journal.
+        observed=command_json(runner(["werft","status","--json"]), error="SOURCE_STATUS_INVALID")
+        cluster=observed.get("clusterId", "")
+        if not isinstance(cluster,str) or len(cluster)!=32 or any(c not in "0123456789abcdef" for c in cluster):raise Blocked("SOURCE_CLUSTER_ID_REQUIRED")
         home.mkdir(mode=0o700,parents=True)
         copied=home/"target.deb";shutil.copyfile(package,copied);os.chmod(copied,0o600)
         if digest_file(copied)!=m["packageSha256"]:raise Blocked("STAGED_PACKAGE_CHANGED")
-        observed=json.loads(runner(["werft","status","--json"]))
-        cluster=observed.get("clusterId", "")
-        if not isinstance(cluster,str) or len(cluster)!=32 or any(c not in "0123456789abcdef" for c in cluster):raise Blocked("SOURCE_CLUSTER_ID_REQUIRED")
         operation=secrets.token_hex(16)
         state={"format":"werftkern-host-update/v1","id":operation,"clusterId":cluster,"from":current,"target":m,"phase":"prepared","package":str(copied)}
         journal=home/"journal.json";write_json(journal,state,exclusive=True)
@@ -207,7 +210,7 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
             runner(["systemctl","is-active","--quiet",service])
         # Require every configured control endpoint to serve the exact target;
         # an API client's normal failover cannot substitute for peer verification.
-        health=json.loads(runner(["werft","health","--all","--json","--expected-version",target["version"]],timeout=90))
+        health=command_json(runner(["werft","health","--all","--json","--expected-version",target["version"]],timeout=90), error="CONTROLLER_HEALTH_INVALID")
         controllers=health.get("controllers")
         if health.get("clusterId")!=j.get("clusterId") or not isinstance(controllers,list) or not controllers:
             raise Blocked("ALL_CONTROLLER_HEALTH_EVIDENCE_REQUIRED")
@@ -217,7 +220,7 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
         previous=None
         lock_seen = None
         for sample in range(3):
-            state=json.loads(runner(["werft","status","--json"],timeout=30))
+            state=command_json(runner(["werft","status","--json"],timeout=30), error="CONTROLLER_STATUS_INVALID")
             observed_lock = state.get("maintenanceId", "")
             # Only a persisted unlock intent authorizes empty-lock ACK recovery.
             if observed_lock != j["id"] and not (pending and observed_lock == ""):
