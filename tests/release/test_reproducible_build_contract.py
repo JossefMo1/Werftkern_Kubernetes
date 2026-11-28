@@ -43,6 +43,9 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('second_sha="$(sha256sum "$second" | awk', workflow)
         self.assertIn('test "$first_sha" = "$second_sha"', workflow)
         self.assertIn('packageSha256', workflow)
+        self.assertIn('reproducible-build.json', workflow)
+        self.assertIn('reproducibleBuild', workflow)
+        self.assertIn('release-assets/reproducible-build.json', workflow)
 
 
 
