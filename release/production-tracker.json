@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T13:59:43.861Z",
+  "updatedAt": "2026-11-28T14:10:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -1353,9 +1353,9 @@
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/526",
       "summary": "PR #526 wurde als 5ff7903fba44c95e64fd1a943873138d8a353e1e gemergt. Der Upgrade-/Recovery-Pfad bindet unterbrochene Host-Update-Journale jetzt fail-closed an die private lokale Controller-Identität aus /etc/werftkern/admin.json. Fehlende, ungültige oder abweichende Cluster-IDs werden vor Signaturprüfung, Maintenance-Mutation oder Paketinstallation abgewiesen; ein Regressionstest bestätigt RECOVERY_CLUSTER_ID_MISMATCH ohne externe Befehle. GitHub-Evidenz: Native/runtime Run 46152080057 mit test Job 141000686509 und real-etcd Job 141000686326 bestanden; Kubernetes-Verträge Run 46152080100 und Source/Privacy Run 46152080068 bestanden. Real-vm Job 141001135210 und real-PITR Job 141001135330 wurden übersprungen. Dies ist automatisierte Upgrade-/Recovery-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "85fe238d1de9cb9799579a2b9b6143f2df3919e2",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/521",
-      "documentationSummary": "PR #521 wurde als 85fe238d1de9cb9799579a2b9b6143f2df3919e2 gemergt. docs/STATUS.md und docs/ROADMAP.md enthalten den expliziten Link zu PR #518 sowie die automatisierte CI-Evidenz; release/production-tracker.json wird mit diesem Dokumentationsstand synchronisiert. Real-vm und real-PITR wurden übersprungen; kein Live-Single-Host-Production-Gate ist geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
+      "documentationMergedCommit": "585f13cd482fe9fd33100cb5792df59fa89f2429",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/527",
+      "documentationSummary": "PR #527 wurde als 585f13cd482fe9fd33100cb5792df59fa89f2429 gemergt. Tracker, STATUS und ROADMAP dokumentieren PR #526 sowie die automatisierten Checks; Real-vm und Real-PITR wurden übersprungen. Kein Live-Single-Host-Production-Gate ist geschlossen; productionReady bleibt false und Go/No-Go bleibt no-go.",
       "latestHardening": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/526",
         "mergeCommit": "5ff7903fba44c95e64fd1a943873138d8a353e1e",
