@@ -34,6 +34,17 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('test "$first_sha" = "$second_sha"', content)
         self.assertIn('reproducible-build.json', content)
 
+    def test_test_release_rebuilds_native_package_from_same_candidate_epoch(self):
+        workflow = (ROOT / ".github" / "workflows" / "test-release.yml").read_text()
+        self.assertIn("Build the native Ubuntu package reproducibly", workflow)
+        self.assertIn('epoch="$(git show -s --format=%ct "$SOURCE_SHA")"', workflow)
+        self.assertIn('SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh', workflow)
+        self.assertIn('first_sha="$(sha256sum "$first" | awk', workflow)
+        self.assertIn('second_sha="$(sha256sum "$second" | awk', workflow)
+        self.assertIn('test "$first_sha" = "$second_sha"', workflow)
+        self.assertIn('packageSha256', workflow)
+
+
 
 if __name__ == "__main__":
     unittest.main()
