@@ -65,7 +65,7 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
             "dashboard-state.json",
             "stage=process-failure",
             "docker kill",
-            "process-failure did not produce a replacement container",
+            "process failure did not produce a replacement container",
         ):
             self.assertIn(value, self.script)
 
