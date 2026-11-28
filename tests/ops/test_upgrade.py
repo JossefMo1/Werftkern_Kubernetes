@@ -67,7 +67,8 @@ class Upgrades(unittest.TestCase):
 
  def test_recover_package_identity_mismatch_keeps_explicit_recovery_locked(self):
   with tempfile.TemporaryDirectory() as d:
-   root=pathlib.Path(d);journal=root/'journal.json';backup=journal.parent/'config.backup'
+   root=pathlib.Path(d);journal=root/'journal.json';backup=journal.parent/'config.backup';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'c'*32}));(cfg/'admin.json').chmod(0o600)
    backup.write_bytes(b'private-test-backup')
    pkg=root/'repair.deb';pkg.write_bytes(b'fixture-repair-package');sha=hashlib.sha256(pkg.read_bytes()).hexdigest()
    operation='b'*32
@@ -82,7 +83,7 @@ class Upgrades(unittest.TestCase):
     if args[0]=='dpkg-deb':
      return (b'not-werftkern' if args[-1]=='Package' else manifest['packageVersion'].encode())
     raise AssertionError(args)
-   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'host_preflight',lambda:None):
+   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
     with self.assertRaisesRegex(Blocked,'RECOVERY_PACKAGE_IDENTITY_MISMATCH'):
      upgrade.recover(journal,pkg,'manifest','sig','key',operation,runner)
    persisted=read_json(journal,private=True)
@@ -90,6 +91,20 @@ class Upgrades(unittest.TestCase):
    self.assertTrue(any(a[:3]==['werft','maintenance','on'] for a in calls))
    self.assertFalse(any(a[:2]==['systemctl','stop'] or a[:2]==['systemctl','start'] for a in calls))
    self.assertFalse(any(a[0]=='dpkg' for a in calls))
+
+ def test_recover_rejects_journal_from_different_controller_before_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal.json';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'d'*32}));(cfg/'admin.json').chmod(0o600)
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'installed','services':[]})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'RECOVERY_CLUSTER_ID_MISMATCH'):
+     upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
+   self.assertEqual(calls,[])
 
  def test_finish_rejects_mixed_controller_health_before_runtime_mutation(self):
   with tempfile.TemporaryDirectory() as d:
