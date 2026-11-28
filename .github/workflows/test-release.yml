@@ -68,8 +68,24 @@ jobs:
           node --check internal/dashboard/assets/app.js
           bash -n scripts/build-deb.sh scripts/build-kubernetes-deb.sh tests/e2e/kubernetes-real.sh
 
-      - name: Build the native Ubuntu package
-        run: bash scripts/build-deb.sh
+      - name: Build the native Ubuntu package reproducibly
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          epoch="$(git show -s --format=%ct "$SOURCE_SHA")"
+          SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          first="$(find dist -maxdepth 1 -type f -name 'werftkern_*.deb' -print -quit)"
+          test -s "$first"
+          first_sha="$(sha256sum "$first" | awk '{print $1}')"
+          rm -rf build dist
+          SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          second="$(find dist -maxdepth 1 -type f -name 'werftkern_*.deb' -print -quit)"
+          test -s "$second"
+          second_sha="$(sha256sum "$second" | awk '{print $1}')"
+          test "$first_sha" = "$second_sha"
+          printf '{"sourceCommit":"%s","sourceDateEpoch":%s,"packageSha256":"%s","reproducible":true}\n' "$SOURCE_SHA" "$epoch" "$second_sha" > dist/reproducible-build.json
 
       - name: Generate bounded Native SPDX SBOM
         shell: bash
