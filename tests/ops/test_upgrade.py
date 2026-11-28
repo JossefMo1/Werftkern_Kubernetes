@@ -39,6 +39,20 @@ class Upgrades(unittest.TestCase):
    with self.assertRaises(Blocked):upgrade.apply('pkg','m','s','k','wrong',runner)
    self.assertEqual(len(calls),1)
  def test_recover_rejects_completed_journal_before_external_commands(self):
+ def test_recover_rejects_journal_from_different_controller_before_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal.json';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'d'*32}));(cfg/'admin.json').chmod(0o600)
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'installed','services':[]})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'RECOVERY_CLUSTER_ID_MISMATCH'):
+     upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
+   self.assertEqual(calls,[])
+
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal.json'
    write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'phase':'completed-runtime-verified'})
@@ -67,7 +81,8 @@ class Upgrades(unittest.TestCase):
 
  def test_recover_package_identity_mismatch_keeps_explicit_recovery_locked(self):
   with tempfile.TemporaryDirectory() as d:
-   root=pathlib.Path(d);journal=root/'journal.json';backup=journal.parent/'config.backup'
+   root=pathlib.Path(d);journal=root/'journal.json';backup=journal.parent/'config.backup';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'c'*32}));(cfg/'admin.json').chmod(0o600)
    backup.write_bytes(b'private-test-backup')
    pkg=root/'repair.deb';pkg.write_bytes(b'fixture-repair-package');sha=hashlib.sha256(pkg.read_bytes()).hexdigest()
    operation='b'*32
@@ -82,7 +97,7 @@ class Upgrades(unittest.TestCase):
     if args[0]=='dpkg-deb':
      return (b'not-werftkern' if args[-1]=='Package' else manifest['packageVersion'].encode())
     raise AssertionError(args)
-   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'host_preflight',lambda:None):
+   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
     with self.assertRaisesRegex(Blocked,'RECOVERY_PACKAGE_IDENTITY_MISMATCH'):
      upgrade.recover(journal,pkg,'manifest','sig','key',operation,runner)
    persisted=read_json(journal,private=True)
