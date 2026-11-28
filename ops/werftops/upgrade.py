@@ -4,7 +4,7 @@ The lock in the control plane deliberately does not expire: the next operator
 must inspect an interrupted update instead of allowing concurrent host updates.
 """
 from __future__ import annotations
-import json, os, pathlib, secrets, shutil, time
+import json, os, pathlib, re, secrets, shutil, time
 from . import readiness
 from .common import Blocked, digest_file, host_preflight, lock, read_json, run, write_json
 
@@ -30,6 +30,19 @@ def _recovery_services(value):
     if len(value) != len(set(value)):
         raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
     return value
+
+def _recovery_cluster_id(journal):
+    """Bind an interrupted update journal to this controller identity."""
+    cluster = journal.get("clusterId")
+    if not isinstance(cluster, str) or not re.fullmatch("[a-f0-9]{32}", cluster):
+        raise Blocked("RECOVERY_CLUSTER_ID_INVALID")
+    try:
+        admin = read_json(CONFIG / "admin.json", private=True)
+    except (Blocked, OSError, ValueError):
+        raise Blocked("RECOVERY_CONTROLLER_IDENTITY_UNAVAILABLE") from None
+    if not isinstance(admin, dict) or admin.get("clusterId") != cluster:
+        raise Blocked("RECOVERY_CLUSTER_ID_MISMATCH")
+    return cluster
 
 def verify(package, manifest, signature, key, runner=run):
     return json.loads(runner(["werft","release","verify","--manifest",str(manifest),"--signature",str(signature),"--public-key",str(key),"--package",str(package)]))
@@ -90,8 +103,9 @@ def recover(journal_path,package,manifest,signature,key,confirm,runner=run):
     # maintenance mutation, or phase write. An inconsistent journal must not
     # strand the cluster in explicit-recovery.
     services=_recovery_services(old.get("services", []))
-    m=verify(package,manifest,signature,key,runner)
     if old.get("format")!="werftkern-host-update/v1" or confirm!=old.get("id"):raise Blocked("RECOVERY_OPERATION_CONFIRMATION_REQUIRED")
+    _recovery_cluster_id(old)
+    m=verify(package,manifest,signature,key,runner)
     if m["stateSchema"]!=old["target"]["stateSchema"]:raise Blocked("STATE_SCHEMA_DOWNGRADE_FORBIDDEN")
     actual=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
     if actual not in m["sources"]:raise Blocked("RECOVERY_SOURCE_VERSION_NOT_ALLOWED")
