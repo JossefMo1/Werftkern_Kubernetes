@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T20:04:00Z",
+  "updatedAt": "2026-11-28T20:06:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -103,8 +103,8 @@
       "The release remains no-go if any scoped gate is missing or fails."
     ],
     "safeRollback": "Use only the ephemeral runner; preserve evidence on failure and do not reuse a host with Werftkern state.",
-    "nextStep": "Einen unveränderlichen Kandidaten aus dem aktuellen Main-Commit 88fdc4a22fc3b501780de4f675d8b56425077300 bauen und anschließend den autorisierten Ubuntu-24.04-Pfad mit run_real_vm_e2e=true auf genau diesem Kandidaten ausführen. Installation, Docker-/etcd-Lifecycle, Backup/Restore, Upgrade/Rollback, begrenzter Load/Soak sowie Signierung/Provenienz müssen gemeinsam nachgewiesen werden. Der Connector kann den autorisierten Kandidaten-Tag bzw. workflow_dispatch nicht ausführen; diesen dokumentierten Blocker nicht wiederholen. Keine sieben-VM-HA- oder Kubernetes-Production-Qualifikation für den ersten Release starten.",
-    "lastEvidence": "PR #544 wurde als 88fdc4a22fc3b501780de4f675d8b56425077300 in main übernommen. Die lokale Demo-Image-Importgrenze bindet den deklarierten sha256:-Image-Digest jetzt an die tatsächlich im Docker-Tar enthaltene Konfigurationsdatei und weist fehlende, doppelte oder abweichende Config-Digests vor Docker.Load fail-closed zurück. Native/runtime/package Run 46183655647 bestand inklusive Test 141098615883 und Real-etcd 141098616139; Kubernetes-Verträge Run 46183655558 mit Job 141098615625 und Source/Privacy Run 46183655550 mit Job 141098615610 bestanden. Real-vm und Real-PITR wurden in diesem PR nicht ausgeführt. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+    "nextStep": "Einen unveränderlichen Kandidaten aus dem aktuellen Main-Commit 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 bauen (Code-Härtung aus 88fdc4a22fc3b501780de4f675d8b56425077300 plus synchronisierte Release-Dokumentation) und anschließend den autorisierten Ubuntu-24.04-Pfad mit run_real_vm_e2e=true auf genau diesem Kandidaten ausführen. Installation, Docker-/etcd-Lifecycle, Backup/Restore, Upgrade/Rollback, begrenzter Load/Soak sowie Signierung/Provenienz müssen gemeinsam nachgewiesen werden. Der Connector kann den autorisierten Kandidaten-Tag bzw. workflow_dispatch nicht ausführen; diesen dokumentierten Blocker nicht wiederholen. Keine sieben-VM-HA- oder Kubernetes-Production-Qualifikation für den ersten Release starten.",
+    "lastEvidence": "PR #545 wurde als 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 in main übernommen und synchronisiert release/production-tracker.json, docs/STATUS.md und docs/ROADMAP.md mit dem code-tragenden PR #544 (88fdc4a22fc3b501780de4f675d8b56425077300). Die exakten PR-Checks für den Dokumentationshandoff bestanden: Native/runtime Run 46184062476 (Test-Job 141099907131 und Real-etcd-Job 141099906778), Kubernetes-Verträge Run 46184062474 und Source/Privacy Run 46184062429; Real-vm und Real-PITR wurden übersprungen. Dies ist Dokumentations-/Automations-Evidenz, kein Live-Single-Host-Production-Gate. productionReady bleibt false und Go/No-Go bleibt no-go."
   },
   "workstreams": [
     {
@@ -1224,16 +1224,16 @@
       "A runtime fix that changes candidate-bearing code requires a new immutable candidate before live qualification evidence can be reused."
     ],
     "lastDocumentationHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/541",
-      "baseCommit": "158447367dc64ce4a1e1fe0ae95905ae974801e0",
-      "mergedCommit": "ee7820318b2c1e5e8488c90435ce90b4e8b0f14b",
-      "summary": "PR #541 wurde als ee7820318b2c1e5e8488c90435ce90b4e8b0f14b gemergt. Der Tracker, STATUS und ROADMAP synchronisieren den Code-Handoff aus PR #540, die exakten automatisierten Checks sowie den unveränderten no-go-Status; kein Live-Single-Host-Production-Gate ist geschlossen.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/545",
+      "baseCommit": "88fdc4a22fc3b501780de4f675d8b56425077300",
+      "mergedCommit": "870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8",
+      "summary": "PR #545 wurde als 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 in main übernommen und synchronisiert release/production-tracker.json, docs/STATUS.md und docs/ROADMAP.md mit dem code-tragenden PR #544 (88fdc4a22fc3b501780de4f675d8b56425077300). Die exakten PR-Checks für den Dokumentationshandoff bestanden: Native/runtime Run 46184062476 (Test-Job 141099907131 und Real-etcd-Job 141099906778), Kubernetes-Verträge Run 46184062474 und Source/Privacy Run 46184062429; Real-vm und Real-PITR wurden übersprungen. Dies ist Dokumentations-/Automations-Evidenz, kein Live-Single-Host-Production-Gate. productionReady bleibt false und Go/No-Go bleibt no-go.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/540",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/541",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46179197810",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46179593761",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46179593787"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/544",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/545",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46184062476",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46184062474",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46184062429"
       ]
     },
     "blockers": [
@@ -1258,7 +1258,7 @@
       "PR #524 centralisiert die Native-Profilvalidierung an der Control-API-Mutationsgrenze; die automatisierte Evidenz ersetzt keine same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak- oder Signierungsnachweise.",
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen."
     ],
-    "nextStep": "Einen unveränderlichen Kandidaten aus dem aktuellen Main-Commit 88fdc4a22fc3b501780de4f675d8b56425077300 bauen und anschließend den autorisierten Ubuntu-24.04-Pfad mit run_real_vm_e2e=true auf genau diesem Kandidaten ausführen. Installation, Docker-/etcd-Lifecycle, Backup/Restore, Upgrade/Rollback, begrenzter Load/Soak sowie Signierung/Provenienz müssen gemeinsam nachgewiesen werden. Der Connector kann den autorisierten Kandidaten-Tag bzw. workflow_dispatch nicht ausführen; diesen dokumentierten Blocker nicht wiederholen. Keine sieben-VM-HA- oder Kubernetes-Production-Qualifikation für den ersten Release starten.",
+    "nextStep": "Einen unveränderlichen Kandidaten aus dem aktuellen Main-Commit 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 bauen (Code-Härtung aus 88fdc4a22fc3b501780de4f675d8b56425077300 plus synchronisierte Release-Dokumentation) und anschließend den autorisierten Ubuntu-24.04-Pfad mit run_real_vm_e2e=true auf genau diesem Kandidaten ausführen. Installation, Docker-/etcd-Lifecycle, Backup/Restore, Upgrade/Rollback, begrenzter Load/Soak sowie Signierung/Provenienz müssen gemeinsam nachgewiesen werden. Der Connector kann den autorisierten Kandidaten-Tag bzw. workflow_dispatch nicht ausführen; diesen dokumentierten Blocker nicht wiederholen. Keine sieben-VM-HA- oder Kubernetes-Production-Qualifikation für den ersten Release starten.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1344,10 +1344,10 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768394",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46172768430"
     ],
-    "summary": "PR #544 wurde als 88fdc4a22fc3b501780de4f675d8b56425077300 in main übernommen. Die lokale Demo-Image-Importgrenze bindet den deklarierten sha256:-Image-Digest jetzt an die tatsächlich im Docker-Tar enthaltene Konfigurationsdatei und weist fehlende, doppelte oder abweichende Config-Digests vor Docker.Load fail-closed zurück. Native/runtime/package Run 46183655647 bestand inklusive Test 141098615883 und Real-etcd 141098616139; Kubernetes-Verträge Run 46183655558 mit Job 141098615625 und Source/Privacy Run 46183655550 mit Job 141098615610 bestanden. Real-vm und Real-PITR wurden in diesem PR nicht ausgeführt. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
-    "mainCommit": "88fdc4a22fc3b501780de4f675d8b56425077300",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/544",
-    "mergedCommit": "88fdc4a22fc3b501780de4f675d8b56425077300"
+    "summary": "PR #545 wurde als 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 in main übernommen und synchronisiert release/production-tracker.json, docs/STATUS.md und docs/ROADMAP.md mit dem code-tragenden PR #544 (88fdc4a22fc3b501780de4f675d8b56425077300). Die exakten PR-Checks für den Dokumentationshandoff bestanden: Native/runtime Run 46184062476 (Test-Job 141099907131 und Real-etcd-Job 141099906778), Kubernetes-Verträge Run 46184062474 und Source/Privacy Run 46184062429; Real-vm und Real-PITR wurden übersprungen. Dies ist Dokumentations-/Automations-Evidenz, kein Live-Single-Host-Production-Gate. productionReady bleibt false und Go/No-Go bleibt no-go.",
+    "mainCommit": "870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/545",
+    "mergedCommit": "870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8"
   },
   "candidate": {
     "tag": "v0.2.0-dev.4-test.17",
@@ -1376,16 +1376,16 @@
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/544",
       "summary": "PR #544 wurde als 88fdc4a22fc3b501780de4f675d8b56425077300 in main übernommen. Die lokale Demo-Image-Importgrenze bindet den deklarierten sha256:-Image-Digest jetzt an die tatsächlich im Docker-Tar enthaltene Konfigurationsdatei und weist fehlende, doppelte oder abweichende Config-Digests vor Docker.Load fail-closed zurück. Native/runtime/package Run 46183655647 bestand inklusive Test 141098615883 und Real-etcd 141098616139; Kubernetes-Verträge Run 46183655558 mit Job 141098615625 und Source/Privacy Run 46183655550 mit Job 141098615610 bestanden. Real-vm und Real-PITR wurden in diesem PR nicht ausgeführt. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "ee7820318b2c1e5e8488c90435ce90b4e8b0f14b",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/541",
-      "documentationSummary": "PR #541 wurde als ee7820318b2c1e5e8488c90435ce90b4e8b0f14b gemergt. Der Tracker, STATUS und ROADMAP synchronisieren den Code-Handoff aus PR #540, die exakten automatisierten Checks sowie den unveränderten no-go-Status; kein Live-Single-Host-Production-Gate ist geschlossen.",
+      "documentationMergedCommit": "870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/545",
+      "documentationSummary": "PR #545 wurde als 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 in main übernommen und synchronisiert release/production-tracker.json, docs/STATUS.md und docs/ROADMAP.md mit dem code-tragenden PR #544 (88fdc4a22fc3b501780de4f675d8b56425077300). Die exakten PR-Checks für den Dokumentationshandoff bestanden: Native/runtime Run 46184062476 (Test-Job 141099907131 und Real-etcd-Job 141099906778), Kubernetes-Verträge Run 46184062474 und Source/Privacy Run 46184062429; Real-vm und Real-PITR wurden übersprungen. Dies ist Dokumentations-/Automations-Evidenz, kein Live-Single-Host-Production-Gate. productionReady bleibt false und Go/No-Go bleibt no-go.",
       "latestHardening": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/544",
         "mergeCommit": "88fdc4a22fc3b501780de4f675d8b56425077300",
         "summary": "PR #544 wurde als 88fdc4a22fc3b501780de4f675d8b56425077300 in main übernommen. Die lokale Demo-Image-Importgrenze bindet den deklarierten sha256:-Image-Digest jetzt an die tatsächlich im Docker-Tar enthaltene Konfigurationsdatei und weist fehlende, doppelte oder abweichende Config-Digests vor Docker.Load fail-closed zurück. Native/runtime/package Run 46183655647 bestand inklusive Test 141098615883 und Real-etcd 141098616139; Kubernetes-Verträge Run 46183655558 mit Job 141098615625 und Source/Privacy Run 46183655550 mit Job 141098615610 bestanden. Real-vm und Real-PITR wurden in diesem PR nicht ausgeführt. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
         "liveGateStatus": "not-closed"
       },
-      "updatedAt": "2026-11-28T20:04:00Z"
+      "updatedAt": "2026-11-28T20:06:00Z"
     },
     "commit": "ca2c8ca8230826708f76de4e0b6f634b2ed81f7a",
     "codeCommit": "ca2c8ca8230826708f76de4e0b6f634b2ed81f7a",
