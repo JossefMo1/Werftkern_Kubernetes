@@ -58,5 +58,36 @@ class WorkerUpgradeTests(unittest.TestCase):
    self.assertFalse(any(a[0]=="dpkg" for a in calls))
    self.assertFalse(any(a[:2] in (["systemctl","stop"],["systemctl","start"]) for a in calls))
 
+ def test_malformed_local_identity_blocks_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);cfg,package,manifest,agent=self.setup_fixture(root)
+   operation="a"*32;cluster=agent["client"]["clusterId"];node=agent["nodeId"]
+   malformed=dict(agent);malformed.pop("instanceId")
+   write_json(cfg/"agent.json",malformed)
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(worker_upgrade,"ROOT",root/"var"),mock.patch.object(worker_upgrade,"CONFIG",cfg),mock.patch.object(worker_upgrade,"TRUST",root/"trust/releases.pem"),mock.patch.object(worker_upgrade,"host_preflight",lambda:None):
+    with self.assertRaisesRegex(Blocked,"^WORKER_CONFIG_INVALID$"):
+     worker_upgrade.install(package,"manifest","sig",operation,cluster,node,"/tmp/staged-worker",runner)
+   self.assertEqual(calls,[])
+
+ def test_non_private_local_address_blocks_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);cfg,package,manifest,agent=self.setup_fixture(root)
+   operation="b"*32;cluster=agent["client"]["clusterId"];node=agent["nodeId"]
+   malformed=dict(agent);malformed["address"]="8.8.8.8"
+   write_json(cfg/"agent.json",malformed)
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(worker_upgrade,"ROOT",root/"var"),mock.patch.object(worker_upgrade,"CONFIG",cfg),mock.patch.object(worker_upgrade,"TRUST",root/"trust/releases.pem"),mock.patch.object(worker_upgrade,"host_preflight",lambda:None):
+    with self.assertRaisesRegex(Blocked,"^WORKER_CONFIG_INVALID$"):
+     worker_upgrade.install(package,"manifest","sig",operation,cluster,node,"/tmp/staged-worker",runner)
+   self.assertEqual(calls,[])
+
 if __name__=="__main__":
  unittest.main()
+
