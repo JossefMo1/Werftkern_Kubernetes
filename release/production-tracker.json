@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T23:03:00Z",
+  "updatedAt": "2026-11-28T23:43:41.408Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -38,9 +38,9 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der exakte Main-Commit 0e9df26fcb96d16bb35519762cae461b8142ab62 hat die bisherigen Installations-, Runtime-, Restart-, Dashboard-, Prozess-Recovery-, Backup-Digest-, Backup-Negativ- und Cleanup-Stufen bestanden. Die verbleibenden Production-Gates müssen weiterhin auf demselben unveränderten Kandidaten nachgewiesen werden.",
+    "summary": "Der markierte Restore-Lauf auf 1f6006c74d623edcf800722eb9dfea99403776b7 erreichte den positiven Datenverlust-/Restore-Grenzpunkt nicht: nach dem Stoppen und Entfernen der Quellidentität schlug werft setup für die neue Zielidentität mit STORE_UNAVAILABLE fehl. PR #557 (3517f0ac1db877a43eec4a0e2e2f6548cd41121f) behebt die beobachtete etcd-Restart-/Listener-Grenze; der nächste [run-real-vm-e2e]-Marker muss diesen Fix auf einem frischen Runner live qualifizieren.",
     "blockers": [
-      "Positiver Restore nach Datenverlust auf einer neuen Cluster-Identität fehlt.",
+      "Positiver Restore nach Datenverlust fehlt weiterhin: der Live-Lauf 46201693233 scheiterte bei neuer Zielidentität mit STORE_UNAVAILABLE.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
       "SBOM, signierte Artefakte, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen.",
@@ -52,14 +52,18 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Als nächstes positiven Datenverlust-/Restore-Lauf auf einer neuen Cluster-Identität mit Digest-Bindung vorbereiten; anschließend Upgrade/Rollback und begrenzten Load-/Soak-Test auf demselben Kandidaten durchführen.",
+    "nextStep": "Nach dem dokumentierten Live-Fehler und PR #557 den vorhandenen Ubuntu-24.04-Runner genau einmal über einen [run-real-vm-e2e]-Marker auf dem Post-Fix-Kandidaten starten. Bei Erfolg Restore-Evidenz binden; bei erneutem Fehler den konkreten Diagnoseartefakt auswerten. Danach Upgrade/Rollback und Load/Soak.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/artifacts/15285226133",
       "sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00",
       "sha256:f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57",
-      "sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6"
+      "sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/557",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/job/141155777350",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/artifacts/15286665399",
+      "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6"
     ]
   },
   "workstreams": [
@@ -1437,7 +1441,16 @@
   "recentAutomation": {
     "commit": "9df90eb01eb8e41c444d342ceec4331f0fdd0a70",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/533",
-    "summary": "PR #533 wurde als 9df90eb01eb8e41c444d342ceec4331f0fdd0a70 gemergt. Der Worker-Upgrade-Pfad validiert die persistierte agent.json-Identität jetzt fail-closed (Cluster-/Node-Bindung, 32-stellige Instance-ID und kanonische private/Loopback-IPv4-Adresse), bevor Signaturprüfung, Statusabfrage, Docker-, systemd- oder dpkg-Befehle starten. Beschädigte Identitäten liefern WORKER_CONFIG_INVALID statt KeyError/AttributeError; vier gezielte Regressionstests und 112 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46162850002 mit Test 141033813761 und Real-etcd 141033813878 bestanden; Kubernetes-Verträge Run 46162850031 und Source/Privacy Run 46162849978 bestanden. Real-vm Job 141034601991 und Real-PITR Job 141034602064 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+    "summary": "PR #533 wurde als 9df90eb01eb8e41c444d342ceec4331f0fdd0a70 gemergt. Der Worker-Upgrade-Pfad validiert die persistierte agent.json-Identität jetzt fail-closed (Cluster-/Node-Bindung, 32-stellige Instance-ID und kanonische private/Loopback-IPv4-Adresse), bevor Signaturprüfung, Statusabfrage, Docker-, systemd- oder dpkg-Befehle starten. Beschädigte Identitäten liefern WORKER_CONFIG_INVALID statt KeyError/AttributeError; vier gezielte Regressionstests und 112 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46162850002 mit Test 141033813761 und Real-etcd 141033813878 bestanden; Kubernetes-Verträge Run 46162850031 und Source/Privacy Run 46162849978 bestanden. Real-vm Job 141034601991 und Real-PITR Job 141034602064 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
+    "restoreFailure": {
+      "workflowRunId": 46201693233,
+      "sourceCommit": "1f6006c74d623edcf800722eb9dfea99403776b7",
+      "status": "failure",
+      "stage": "positive-data-loss-and-restore",
+      "error": "STORE_UNAVAILABLE",
+      "artifactDigest": "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6",
+      "recordedAt": "2026-11-28T23:43:41.408Z"
+    }
   },
   "liveQualification": {
     "status": "passed-for-observed-stages",
@@ -1491,7 +1504,30 @@
       "signed-artifacts-and-provenance",
       "maintainer-review-and-go-no-go"
     ],
-    "note": "Diese Live-Läufe qualifizieren nur die beobachteten Stufen des Native-Single-Host-Profils. Die Artefakte sind an denselben Source-Commit, Workflow, Paketdigest und Backupdigest gebunden. Es ist kein Production-Release und qualifiziert weder HA, Multi-Host noch Kubernetes-Production."
+    "note": "Die bisher beobachteten Stufen bleiben qualifiziert; der positive Restore-Lauf 46201693233 ist ausdrücklich fehlgeschlagen und darf nicht als bestanden gezählt werden. Der nächste Lauf muss PR #557 auf dem unveränderten Post-Fix-Kandidaten live prüfen.",
+    "lastAttempt": {
+      "status": "failed",
+      "sourceCommit": "1f6006c74d623edcf800722eb9dfea99403776b7",
+      "workflowRunId": 46201693233,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/job/141155777350",
+      "stage": "positive-data-loss-and-restore",
+      "error": "STORE_UNAVAILABLE while bootstrapping a fresh target identity after source config/state move",
+      "artifact": {
+        "name": "ubuntu-vm-result",
+        "id": 15286665399,
+        "digest": "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/artifacts/15286665399",
+        "packageSha256": "971097a4395135ce223223769ef93caaeb1f457ad7794d70b697dd06e2c709a9",
+        "backupDigestSha256": "d86791629c963a9c817034a6734b4dff7869b65eeb15e2d4712642d37e82923c"
+      },
+      "fixMerged": {
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/557",
+        "mergeCommit": "3517f0ac1db877a43eec4a0e2e2f6548cd41121f",
+        "summary": "Stoppe und verifiziere den etcd-Listener nach dem Dienststopp, beseitige stale Listener-Prozesse und veröffentliche bei erneutem Setup-Fehler ein redigiertes Diagnoseartefakt."
+      },
+      "note": "Dies ist echte Live-Fehlerevidenz; kein Restore-Gate wurde geschlossen. Der Kandidat bleibt unsigned/unqualified, productionReady=false und Go/No-Go=no-go."
+    }
   },
   "countdown": {
     "closed": 40,
