@@ -52,5 +52,10 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
             self.assertIn(value, self.script)
 
 
+    def test_script_treats_omitted_false_paused_as_false(self):
+        self.assertIn('s.get("paused", False)', self.script)
+        self.assertNotIn('s["paused"]', self.script)
+
+
 if __name__ == "__main__":
     unittest.main()
