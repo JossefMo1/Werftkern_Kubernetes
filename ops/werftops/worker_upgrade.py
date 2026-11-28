@@ -6,6 +6,7 @@ unlocks a cluster and never retries an uncertain dpkg mutation automatically.
 """
 from __future__ import annotations
 import json
+import ipaddress
 import pathlib
 import re
 import time
@@ -22,6 +23,31 @@ def ident(v):
         raise Blocked('INVALID_OPERATION_OR_NODE_ID')
     return v
 
+def _local_agent_config(cfg, cluster, node):
+    """Validate the persisted worker identity before any external command.
+
+    ``agent.json`` is root-owned, but it is still durable input that can be
+    truncated or partially written after an interrupted installation.  Do not
+    let missing keys escape as ``KeyError``/``AttributeError``: a malformed
+    identity must stop before status, Docker or package commands are invoked.
+    """
+    if not isinstance(cfg, dict):
+        raise Blocked('WORKER_CONFIG_INVALID')
+    client = cfg.get('client')
+    if not isinstance(client, dict) or client.get('clusterId') != cluster or cfg.get('nodeId') != node:
+        raise Blocked('LOCAL_WORKER_IDENTITY_MISMATCH')
+    instance = cfg.get('instanceId')
+    if not isinstance(instance, str) or not re.fullmatch('[a-f0-9]{32}', instance):
+        raise Blocked('WORKER_CONFIG_INVALID')
+    address = cfg.get('address')
+    try:
+        ip = ipaddress.IPv4Address(address)
+    except (ValueError, TypeError):
+        raise Blocked('WORKER_CONFIG_INVALID') from None
+    if not (ip.is_private or ip.is_loopback) or str(ip) != address:
+        raise Blocked('WORKER_CONFIG_INVALID')
+    return instance, address
+
 def _owned_node(status, cfg, operation, cluster, node):
     if not isinstance(status, dict) or status.get('clusterId') != cluster or status.get('nodeId') != node or status.get('instanceId') != cfg['instanceId'] or status.get('address') != cfg['address']:
         raise Blocked('WORKER_SCOPE_IDENTITY_MISMATCH')
@@ -36,8 +62,7 @@ def install(package, manifest, signature, operation, cluster, node, staged_binar
     if (CONFIG / 'control.json').exists():
         raise Blocked('WORKER_ONLY_HOST_REQUIRED')
     cfg = read_json(CONFIG / 'agent.json', private=True)
-    if cfg.get('nodeId') != node or cfg.get('client', {}).get('clusterId') != cluster:
-        raise Blocked('LOCAL_WORKER_IDENTITY_MISMATCH')
+    instance, address = _local_agent_config(cfg, cluster, node)
     m = upgrade.verify(package, manifest, signature, TRUST, runner)
     if m.get('version') != VERSION or m.get('stateSchema') != 2:
         raise Blocked('TARGET_HELPER_VERSION_MISMATCH')
@@ -49,7 +74,7 @@ def install(package, manifest, signature, operation, cluster, node, staged_binar
     if not isinstance(socket,str) or not socket.startswith('/') or '\x00' in socket or '\n' in socket:
         raise Blocked('LOCAL_ENGINE_SOCKET_REQUIRED')
     request = fingerprint({'operation': operation, 'cluster': cluster, 'node': node,
-                           'instance': cfg['instanceId'], 'manifest': m})
+                           'instance': instance, 'manifest': m})
     home = ROOT / 'worker-updates' / operation
     with lock(ROOT / 'update.lock'):
         journal = home / 'host.json'
@@ -78,7 +103,7 @@ def install(package, manifest, signature, operation, cluster, node, staged_binar
                 raise Blocked('OWNED_CONTAINERS_STILL_PRESENT')
         empty_engine()
         j = {'format': 'werftkern-worker-update/v1', 'requestHash': request, 'operationId': operation,
-             'clusterId': cluster, 'nodeId': node, 'instanceId': cfg['instanceId'],
+             'clusterId': cluster, 'nodeId': node, 'instanceId': instance,
              'packageSha256': m['packageSha256'], 'packageVersion': pv, 'version': VERSION,
              'from': current, 'beforeSequence': status['heartbeatSequence'], 'phase': 'stop-intent'}
         write_json(journal, j, exclusive=True)
@@ -105,3 +130,4 @@ def receipt(operation):
     if j.get('format') != 'werftkern-worker-update/v1' or j.get('operationId') != operation:
         raise Blocked('WORKER_RECEIPT_INVALID')
     return j
+
