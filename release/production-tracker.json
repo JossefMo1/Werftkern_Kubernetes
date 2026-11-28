@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T15:55:00Z",
+  "updatedAt": "2026-11-28T16:57:18Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -30,9 +30,9 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "9df90eb01eb8e41c444d342ceec4331f0fdd0a70",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/533",
-    "summary": "PR #533 wurde als 9df90eb01eb8e41c444d342ceec4331f0fdd0a70 gemergt. Der Worker-Upgrade-Pfad validiert die persistierte agent.json-Identität jetzt fail-closed (Cluster-/Node-Bindung, 32-stellige Instance-ID und kanonische private/Loopback-IPv4-Adresse), bevor Signaturprüfung, Statusabfrage, Docker-, systemd- oder dpkg-Befehle starten. Beschädigte Identitäten liefern WORKER_CONFIG_INVALID statt KeyError/AttributeError; vier gezielte Regressionstests und 112 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46162850002 mit Test 141033813761 und Real-etcd 141033813878 bestanden; Kubernetes-Verträge Run 46162850031 und Source/Privacy Run 46162849978 bestanden. Real-vm Job 141034601991 und Real-PITR Job 141034602064 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+    "commit": "8e4d505d0aea1af59e7375666aa6a43b5cd1154a",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/536",
+    "summary": "PR #536 wurde als 8e4d505d0aea1af59e7375666aa6a43b5cd1154a in main übernommen. Der Python-Upgrade-Orchestrator validiert die Ausgabe des signaturprüfenden werft release verify jetzt an einer schema-strikten Grenze: malformedes oder nicht-objektförmiges JSON, falsche Release-Struktur, ungültige Versionen/Quellen, falscher SHA-256, falsches amd64-Format oder ein nicht unterstütztes State-Schema werden kontrolliert mit RELEASE_VERIFICATION_INVALID abgewiesen. Dadurch fallen keine JSONDecodeError-, KeyError- oder Typfehler mehr aus dem fail-closed Upgrade-/Recovery-Pfad. Der PR-Head bestand Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46167609121/job/141048521808, Real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46167609121/job/141048522058, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46167608947 und Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46167608945; real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46167609121/job/141049175603 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46167609121/job/141049175068 wurden übersprungen. Diese automatisierte Security-/Runtime-Evidenz schließt kein Live-Single-Host-Production-Gate; productionReady bleibt false und Go-/No-Go bleibt no-go."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
@@ -40,6 +40,7 @@
     "status": "prepared",
     "summary": "Build and run the exact Native single-host production qualification on an ephemeral Ubuntu 24.04 runner.",
     "blockers": [
+      "PR #536 (8e4d505d0aea1af59e7375666aa6a43b5cd1154a) validiert signaturverifizierte Release-Metadaten vor der Python-Upgrade-Orchestrierung; automatisierte Checks bestanden, real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate wurde geschlossen.",
       "The published v0.2.0-dev.4-test.17 candidate remains bound to 28efa7518e171a618d4dcf9ff3aba58cddaf3296 and excludes merged changes through PR #368.",
       "The exact candidate must be rebuilt from the current Main ref at execution time (including merged runtime hardening); the test-release workflow only prepares experimental assets and does not qualify production.",
       "PR and post-merge Main checks do not replace same-candidate Ubuntu installation, backup/restore, upgrade/rollback, load/soak or signed-artifact evidence.",
@@ -1453,4 +1454,3 @@
     "summary": "PR #533 wurde als 9df90eb01eb8e41c444d342ceec4331f0fdd0a70 gemergt. Der Worker-Upgrade-Pfad validiert die persistierte agent.json-Identität jetzt fail-closed (Cluster-/Node-Bindung, 32-stellige Instance-ID und kanonische private/Loopback-IPv4-Adresse), bevor Signaturprüfung, Statusabfrage, Docker-, systemd- oder dpkg-Befehle starten. Beschädigte Identitäten liefern WORKER_CONFIG_INVALID statt KeyError/AttributeError; vier gezielte Regressionstests und 112 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46162850002 mit Test 141033813761 und Real-etcd 141033813878 bestanden; Kubernetes-Verträge Run 46162850031 und Source/Privacy Run 46162849978 bestanden. Real-vm Job 141034601991 und Real-PITR Job 141034602064 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
   }
 }
-
