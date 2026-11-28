@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"archive/tar"
 	"bufio"
 	"context"
 	"crypto/sha256"
@@ -508,6 +509,42 @@ func verifyDemoArchive(path string) error {
 	st, e := f.Stat()
 	if e != nil || !st.Mode().IsRegular() || st.Size() < 1 || st.Size() > maxDemoArchiveBytes {
 		return errors.New("PACKAGED_DEMO_ARCHIVE_SIZE_INVALID")
+	}
+	if _, e = f.Seek(0, io.SeekStart); e != nil {
+		return errors.New("PACKAGED_DEMO_ARCHIVE_INVALID")
+	}
+	configName := imageDigest + ".json"
+	configFound := false
+	tr := tar.NewReader(f)
+	for {
+		hdr, nextErr := tr.Next()
+		if nextErr == io.EOF {
+			break
+		}
+		if nextErr != nil {
+			return errors.New("PACKAGED_DEMO_ARCHIVE_INVALID")
+		}
+		if hdr.Name != configName {
+			continue
+		}
+		if configFound || (hdr.Typeflag != 0 && hdr.Typeflag != tar.TypeReg) || hdr.Size < 1 || hdr.Size > 1<<20 {
+			return errors.New("PACKAGED_DEMO_IMAGE_DIGEST_MISMATCH")
+		}
+		configBytes, readErr := io.ReadAll(io.LimitReader(tr, (1<<20)+1))
+		if readErr != nil || int64(len(configBytes)) != hdr.Size || len(configBytes) > 1<<20 {
+			return errors.New("PACKAGED_DEMO_ARCHIVE_INVALID")
+		}
+		configDigest := sha256.Sum256(configBytes)
+		if hex.EncodeToString(configDigest[:]) != imageDigest {
+			return errors.New("PACKAGED_DEMO_IMAGE_DIGEST_MISMATCH")
+		}
+		configFound = true
+	}
+	if !configFound {
+		return errors.New("PACKAGED_DEMO_IMAGE_DIGEST_MISMATCH")
+	}
+	if _, e = f.Seek(0, io.SeekStart); e != nil {
+		return errors.New("PACKAGED_DEMO_ARCHIVE_INVALID")
 	}
 	h := sha256.New()
 	if _, e = io.Copy(h, f); e != nil {
