@@ -47,7 +47,7 @@ class TestReleaseContract(unittest.TestCase):
         root = self.make_fixture()
         path = root / CONTRACT.WORKFLOW
         content = path.read_text().replace(
-            "sha256sum *.deb *.tar.gz *.spdx.json *.spdx.sha256 release-manifest.json > SHA256SUMS",
+            "sha256sum *.deb *.tar.gz *.spdx.json *.spdx.sha256 reproducible-build.json release-manifest.json > SHA256SUMS",
             "sha256sum release-assets/*.deb *.tar.gz *.spdx.json *.spdx.sha256 release-manifest.json > SHA256SUMS",
         )
         path.write_text(content)
