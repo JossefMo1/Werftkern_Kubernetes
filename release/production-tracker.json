@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T22:28:10Z",
+  "updatedAt": "2026-11-28T23:03:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -30,36 +30,36 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "0c476715554ebcd9056b2c25ac8ec749da8a455c",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551",
-    "summary": "PR #551 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551) wurde nach erfolgreichen automatisierten Checks als 0c476715554ebcd9056b2c25ac8ec749da8a455c in main übernommen. Der explizit markierte Main-Lauf 46196419946 führte den unveränderten Source-/Paketpfad auf Ubuntu 24.04.5 amd64 aus: Installation, Docker-/etcd-Lifecycle, mTLS, Controller/Worker, Workload-Recovery nach Dienst-/Docker-/etcd-Neustarts, Secret-Mount, verschlüsseltes Backup, fail-closed Same-Cluster-Restore und Cleanup bestanden live. Die veröffentlichte VM-Evidenz ist an Source-Commit, Workflow und Paket gebunden (Real-vm Job 141139106381; Artifact actual-ubuntu-vm-evidence Digest sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7e76ab7). Dashboard-UI-Prüfung, Prozessfehler-Simulation, positiver Datenverlust-/Restore-Lauf, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go."
+    "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+    "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der exakte Main-Commit 0c476715554ebcd9056b2c25ac8ec749da8a455c hat den privilegierten Ubuntu-24.04-Lauf für die beobachteten Installations-, Runtime-, Restart-, Backup-Negativ- und Cleanup-Stufen bestanden. Die verbleibenden Production-Gates müssen auf demselben unveränderten Kandidaten nachgewiesen werden.",
+    "summary": "Der exakte Main-Commit 0e9df26fcb96d16bb35519762cae461b8142ab62 hat die bisherigen Installations-, Runtime-, Restart-, Dashboard-, Prozess-Recovery-, Backup-Digest-, Backup-Negativ- und Cleanup-Stufen bestanden. Die verbleibenden Production-Gates müssen weiterhin auf demselben unveränderten Kandidaten nachgewiesen werden.",
     "blockers": [
-      "Dashboard-Start und UI-/Statusprüfung sind im Live-Skript noch nicht nachgewiesen.",
-      "Ein gezielter Prozessfehler-/Agent-Recovery-Lauf fehlt.",
-      "Backup-Digest, Datenverlustsimulation und positiver Restore auf demselben Host fehlen.",
+      "Positiver Restore nach Datenverlust auf einer neuen Cluster-Identität fehlt.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
-      "Signierte Artefakte, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen.",
+      "SBOM, signierte Artefakte, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen.",
       "Der getestete Build ist ausdrücklich unsigned und unqualified; productionReady bleibt false."
     ],
     "successCriteria": [
-      "Jede offene Stufe wird auf exakt 0c476715554ebcd9056b2c25ac8ec749da8a455c mit gebundenem Paketdigest und maschinenlesbarer Evidence geschlossen.",
+      "Jede offene Stufe wird auf exakt 0e9df26fcb96d16bb35519762cae461b8142ab62 mit gebundenem Paketdigest und maschinenlesbarer Evidence geschlossen.",
       "Keine Fixture- oder Parser-Evidenz ersetzt einen Live-Lauf.",
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Als nächstes positiven lokalen Backup/Restore-Lauf mit Digest-Bindung und anschließend Upgrade/Rollback auf demselben Kandidaten vorbereiten; danach begrenzten Load-/Soak-Test und signierte unveränderliche Artefakte/Provenienz.",
+    "nextStep": "Als nächstes positiven Datenverlust-/Restore-Lauf auf einer neuen Cluster-Identität mit Digest-Bindung vorbereiten; anschließend Upgrade/Rollback und begrenzten Load-/Soak-Test auf demselben Kandidaten durchführen.",
     "lastEvidence": [
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/job/141139106381",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/artifacts/15283642854",
-      "sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/artifacts/15285226133",
+      "sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00",
+      "sha256:f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57",
+      "sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6"
     ]
   },
   "workstreams": [
@@ -792,8 +792,8 @@
         "PR #504 changes candidate-bearing Docker readiness code; automated checks do not replace same-candidate Ubuntu installation, backup/restore, upgrade/rollback, load/soak or signed-artifact evidence.",
         "PR #515 härtet Lifecycle-Gründe gegen Steuerzeichen; die automatisierten Checks bestanden, aber der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht in Live-Evidenz tragen. Same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen."
       ],
-      "nextStep": "Einen unveränderlichen Kandidaten aus dem aktuellen Main-Commit ca2c8ca8230826708f76de4e0b6f634b2ed81f7a bauen (einschließlich PR #515) und anschließend den autorisierten Ubuntu-24.04-Pfad mit run_real_vm_e2e=true auf genau diesem Kandidaten ausführen. Dabei müssen Installation, Docker-/etcd-Lifecycle, Backup/Restore, Upgrade/Rollback, begrenzter Load/Soak sowie Signierung/Provenienz gemeinsam nachgewiesen werden. Der Connector kann den autorisierten Kandidaten-Tag bzw. workflow_dispatch nicht ausführen; diesen dokumentierten Blocker nicht wiederholen. Keine sieben-VM-HA- oder Kubernetes-Production-Qualifikation für den ersten Release starten.",
-      "lastEvidence": "PR #515 wurde als ca2c8ca8230826708f76de4e0b6f634b2ed81f7a gemergt. Der autorisierte Heartbeat- und Persistenzpfad prüft Lifecycle-Gründe jetzt zentral mit model.ValidReason auf maximal 100 Zeichen und Unicode-Steuerzeichen. Dadurch werden NUL, ESC, TAB, Newline und weitere Control Characters vor der Persistenz bzw. Dashboard-/CLI-Ausgabe fail-closed abgewiesen; Workload- und Allocation-Inventur validiert dieselbe Grenze erneut. Regressionstests decken Modell, Persistenz und Endpoint ab und prüfen, dass ein abgewiesener Heartbeat den Allocation-Zustand nicht verändert. Final bestanden: Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003 mit test https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904209 und real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904014, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476952 sowie Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476959. Real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956341132 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956340877 wurden übersprungen; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+      "nextStep": "Immutable RC, manifest, SBOM, signing and provenance are still required.",
+      "lastEvidence": "PR #515 wurde als ca2c8ca8230826708f76de4e0b6f634b2ed81f7a gemergt. Der autorisierte Heartbeat- und Persistenzpfad prüft Lifecycle-Gründe jetzt zentral mit model.ValidReason auf maximal 100 Zeichen und Unicode-Steuerzeichen. Dadurch werden NUL, ESC, TAB, Newline und weitere Control Characters vor der Persistenz bzw. Dashboard-/CLI-Ausgabe fail-closed abgewiesen; Workload- und Allocation-Inventur validiert dieselbe Grenze erneut. Regressionstests decken Modell, Persistenz und Endpoint ab und prüfen, dass ein abgewiesener Heartbeat den Allocation-Zustand nicht verändert. Final bestanden: Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003 mit test https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904209 und real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904014, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476952 sowie Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476959. Real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956341132 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956340877 wurden übersprungen; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/artifacts/15285226133,sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00,sha256:f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57,sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6"
     },
     {
       "id": "E2E-K01",
@@ -818,7 +818,7 @@
     {
       "id": "E2E-N01",
       "priority": "P0",
-      "status": "prepared",
+      "status": "in-progress",
       "scope": "fresh Ubuntu install, restart, uninstall and reinstall",
       "requiredGateFamilies": [
         "ubuntu-install-e2e",
@@ -1116,8 +1116,16 @@
         "PR #504 changes candidate-bearing Docker readiness code; automated checks do not replace same-candidate Ubuntu installation, backup/restore, upgrade/rollback, load/soak or signed-artifact evidence.",
         "PR #515 härtet Lifecycle-Gründe gegen Steuerzeichen; die automatisierten Checks bestanden, aber der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht in Live-Evidenz tragen. Same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen."
       ],
-      "nextStep": "Einen unveränderlichen Kandidaten aus dem aktuellen Main-Commit ca2c8ca8230826708f76de4e0b6f634b2ed81f7a bauen (einschließlich PR #515) und anschließend den autorisierten Ubuntu-24.04-Pfad mit run_real_vm_e2e=true auf genau diesem Kandidaten ausführen. Dabei müssen Installation, Docker-/etcd-Lifecycle, Backup/Restore, Upgrade/Rollback, begrenzter Load/Soak sowie Signierung/Provenienz gemeinsam nachgewiesen werden. Der Connector kann den autorisierten Kandidaten-Tag bzw. workflow_dispatch nicht ausführen; diesen dokumentierten Blocker nicht wiederholen. Keine sieben-VM-HA- oder Kubernetes-Production-Qualifikation für den ersten Release starten.",
-      "lastEvidence": "PR #515 wurde als ca2c8ca8230826708f76de4e0b6f634b2ed81f7a gemergt. Der autorisierte Heartbeat- und Persistenzpfad prüft Lifecycle-Gründe jetzt zentral mit model.ValidReason auf maximal 100 Zeichen und Unicode-Steuerzeichen. Dadurch werden NUL, ESC, TAB, Newline und weitere Control Characters vor der Persistenz bzw. Dashboard-/CLI-Ausgabe fail-closed abgewiesen; Workload- und Allocation-Inventur validiert dieselbe Grenze erneut. Regressionstests decken Modell, Persistenz und Endpoint ab und prüfen, dass ein abgewiesener Heartbeat den Allocation-Zustand nicht verändert. Final bestanden: Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003 mit test https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904209 und real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904014, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476952 sowie Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476959. Real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956341132 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956340877 wurden übersprungen; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+      "nextStep": "Als nächstes positiven Datenverlust-/Restore-Lauf auf einer neuen Cluster-Identität mit Digest-Bindung vorbereiten; anschließend Upgrade/Rollback und begrenzten Load-/Soak-Test auf demselben Kandidaten durchführen.",
+      "lastEvidence": [
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/artifacts/15285226133",
+        "sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00",
+        "sha256:f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57",
+        "sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6"
+      ],
+      "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go."
     },
     {
       "id": "E2E-H01",
@@ -1333,35 +1341,35 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "0c476715554ebcd9056b2c25ac8ec749da8a455c",
-      "codeCommit": "0c476715554ebcd9056b2c25ac8ec749da8a455c",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551",
-      "summary": "PR #551 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551) wurde nach erfolgreichen automatisierten Checks als 0c476715554ebcd9056b2c25ac8ec749da8a455c in main übernommen. Der explizit markierte Main-Lauf 46196419946 führte den unveränderten Source-/Paketpfad auf Ubuntu 24.04.5 amd64 aus: Installation, Docker-/etcd-Lifecycle, mTLS, Controller/Worker, Workload-Recovery nach Dienst-/Docker-/etcd-Neustarts, Secret-Mount, verschlüsseltes Backup, fail-closed Same-Cluster-Restore und Cleanup bestanden live. Die veröffentlichte VM-Evidenz ist an Source-Commit, Workflow und Paket gebunden (Real-vm Job 141139106381; Artifact actual-ubuntu-vm-evidence Digest sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7e76ab7). Dashboard-UI-Prüfung, Prozessfehler-Simulation, positiver Datenverlust-/Restore-Lauf, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+      "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+      "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+      "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/545",
-      "documentationSummary": "PR #545 wurde als 870284728e019b3bcb73b9cffcb2fb5b0cc5cdc8 in main übernommen und synchronisiert release/production-tracker.json, docs/STATUS.md und docs/ROADMAP.md mit dem code-tragenden PR #544 (88fdc4a22fc3b501780de4f675d8b56425077300). Die exakten PR-Checks für den Dokumentationshandoff bestanden: Native/runtime Run 46184062476 (Test-Job 141099907131 und Real-etcd-Job 141099906778), Kubernetes-Verträge Run 46184062474 und Source/Privacy Run 46184062429; Real-vm und Real-PITR wurden übersprungen. Dies ist Dokumentations-/Automations-Evidenz, kein Live-Single-Host-Production-Gate. productionReady bleibt false und Go/No-Go bleibt no-go.",
+      "documentationMergedCommit": "7b796a8b5f7f0429055363a3bd92b0ccaf7bab8c",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/552",
+      "documentationSummary": "PR #552 dokumentierte die vorherige Live-E2E-Evidenz; dieser Tracker-Handoff wird mit PR #553 auf den aktuellen Code-Commit fortgeschrieben.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551",
-        "mergeCommit": "0c476715554ebcd9056b2c25ac8ec749da8a455c",
-        "summary": "PR #551 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551) wurde nach erfolgreichen automatisierten Checks als 0c476715554ebcd9056b2c25ac8ec749da8a455c in main übernommen. Der explizit markierte Main-Lauf 46196419946 führte den unveränderten Source-/Paketpfad auf Ubuntu 24.04.5 amd64 aus: Installation, Docker-/etcd-Lifecycle, mTLS, Controller/Worker, Workload-Recovery nach Dienst-/Docker-/etcd-Neustarts, Secret-Mount, verschlüsseltes Backup, fail-closed Same-Cluster-Restore und Cleanup bestanden live. Die veröffentlichte VM-Evidenz ist an Source-Commit, Workflow und Paket gebunden (Real-vm Job 141139106381; Artifact actual-ubuntu-vm-evidence Digest sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7e76ab7). Dashboard-UI-Prüfung, Prozessfehler-Simulation, positiver Datenverlust-/Restore-Lauf, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+        "mergeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+        "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
         "liveGateStatus": "partial-live-evidence-only"
       },
-      "updatedAt": "2026-11-28T22:28:10Z"
+      "updatedAt": "2026-11-28T23:03:00Z"
     },
-    "commit": "ca2c8ca8230826708f76de4e0b6f634b2ed81f7a",
-    "codeCommit": "ca2c8ca8230826708f76de4e0b6f634b2ed81f7a",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/515",
+    "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+    "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/521",
-    "summary": "PR #515 wurde als ca2c8ca8230826708f76de4e0b6f634b2ed81f7a gemergt. Der autorisierte Heartbeat- und Persistenzpfad prüft Lifecycle-Gründe jetzt zentral mit model.ValidReason auf maximal 100 Zeichen und Unicode-Steuerzeichen. Dadurch werden NUL, ESC, TAB, Newline und weitere Control Characters vor der Persistenz bzw. Dashboard-/CLI-Ausgabe fail-closed abgewiesen; Workload- und Allocation-Inventur validiert dieselbe Grenze erneut. Regressionstests decken Modell, Persistenz und Endpoint ab und prüfen, dass ein abgewiesener Heartbeat den Allocation-Zustand nicht verändert. Final bestanden: Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003 mit test https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904209 und real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904014, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476952 sowie Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476959. Real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956341132 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956340877 wurden übersprungen; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
-    "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/518",
+    "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+    "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
     "nextCandidateRequired": true,
-    "updatedAt": "2026-11-28T19:10:53Z",
+    "updatedAt": "2026-11-28T23:03:00Z",
     "latestHardening": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/518",
-      "mergeCommit": "96e0a901c4eab232bc15ba97278e8800f6af7ab9",
-      "summary": "PR #518 wurde als 96e0a901c4eab232bc15ba97278e8800f6af7ab9 gemergt. Event.Validate verwendet jetzt die zentrale model.ValidReason-Prüfung und weist sämtliche Unicode-Control-Characters in persistierten Event-Aktionen und -Zielen fail-closed zurück; Regressionen decken ANSI-ESC und U+0085 ab. Native/runtime Run 46142366611 mit test 140970916553 und real-etcd 140970916301, Kubernetes Run 46142366641 sowie Source/Privacy Run 46142366642 bestanden. Real-vm Job 140971457727 und real-PITR Job 140971457014 wurden übersprungen. Dies ist automatisierte Security-/Runtime-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
-      "liveGateStatus": "not-closed"
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+      "mergeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+      "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+      "liveGateStatus": "partial-live-evidence-only"
     }
   },
   "previousCandidates": [
@@ -1434,22 +1442,24 @@
   "liveQualification": {
     "status": "passed-for-observed-stages",
     "scope": "native-single-host",
-    "sourceCommit": "0c476715554ebcd9056b2c25ac8ec749da8a455c",
-    "workflowRunId": 46196419946,
-    "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946",
-    "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/job/141139106381",
+    "sourceCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
+    "workflowRunId": 46199046786,
+    "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786",
+    "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
     "host": "Ubuntu 24.04.5 LTS amd64",
     "artifact": {
       "name": "actual-ubuntu-vm-evidence",
-      "id": 15283642854,
-      "digest": "sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7",
-      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/artifacts/15283642854"
+      "id": 15285226133,
+      "digest": "sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00",
+      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/artifacts/15285226133",
+      "packageSha256": "f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57",
+      "backupDigestSha256": "74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6"
     },
     "automatedChecks": {
-      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/job/141138514925",
-      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/job/141138514737",
-      "contractsJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196420218/job/141138515773",
-      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419921/job/141138514555"
+      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141146861718",
+      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141146861527",
+      "contractsJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141146861114",
+      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141146861125"
     },
     "completedStages": [
       "fresh-ubuntu-24.04-runner",
@@ -1468,24 +1478,25 @@
       "secret-mount-verification",
       "encrypted-backup-create-and-inspect",
       "same-cluster-restore-rejection",
-      "cleanup-and-evidence-upload"
+      "cleanup-and-evidence-upload",
+      "dashboard-start-and-verification",
+      "dashboard-negative-authorization",
+      "process-failure-simulation",
+      "backup-digest-publication"
     ],
     "openStages": [
-      "dashboard-start-and-verification",
-      "process-failure-simulation",
       "positive-data-loss-and-restore",
-      "backup-digest-publication",
       "upgrade-and-rollback",
       "load-and-soak",
       "signed-artifacts-and-provenance",
       "maintainer-review-and-go-no-go"
     ],
-    "note": "This live run qualifies only the listed observed stages of the Native single-host profile. It is not a production release and does not qualify HA, multi-host or Kubernetes production."
+    "note": "Diese Live-Läufe qualifizieren nur die beobachteten Stufen des Native-Single-Host-Profils. Die Artefakte sind an denselben Source-Commit, Workflow, Paketdigest und Backupdigest gebunden. Es ist kein Production-Release und qualifiziert weder HA, Multi-Host noch Kubernetes-Production."
   },
   "countdown": {
-    "closed": 36,
+    "closed": 40,
     "total": 100,
-    "basis": "9 planning/decision points were already documented; 27 additional points are supported by the exact live Ubuntu evidence above. Points with missing or partial evidence remain open.",
+    "basis": "9 Planungs-/Entscheidungspunkte plus 31 zusätzliche Punkte sind durch die zwei exakt gebundenen Live-Ubuntu-Läufe und die zugehörigen Artefaktdigests belegt; fehlende oder nur teilweise belegte Punkte bleiben offen.",
     "closedPoints": [
       1,
       2,
@@ -1504,12 +1515,15 @@
       36,
       37,
       38,
+      39,
       40,
       41,
       42,
+      43,
       44,
       45,
       46,
+      47,
       48,
       49,
       50,
@@ -1522,7 +1536,8 @@
       59,
       60,
       61,
-      62
+      62,
+      63
     ],
     "openCriticalPoints": [
       10,
@@ -1546,12 +1561,8 @@
       28,
       29,
       30,
-      39,
-      43,
-      47,
       57,
       58,
-      63,
       64,
       65,
       66,
