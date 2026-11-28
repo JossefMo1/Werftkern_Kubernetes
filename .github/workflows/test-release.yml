@@ -245,6 +245,6 @@ jobs:
             gh release create "$tag" --target "$GITHUB_SHA" \
               --title "Werftkern $tag (experimental test release)" \
               --notes-file .test-release-notes.md --prerelease --latest=false \
-              release-assets/*.deb release-assets/*.tar.gz release-assets/*.spdx.json release-assets/*.spdx.sha256 release-assets/release-manifest.json release-assets/SHA256SUMS
+              release-assets/*.deb release-assets/*.tar.gz release-assets/*.spdx.json release-assets/*.spdx.sha256 release-assets/reproducible-build.json release-assets/release-manifest.json release-assets/SHA256SUMS
           fi
 
