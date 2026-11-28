@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T14:53:58.530Z",
+  "updatedAt": "2026-11-28T14:57:30.403Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -1358,16 +1358,16 @@
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/530",
       "summary": "PR #530 wurde als e13c33ccaa5c12983f481ef2e1a5993266fa4fc0 gemergt. Der Upgrade-/Recovery-Pfad validiert jetzt Operation-ID und Target-Metadaten fail-closed, bevor Signaturprüfung oder Zustandsmutation beginnt; fehlende oder beschädigte target/recoveryTarget-Daten liefern RECOVERY_TARGET_INVALID statt eines ungeordneten KeyError-/Type-Abbruchs. 11 Upgrade-Tests und 110 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46156688946 mit Test 141014790338 und Real-etcd 141014790656 bestanden; Kubernetes-Verträge Run 46156688984 und Source/Privacy Run 46156688952 bestanden. Real-vm Job 141015408938 und Real-PITR Job 141015409167 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "585f13cd482fe9fd33100cb5792df59fa89f2429",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/527",
-      "documentationSummary": "PR #527 wurde als 585f13cd482fe9fd33100cb5792df59fa89f2429 gemergt. Tracker, STATUS und ROADMAP dokumentieren PR #526 sowie die automatisierten Checks; Real-vm und Real-PITR wurden übersprungen. Kein Live-Single-Host-Production-Gate ist geschlossen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+      "documentationMergedCommit": "ac745b42e3f43f798f440e0e6eefc00acd0f88ca",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/531",
+      "documentationSummary": "PR #531 wurde als ac745b42e3f43f798f440e0e6eefc00acd0f88ca gemergt. Tracker, STATUS und ROADMAP dokumentieren PR #530 und die finalen automatisierten Checks; Real-vm und Real-PITR wurden übersprungen. Kein Live-Single-Host-Production-Gate ist geschlossen; productionReady bleibt false und Go/No-Go bleibt no-go.",
       "latestHardening": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/530",
         "mergeCommit": "e13c33ccaa5c12983f481ef2e1a5993266fa4fc0",
         "summary": "PR #530 wurde als e13c33ccaa5c12983f481ef2e1a5993266fa4fc0 gemergt. Der Upgrade-/Recovery-Pfad validiert jetzt Operation-ID und Target-Metadaten fail-closed, bevor Signaturprüfung oder Zustandsmutation beginnt; fehlende oder beschädigte target/recoveryTarget-Daten liefern RECOVERY_TARGET_INVALID statt eines ungeordneten KeyError-/Type-Abbruchs. 11 Upgrade-Tests und 110 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46156688946 mit Test 141014790338 und Real-etcd 141014790656 bestanden; Kubernetes-Verträge Run 46156688984 und Source/Privacy Run 46156688952 bestanden. Real-vm Job 141015408938 und Real-PITR Job 141015409167 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
         "liveGateStatus": "not-closed"
       },
-      "updatedAt": "2026-11-28T14:53:58.530Z"
+      "updatedAt": "2026-11-28T14:57:30.403Z"
     },
     "commit": "ca2c8ca8230826708f76de4e0b6f634b2ed81f7a",
     "codeCommit": "ca2c8ca8230826708f76de4e0b6f634b2ed81f7a",
