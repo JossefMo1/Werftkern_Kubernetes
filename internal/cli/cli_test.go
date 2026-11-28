@@ -382,7 +382,7 @@ func TestVerifyDemoArchiveRejectsMutableMetadataAndOversizedArchive(t *testing.T
 	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_METADATA_INVALID" {
 		t.Fatalf("invalid archive digest accepted: %v", err)
 	}
-	writeMetadata(imageDigest, archiveDigest)
+	writeMetadata("sha256:"+strings.Repeat("b", 64), archiveDigest)
 	if err := verifyDemoArchive(archive); err == nil || err.Error() != "PACKAGED_DEMO_IMAGE_DIGEST_MISMATCH" {
 		t.Fatalf("unbound image digest accepted: %v", err)
 	}
