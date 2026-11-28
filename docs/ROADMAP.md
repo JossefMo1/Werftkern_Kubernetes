@@ -1,3 +1,17 @@
+## 2026-11-28 — Dashboard, Prozess-Recovery und Backup-Digest live bestanden (Main 0e9df26f)
+
+[PR #553](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde mit dem einmaligen `[run-real-vm-e2e]`-Marker in Main übernommen. Der unveränderte Kandidat `0e9df26fcb96d16bb35519762cae461b8142ab62` lief auf einem frischen Ubuntu 24.04.5 amd64-Runner.
+
+- [Workflow 46199046786](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786), [Real-vm-Job 141147599319](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319): bestanden.
+- [Live-Evidenzartefakt](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/artifacts/15285226133), Digest `sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00`.
+- Paket-Digest: `sha256:f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57`.
+- Verschlüsselter Backup-Digest: `sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6`; nur der Digest, nicht Backup oder Schlüssel, wurde veröffentlicht.
+- Zusätzlich zu den vorherigen Installations-/Runtime-Stufen wurden Dashboard-Login und State-Anzeige, negative Authorization-/Host-Prüfung sowie Prozessfehler-Recovery mit Container-Ersatz live geprüft.
+
+Der Build ist weiterhin ausdrücklich **unsigned/unqualified**. Positiver Restore nach Datenverlust auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Maintainer-Feedback und Go/No-Go bleiben offen. `productionReady=false`, Entscheidung `no-go`, Countdown **40/100**. HA/Multi-Host und Kubernetes-Production werden nicht behauptet.
+
+Nächster Handoff: positiver Restore auf neuer Cluster-Identität, danach Upgrade/Rollback und begrenzter Load-/Soak-Test auf demselben Kandidaten.
+
 ## 2026-11-28 — Echter Ubuntu-24.04-Single-Host-Lauf bestanden: Installations- und Runtime-Stufen (Main 0c476715554ebcd9056b2c25ac8ec749da8a455c)
 
 Der explizit markierte Main-Merge von [PR #551](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/551) startete [Workflow 46196419946](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946) mit dem unveränderten Kandidatenpfad auf einem frischen Ubuntu 24.04.5 amd64-Runner. Der [Real-vm-Job 141139106381](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/job/141139106381) bestand vollständig; die maschinenlesbare Evidenz ist als [actual-ubuntu-vm-evidence](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46196419946/artifacts/15283642854) mit Digest `sha256:c5370a01c9fe5d570ab77de1494dfbe69ec564ae49483c02dcac088ab7e76ab7` hinterlegt.
