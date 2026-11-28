@@ -1,7 +1,7 @@
 import os,pathlib,sys,tempfile,time,unittest
 from unittest import mock
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'ops'))
-from werftops.common import Blocked,run,read_json,canonical,atomic,lock
+from werftops.common import Blocked,run,read_json,canonical,atomic,lock,command_json
 class CommonTests(unittest.TestCase):
  def test_timeout_kills_owned_children_and_redacts_arguments(self):
   with tempfile.TemporaryDirectory() as d:
@@ -24,6 +24,10 @@ class CommonTests(unittest.TestCase):
     p.write_text(data)
     with self.assertRaises(Blocked):read_json(p)
    with self.assertRaises(ValueError):canonical({'a':float('nan')})
+ def test_command_json_maps_malformed_or_non_object_responses_to_blocked(self):
+  for raw in (b'{not-json', b'[]', b'null', b'"status"'):
+   with self.assertRaisesRegex(Blocked,'^COMMAND_JSON_INVALID$'):
+    command_json(raw)
  def test_public_json_is_rejected_before_unbounded_read(self):
   with tempfile.TemporaryDirectory() as d:
    p=pathlib.Path(d)/'oversized.json'
