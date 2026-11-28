@@ -1,3 +1,13 @@
+## 2026-11-29 — Positiver Restore-Lauf für neue Cluster-Identität queued (Main b7a26651)
+
+[PR #555](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/555) ist als `b7a2665178f3d422e8357143676af8dd3e4084a8` in Main übernommen. Die reale Ubuntu-Qualifikation des unveränderten Kandidaten führt jetzt erstmals einen kontrollierten Datenverlust durch: Services, alte Container sowie `/etc/werftkern` und `/var/lib/werftkern` werden auf dem ausschließlich ephemeren Runner entfernt, danach wird eine neue lokale Cluster-Identität angelegt und der verschlüsselte logische Backup-Datensatz in den pausierten Zielzustand eingespielt.
+
+Der anschließende Marker-Merge startet den vorhandenen Ubuntu-24.04-Runner mit `[run-real-vm-e2e]`; live bestanden ist dieser neue Lauf zum Zeitpunkt dieses Eintrags noch nicht. Die erwartete Evidenz bleibt nicht geheim: nur Quell-/Ziel-Cluster-ID, pausierter Restore-Status, bereiter Status nach Resume und ein Identitätsmanifest werden veröffentlicht; Backup und Schlüssel verbleiben privat.
+
+`productionReady=false`, Go/No-Go bleibt `no-go`, HA/Multi-Host und Kubernetes-Production werden nicht behauptet. Der Countdown bleibt bis zum tatsächlichen Live-Nachweis **40/100**.
+
+Nächster Handoff: den exakten Marker-Lauf abwarten, bei Erfolg Tracker und Issue #16 mit den Digest-gebundenen Restore-Nachweisen synchronisieren; bei Fehlern den konkreten Live-Blocker beheben.
+
 ## 2026-11-28 — Dashboard, Prozess-Recovery und Backup-Digest live bestanden (Main 0e9df26f)
 
 [PR #553](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde mit dem einmaligen `[run-real-vm-e2e]`-Marker in Main übernommen. Der unveränderte Kandidat `0e9df26fcb96d16bb35519762cae461b8142ab62` lief auf einem frischen Ubuntu 24.04.5 amd64-Runner.
