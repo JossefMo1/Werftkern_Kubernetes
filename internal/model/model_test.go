@@ -644,3 +644,23 @@ func TestValidateInventoryRejectsControlCharactersInPersistedReasons(t *testing.
 		t.Fatalf("invalid allocation reason accepted: %v", err)
 	}
 }
+
+
+func TestStateAcceptsUnchangedSpecAcrossLifecycleGeneration(t *testing.T) {
+	now := time.Now()
+	nodeID, workloadID, allocationID := ID(), ID(), ID()
+	spec := validSpec()
+	s := NewState(ID(), "test", now)
+	s.Nodes[nodeID] = &Node{ID: nodeID, Name: "node", Address: "10.0.0.1", CPUMilli: 1000, MemoryMiB: 512, LastSeen: now, Healthy: true}
+	s.Workloads["demo"] = &Workload{UID: workloadID, Name: "demo", Generation: 2, Spec: spec, Phase: "pausing", CreatedAt: now, Paused: true}
+	s.Allocations[allocationID] = &Allocation{ID: allocationID, WorkloadUID: workloadID, Name: "demo", Generation: 1, NodeID: nodeID, Spec: spec, Desired: "stop", Phase: "assigned", CreatedAt: now, UpdatedAt: now}
+	if err := s.ValidateInventory(); err != nil {
+		t.Fatalf("unchanged lifecycle spec rejected: %v", err)
+	}
+	changed := spec
+	changed.Image = "sha256:" + strings.Repeat("b", 64)
+	s.Workloads["demo"].Spec = changed
+	if err := s.ValidateInventory(); err == nil {
+		t.Fatal("allocation spec diverging from current and history accepted")
+	}
+}
