@@ -57,5 +57,31 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
         self.assertNotIn('s["paused"]', self.script)
 
 
+    def test_script_covers_dashboard_auth_and_process_recovery(self):
+        for value in (
+            "stage=dashboard",
+            "dashboard_code",
+            "LOGIN_REQUIRED",
+            "dashboard-state.json",
+            "stage=process-failure",
+            "docker kill",
+            "process failure did not produce a replacement container",
+        ):
+            self.assertIn(value, self.script)
+
+    def test_script_records_backup_digest_without_uploading_backup_contents(self):
+        for value in (
+            "config.backup.sha256",
+            "sha256sum config.backup",
+            "dashboard-state.json",
+        ):
+            self.assertIn(value, self.script)
+
+    def test_workflow_allowlists_only_non_secret_live_evidence(self):
+        workflow = self.workflow
+        self.assertIn("dashboard.html dashboard-state.json config.backup.sha256", workflow)
+        self.assertNotIn("private/config.backup", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -44,8 +44,13 @@ export CANDIDATE_COMMIT="$candidate_commit" CANDIDATE_RUN_ID="$candidate_run_id"
 export CANDIDATE_WORKFLOW="$candidate_workflow" CHECKOUT_COMMIT="$checkout_commit"
 export PACKAGE_SHA256="$package_sha256" PACKAGE_NAME="$package_name"
 stage=installation
+dashboard_pid=""
 result() {
   code=$?
+  if [[ -n "${dashboard_pid:-}" ]]; then
+    kill "$dashboard_pid" 2>/dev/null || true
+    wait "$dashboard_pid" 2>/dev/null || true
+  fi
   EXIT_CODE="$code" TEST_STAGE="$stage" python3 - <<'PY'
 import datetime,json,os,pathlib
 p=pathlib.Path(os.environ['TEST_EVIDENCE_DIR'])/'ubuntu-vm-result.json'
@@ -105,6 +110,18 @@ assert_state 2
 probe
 docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after.txt"
 cmp "$out/container-ids-before.txt" "$out/container-ids-after.txt"
+stage=process-failure
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-before-process-failure.txt"
+victim="$(head -n 1 "$out/container-ids-before-process-failure.txt")"
+[[ -n "$victim" ]]
+docker kill "$victim" >/dev/null
+werft wait demo --timeout 120s
+assert_state 2
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after-process-failure.txt"
+if cmp -s "$out/container-ids-before-process-failure.txt" "$out/container-ids-after-process-failure.txt"; then
+ echo 'process failure did not produce a replacement container' >&2
+ exit 1
+fi
 stage=docker-restart
 systemctl restart docker.service
 sleep 8
@@ -131,6 +148,38 @@ probe
 # Test-only secret file and backup material stay OUTSIDE the uploaded evidence directory.
 private="$(mktemp -d /root/clusterpilot-e2e-private.XXXXXX)"
 chmod 0700 "$private"
+stage=dashboard
+werft dashboard --listen 127.0.0.1:8787 > "$private/dashboard.log" 2>&1 &
+dashboard_pid=$!
+dashboard_code=""
+for _ in $(seq 1 30); do
+ dashboard_code="$(sed -nE 's/.*Anmeldecode .*: ([0-9a-f]+).*/\1/p' "$private/dashboard.log" | tail -1 || true)"
+ [[ -n "$dashboard_code" ]] && break
+ sleep 1
+done
+[[ -n "$dashboard_code" ]]
+curl --fail --silent --show-error --noproxy '*' http://127.0.0.1:8787/ > "$out/dashboard.html"
+grep -q -- 'LOKALER, GESCHÜTZTER ZUGANG' "$out/dashboard.html"
+unauth_status="$(curl --silent --show-error --noproxy '*' -o "$private/unauthorized.response" -w '%{http_code}' http://127.0.0.1:8787/api/state)"
+[[ "$unauth_status" == 401 ]]
+grep -q -- 'LOGIN_REQUIRED' "$private/unauthorized.response"
+login_status="$(curl --silent --show-error --noproxy '*' -o "$private/session.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8787' --data "{\"code\":\"$dashboard_code\"}" http://127.0.0.1:8787/session)"
+[[ "$login_status" == 200 ]]
+dashboard_token="$(python3 - "$private/session.json" <<'PY'
+import json,sys
+token=json.loads(open(sys.argv[1]).read()).get("token","")
+assert token
+print(token)
+PY
+)"
+curl --fail --silent --show-error --noproxy '*' -H "Authorization: Bearer $dashboard_token" http://127.0.0.1:8787/api/state > "$out/dashboard-state.json"
+python3 - "$out/dashboard-state.json" <<'PY'
+import json,sys
+state=json.loads(open(sys.argv[1]).read())
+assert "workloads" in state and "demo" in state["workloads"]
+PY
+wrong_host_status="$(curl --silent --show-error --noproxy '*' -o "$private/wrong-host.response" -w '%{http_code}' -H 'Host: attacker.invalid' http://127.0.0.1:8787/)"
+[[ "$wrong_host_status" == 403 ]]
 printf 'disposable-runtime-test-value' > "$private/fixture.secret"
 chmod 0600 "$private/fixture.secret"
 werft secret put e2e --file "$private/fixture.secret"
@@ -160,6 +209,12 @@ done
 stage=encrypted-backup
 werft backup create --out "$private/config.backup" --key-file "$private/backup.key"
 werft backup inspect --file "$private/config.backup" --key-file "$private/backup.key" > /dev/null
+(cd "$private" && sha256sum config.backup > "$out/config.backup.sha256")
+python3 - "$out/config.backup.sha256" <<'PY'
+import pathlib,re,sys
+line=pathlib.Path(sys.argv[1]).read_text().strip()
+assert re.fullmatch(r"[0-9a-f]{64}  config\.backup", line)
+PY
 # A logical backup must never be replayed into its source identity.  Exercise
 # this negative authorization path on the live host and prove that the
 # rejected restore did not mutate the running workload.
