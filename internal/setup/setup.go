@@ -182,7 +182,10 @@ func ensureDataRoot(path string) error {
 	if err = os.Chmod(path, 0755); err != nil {
 		return err
 	}
-	return os.Chown(path, 0, 0)
+	if os.Geteuid() == 0 {
+		return os.Chown(path, 0, 0)
+	}
+	return nil
 }
 
 func material(p Progress) error {
