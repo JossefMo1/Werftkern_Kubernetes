@@ -87,6 +87,7 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
             "stage=positive-restore-resume",
             "restore-status-after-resume.json",
             "restore-new-identity.json",
+            "restore-failure-diagnostics.txt",
             "sourceClusterId",
             "targetClusterId",
         ):
