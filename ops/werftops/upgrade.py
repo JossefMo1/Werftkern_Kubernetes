@@ -6,7 +6,7 @@ must inspect an interrupted update instead of allowing concurrent host updates.
 from __future__ import annotations
 import json, os, pathlib, re, secrets, shutil, time
 from . import readiness
-from .common import Blocked, digest_file, host_preflight, lock, read_json, run, write_json
+from .common import Blocked, digest_file, host_preflight, lock, parse_json, read_json, run, write_json
 
 ROOT=pathlib.Path("/var/lib/werftkern")
 CONFIG=pathlib.Path("/etc/werftkern")
@@ -20,6 +20,8 @@ RECOVERABLE_PHASES=frozenset({
 })
 
 ALLOWED_RECOVERY_SERVICES=frozenset({"werftkern-control", "werftkern-agent"})
+VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:[-~][a-z0-9.]+)?$")
+SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 
 def _recovery_operation_id(value):
     if not isinstance(value, str) or not re.fullmatch("[a-f0-9]{32}", value):
@@ -58,8 +60,44 @@ def _recovery_cluster_id(journal):
         raise Blocked("RECOVERY_CLUSTER_ID_MISMATCH")
     return cluster
 
+def _verified_manifest(raw):
+    """Validate the verifier response before any caller dereferences it.
+
+    The Go verifier authenticates the release bytes, but this Python boundary
+    still consumes an external process response.  Keep malformed, truncated or
+    schema-incompatible output on the controlled ``Blocked`` path instead of
+    leaking JSON/type exceptions into upgrade orchestration.
+    """
+    try:
+        value = parse_json(raw)
+    except (TypeError, ValueError, UnicodeError):
+        raise Blocked("RELEASE_VERIFICATION_INVALID") from None
+    if type(value) is not dict:
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    if value.get("format") != "werftkern-release/v1":
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    for key in ("version", "packageVersion"):
+        if not isinstance(value.get(key), str) or not VERSION_RE.fullmatch(value[key]):
+            raise Blocked("RELEASE_VERIFICATION_INVALID")
+    if not isinstance(value.get("packageSha256"), str) or not SHA256_RE.fullmatch(value["packageSha256"]):
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    if type(value.get("stateSchema")) is not int or value["stateSchema"] != 2:
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    if value.get("architecture") != "amd64":
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    sources = value.get("sources")
+    if type(sources) is not list or not 0 < len(sources) <= 20 or any(
+        not isinstance(source, str) or not VERSION_RE.fullmatch(source) for source in sources
+    ):
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    return value
+
+
 def verify(package, manifest, signature, key, runner=run):
-    return json.loads(runner(["werft","release","verify","--manifest",str(manifest),"--signature",str(signature),"--public-key",str(key),"--package",str(package)]))
+    raw = runner(["werft", "release", "verify", "--manifest", str(manifest),
+                  "--signature", str(signature), "--public-key", str(key),
+                  "--package", str(package)])
+    return _verified_manifest(raw)
 
 def apply(package,manifest,signature,key,confirm,runner=run):
     host_preflight()
