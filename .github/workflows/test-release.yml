@@ -137,10 +137,12 @@ jobs:
           manager="$(find dist -maxdepth 1 -type f -name 'werftkern-kubernetes_*.deb' -print -quit)"
           sbom="$(find dist -maxdepth 1 -type f -name 'werftkern-native.spdx.json' -print -quit)"
           sbom_sha_file="$(find dist -maxdepth 1 -type f -name 'werftkern-native.spdx.sha256' -print -quit)"
+          reproducible="$(find dist -maxdepth 1 -type f -name 'reproducible-build.json' -print -quit)"
           test -s "$native"
           test -s "$manager"
           test -s "$sbom"
           test -s "$sbom_sha_file"
+          test -s "$reproducible"
           release_dir="$PWD/release-assets"
           rm -rf "$release_dir"
           mkdir -p "$release_dir"
@@ -150,13 +152,16 @@ jobs:
           manager_release_name="$(basename "$manager" | tr '~' '.')"
           sbom_release_name="$(basename "$sbom")"
           sbom_sha_release_name="$(basename "$sbom_sha_file")"
+          reproducible_release_name="$(basename "$reproducible")"
           cp "$native" "$release_dir/$native_release_name"
           cp "$manager" "$release_dir/$manager_release_name"
           cp "$sbom" "$release_dir/$sbom_release_name"
           cp "$sbom_sha_file" "$release_dir/$sbom_sha_release_name"
+          cp "$reproducible" "$release_dir/$reproducible_release_name"
           native_sha="$(sha256sum "$release_dir/$native_release_name" | awk '{print $1}')"
           manager_sha="$(sha256sum "$release_dir/$manager_release_name" | awk '{print $1}')"
           sbom_sha="$(sha256sum "$release_dir/$sbom_release_name" | awk '{print $1}')"
+          reproducible_sha="$(sha256sum "$release_dir/$reproducible_release_name" | awk '{print $1}')"
           jq -n \
             --arg format 'werftkern-test-release/v1' \
             --arg tag "$tag" \
@@ -167,7 +172,9 @@ jobs:
             --arg managerSha "$manager_sha" \
             --arg sbom "$sbom_release_name" \
             --arg sbomSha "$sbom_sha" \
-            '{format:$format,tag:$tag,sourceCommit:$commit,productionReady:false,qualification:"not-production-qualified",scope:"Ubuntu amd64 package and disposable lab test kit",artifacts:{native:{name:$native,sha256:$nativeSha,sbom:{name:$sbom,sha256:$sbomSha}},kubernetesManager:{name:$manager,sha256:$managerSha}}}' \
+            --arg reproducible "$reproducible_release_name" \
+            --arg reproducibleSha "$reproducible_sha" \
+            '{format:$format,tag:$tag,sourceCommit:$commit,productionReady:false,qualification:"not-production-qualified",scope:"Ubuntu amd64 package and disposable lab test kit",artifacts:{native:{name:$native,sha256:$nativeSha,sbom:{name:$sbom,sha256:$sbomSha},reproducibleBuild:{name:$reproducible,sha256:$reproducibleSha}},kubernetesManager:{name:$manager,sha256:$managerSha}}}' \
             > "$release_dir/release-manifest.json"
 
           tag_suffix="${tag##*-test.}"
@@ -192,7 +199,7 @@ jobs:
             -czf "release-assets/werftkern-test-kit-${tag}.tar.gz" -C "$kit" .
           (
             cd "$release_dir"
-            sha256sum *.deb *.tar.gz *.spdx.json *.spdx.sha256 release-manifest.json > SHA256SUMS
+            sha256sum *.deb *.tar.gz *.spdx.json *.spdx.sha256 reproducible-build.json release-manifest.json > SHA256SUMS
           )
 
       - name: Upload the exact candidate as an Actions artifact
@@ -233,7 +240,7 @@ jobs:
           if [ "$EVENT_NAME" = push ] && [ "${GITHUB_REF_TYPE:-}" = tag ]; then
             gh release create "$tag" --verify-tag --title "Werftkern $tag (experimental test release)" \
               --notes-file .test-release-notes.md --prerelease --latest=false \
-              release-assets/*.deb release-assets/*.tar.gz release-assets/*.spdx.json release-assets/*.spdx.sha256 release-assets/release-manifest.json release-assets/SHA256SUMS
+              release-assets/*.deb release-assets/*.tar.gz release-assets/*.spdx.json release-assets/*.spdx.sha256 release-assets/reproducible-build.json release-assets/release-manifest.json release-assets/SHA256SUMS
           else
             gh release create "$tag" --target "$GITHUB_SHA" \
               --title "Werftkern $tag (experimental test release)" \
