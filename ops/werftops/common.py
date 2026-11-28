@@ -74,6 +74,22 @@ def parse_json(raw, limit=4*1024*1024):
     def invalid_constant(_): raise Blocked("NON_FINITE_JSON_NUMBER")
     return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
 
+def command_json(raw, *, limit=4*1024*1024, error="COMMAND_JSON_INVALID", object_required=True):
+    """Parse a bounded command response on the controlled failure path.
+
+    Process stdout is an untrusted protocol boundary even when the executable
+    itself is local.  Callers must not leak ``JSONDecodeError``/``TypeError``
+    into an upgrade or recovery CLI, and control-plane responses expected to
+    be objects must never be accepted as arrays or scalar values.
+    """
+    try:
+        value = parse_json(raw, limit=limit)
+    except (TypeError, ValueError, UnicodeError):
+        raise Blocked(error) from None
+    if object_required and type(value) is not dict:
+        raise Blocked(error)
+    return value
+
 def write_json(path, value, exclusive=False):
     atomic(path, canonical(value)+b"\n", exclusive=exclusive)
 
