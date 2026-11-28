@@ -38,6 +38,39 @@ class Upgrades(unittest.TestCase):
   with mock.patch.object(upgrade,'host_preflight',lambda:None):
    with self.assertRaises(Blocked):upgrade.apply('pkg','m','s','k','wrong',runner)
    self.assertEqual(len(calls),1)
+
+ def test_malformed_verifier_response_is_controlled_before_manifest_access(self):
+  calls=[]
+  def runner(args,**kw):
+   calls.append(args)
+   return b'{not-json'
+  with mock.patch.object(upgrade,'host_preflight',lambda:None):
+   with self.assertRaisesRegex(Blocked,'^RELEASE_VERIFICATION_INVALID$'):
+    upgrade.apply('pkg','m','s','k','0.2.1-dev.1',runner)
+  self.assertEqual(len(calls),1)
+
+ def test_non_object_verifier_response_is_controlled_before_manifest_access(self):
+  calls=[]
+  def runner(args,**kw):
+   calls.append(args)
+   return b'[]'
+  with mock.patch.object(upgrade,'host_preflight',lambda:None):
+   with self.assertRaisesRegex(Blocked,'^RELEASE_VERIFICATION_INVALID$'):
+    upgrade.apply('pkg','m','s','k','0.2.1-dev.1',runner)
+  self.assertEqual(len(calls),1)
+
+ def test_unsupported_state_schema_is_rejected_at_verifier_boundary(self):
+  calls=[]
+  manifest={'format':'werftkern-release/v1','version':'0.2.1-dev.1',
+            'packageVersion':'0.2.1~dev1','packageSha256':'a'*64,
+            'stateSchema':1,'sources':['0.2.0~dev2'],'architecture':'amd64'}
+  def runner(args,**kw):
+   calls.append(args)
+   return json.dumps(manifest).encode()
+  with mock.patch.object(upgrade,'host_preflight',lambda:None):
+   with self.assertRaisesRegex(Blocked,'^RELEASE_VERIFICATION_INVALID$'):
+    upgrade.apply('pkg','m','s','k','0.2.1-dev.1',runner)
+  self.assertEqual(len(calls),1)
  def test_recover_rejects_completed_journal_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal.json'
