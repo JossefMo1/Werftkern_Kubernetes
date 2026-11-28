@@ -1,3 +1,9 @@
+## 2026-11-28 — Verifier-Antworten am Upgrade-Grenzpunkt fail-closed (PR #536)
+
+[PR #536](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/536) wurde als [8e4d505d0aea1af59e7375666aa6a43b5cd1154a](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/8e4d505d0aea1af59e7375666aa6a43b5cd1154a) in `main` übernommen. Der Python-Upgrade-Orchestrator validiert signaturverifizierte Release-Metadaten jetzt vor jeder weiteren Upgrade-/Recovery-Orchestrierung. Malformedes JSON, falsche Typen, ungültige Versionen/Quellen, SHA-256, Architektur oder State-Schema werden mit `RELEASE_VERIFICATION_INVALID` fail-closed abgewiesen.
+
+Die automatisierten Native-, Real-etcd-, Kubernetes- und Source/Privacy-Prüfungen bestanden; Real-vm und Real-PITR wurden übersprungen. Kein Live-Single-Host-Gate ist geschlossen. `productionReady=false`, Go-/No-Go `no-go`, Countdown **9/100**. Der nächste Schritt bleibt die Qualifikation eines unveränderlichen Kandidaten aus diesem Main-Commit auf Ubuntu 24.04.
+
 ## 2026-11-28 — Worker-Identität vor Upgrade fail-closed validieren (PR #533)
 
 [PR #533](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/533) wurde als [9df90eb01eb8e41c444d342ceec4331f0fdd0a70](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9df90eb01eb8e41c444d342ceec4331f0fdd0a70) in `main` übernommen. Vor der Native-Worker-Installation validiert `worker_upgrade.py` jetzt die lokale `agent.json`-Identität vollständig: Cluster-/Node-Bindung, hexadezimale Instance-ID und kanonische private/Loopback-IPv4-Adresse. Trunkierte oder manipulierte Identitäten werden mit `WORKER_CONFIG_INVALID` abgewiesen, bevor Paketverifikation, Docker, systemd oder dpkg erreicht werden.
