@@ -23,6 +23,7 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('WERFT_RELEASE_VERSION and WERFT_PACKAGE_VERSION must share the same numeric version', content)
         self.assertIn('package_path="dist/werftkern_${package_version}_amd64.deb"', content)
         self.assertIn("'packageVersion':os.environ['PACKAGE_VERSION']", content)
+
     def test_go_build_disables_implicit_vcs_metadata(self):
         content = BUILD_SCRIPT.read_text()
         self.assertIn('build_flags=(-trimpath -buildvcs=false)', content)
