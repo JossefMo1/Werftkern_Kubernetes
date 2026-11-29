@@ -421,6 +421,8 @@ jobs:
           review = result.get("errorLogReview", {})
           assert review.get("review") == "passed"
           assert review.get("capture") == "passed"
+          assert review.get("errorLines", 0) >= review.get("knownTransientMarkers", 0)
+          assert review.get("knownTransientMarkers", 0) >= 0
           assert review.get("unexpectedErrorLines") == 0
           assert review.get("leakMarkers") == 0
           assert review.get("allowlistedTransient") == "heartbeat_failed; keeping last durable desired state"
