@@ -30,6 +30,28 @@ class Upgrades(unittest.TestCase):
      result=upgrade.apply(pkg,'manifest','sig','key',manifest['version'],runner)
      self.assertEqual(result['phase'],'awaiting-runtime-qualification')
      self.assertFalse(any(a[:3]==['werft','maintenance','off'] for a in calls))
+ def test_status_after_restart_retries_only_process_readiness_errors(self):
+  calls=[]; failures=iter([Blocked("COMMAND_FAILED:werft"), Blocked("COMMAND_TIMEOUT:werft"), b'{"clusterId":"c"}'])
+  sleeps=[]
+  def runner(args,**kw):
+   calls.append((args,kw))
+   value=next(failures)
+   if isinstance(value,Exception): raise value
+   return value
+  result=upgrade._status_after_restart(runner,timeout=5,sleeper=sleeps.append)
+  self.assertEqual(result,b'{"clusterId":"c"}')
+  self.assertEqual(len(calls),3)
+  self.assertEqual(len(sleeps),2)
+
+ def test_status_after_restart_does_not_retry_semantic_failures(self):
+  calls=[]
+  def runner(args,**kw):
+   calls.append(args)
+   raise Blocked("CONTROLLER_STATUS_INVALID")
+  with self.assertRaisesRegex(Blocked,"^CONTROLLER_STATUS_INVALID$"):
+   upgrade._status_after_restart(runner,timeout=5,sleeper=lambda _:None)
+  self.assertEqual(len(calls),1)
+
  def test_signed_controller_update_flow_with_command_fixture(self):self.exercise()
  def test_install_failure_retains_maintenance_lock_and_journal(self):self.exercise(True)
  def test_wrong_confirmation_has_no_mutation(self):
