@@ -1,3 +1,11 @@
+## Aktueller Main-Kandidat: bounded restart readiness fix — einzelner Live-Lauf ausstehend (2026-11-29)
+
+[PR #607](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/607) wurde als [4e75aa1b3299e7b06046db3476168ac72af96466](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/4e75aa1b3299e7b06046db3476168ac72af96466) gemergt. Der Native-Upgrade-/Recovery-Pfad wartet nach einem kontrollierten systemd-Neustart nun begrenzt auf die Rückkehr des mTLS-/etcd-Statusendpunkts. Ausschließlich die transienten Prozessfehler `COMMAND_FAILED:werft` und `COMMAND_TIMEOUT:werft` werden bis zu 90 Sekunden erneut geprüft; semantische oder beschädigte Antworten bleiben fail-closed. Unit-Tests decken beide Fälle ab.
+
+Der korrigierte Live-Lauf [46252064050](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46252064050) war zuvor in `forward-upgrade` mit `COMMAND_FAILED:werft` unmittelbar nach dem Dienstneustart fehlgeschlagen (Artifact [15306388740](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46252064050/artifacts/15306388740), Digest `sha256:7cda94ed46d294ca756f2afd635721e5842b66dd5baebe94d0ce896cbd7334ab`). Kein Upgrade-/Rollback-Gate wurde geschlossen; dieses negative Ergebnis bleibt erhalten.
+
+Jetzt wird genau ein neuer Marker-Push mit `[run-real-upgrade-rollback]` auf dem neuen Main-Commit ausgelöst. Nur wenn der ephemere Ubuntu-24.04-Runner Baseline, Ziel, Service-/API-Readiness, Workload-Zustand und den expliziten Rückweg vollständig bestätigt, dürfen die entsprechenden Countdown-Punkte bewertet werden. `productionReady=false`; die production decision remains no-go. Countdown **47/100**. HA/Multi-Host, Quorum-/Partitionstoleranz und Kubernetes-Production bleiben außerhalb des ersten Scopes.
+
 ## Aktueller Main-Kandidat: Upgrade-/Rollback-Live-Lauf nach Versionsfix ausstehend (2026-11-29)
 
 Der korrigierte Main-Commit [a8d3c3829b7a788826864c8b6ae93ead7abcc59e](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/a8d3c3829b7a788826864c8b6ae93ead7abcc59e) enthält den fail-closed Rollback-Pfad, den Ubuntu-Harness und den Versionsbindungsfix aus [PR #605](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605).
