@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T02:20:00Z",
+  "updatedAt": "2026-11-29T02:35:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -30,17 +30,16 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
-    "summary": "PR #573 wurde als e6d94a67c16936e428cc42088d5b3a2cfb3b92ce in main übernommen. Der siebte echte Ubuntu-Lauf 46212202229 reproduzierte nach erfolgreichem Restore/Resume den Dashboard-HTTP-503-Grenzfall; PR #573 startet den Dashboard-Prozess nach Identitätswechsel neu. Countdown bleibt 45/100 und productionReady false."
+    "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+    "summary": "Der markierte Main-Lauf 46213713374 wurde auf 0901cbefef9d2450e97360a8d85894ad0375cb27 erfolgreich ausgeführt. Dashboard-State nach neuer Restore-Identität, Resume/Readiness und zwei ready Allocations sind live belegt; Countdown 46/100, productionReady bleibt false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der siebte Lauf 46212202229 bestätigte Restore/Resume, scheiterte aber am HTTP-503 des alten Dashboard-Prozesses nach Identitätswechsel. PR #573 startet Dashboard und Authentisierung nach Restore neu; ein neuer unveränderter Live-Lauf muss dashboard-state-after-restore.json erzeugen.",
+    "summary": "Lauf 46213713374 qualifizierte den Dashboard-/CLI-Nachweis nach Restore live: neuer Prozess, frische Authentisierung, restaurierte Cluster-ID und zwei ready Allocations. Offen bleiben Restore-Runbook, Upgrade/Rollback, Load/Soak und Supply-Chain-/Maintainer-Gates.",
     "blockers": [
-      "Dashboard-/CLI-Nachweis nach Restore fehlt weiterhin: Lauf 46212202229 scheiterte mit HTTP 503 vor dashboard-state-after-restore.json. PR #573 ist noch nicht live qualifiziert.",
       "Restore-Runbook ist noch nicht als separate, digest-gebundene Evidence dokumentiert.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
@@ -53,7 +52,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Nach PR #574 genau einen [run-real-vm-e2e]-Marker auf Main dcf6b5b8a75faf928fa12762fd70187a27259325 mergen. Der Lauf muss den Dashboard-Prozess nach Identitätswechsel neu starten, frisch authentifizieren und dashboard-state-after-restore.json erzeugen; danach Runbook, Upgrade/Rollback und Load/Soak.",
+    "nextStep": "Das Restore-Runbook als separate digest-gebundene Evidence dokumentieren; danach auf demselben unveränderten Native-Kandidaten Upgrade/Datenmigration/API-Kompatibilität/Rollback und anschließend Load/Soak ausführen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -1240,17 +1239,21 @@
   ],
   "reporting": {
     "lastHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
-      "mergedCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
-      "summary": "PR #573 behandelt den im echten Lauf 46212202229 reproduzierten HTTP-503-Grenzfall: Dashboard-Neustart und neue Authentisierung nach Restore. Die Restore-Evidenz ist teilweise vorhanden; Dashboard-nach-Restore bleibt bis zum nächsten Live-Lauf offen.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+      "mergedCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+      "summary": "Der einmalige [run-real-vm-e2e]-Marker PR #575 lief auf Ubuntu 24.04.5 amd64 bis stage=complete. Gate 69 ist durch dashboard-state-after-restore.json und zwei ready Allocations live geschlossen; productionReady bleibt false.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/job/141188728337",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/artifacts/15289279789",
-        "sha256:162e9439862cd4607e5c87b9d2c435a4f4c40b551f7b5ccded0b29919d66a5c0",
-        "5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4",
-        "c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141193449957",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/artifacts/15291006702",
+        "sha256:0e5d77d4749b4e6db10b392b2e6b054878212c34bf0dd3b892c8d76b6699c006",
+        "1bdad2a9db09373f22b0b51567e3d1f08d72ef90b5189ec5791565ab817463c3",
+        "2758f8657f63c71b0cd3b57cc78c7929dcfc173ce3194d74b15393e94bf8d114",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141192898168",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141192898005",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713377",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713455"
       ]
     },
     "rules": [
@@ -1297,7 +1300,7 @@
       "PR #524 centralisiert die Native-Profilvalidierung an der Control-API-Mutationsgrenze; die automatisierte Evidenz ersetzt keine same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak- oder Signierungsnachweise.",
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen."
     ],
-    "nextStep": "Nach PR #574 genau einen [run-real-vm-e2e]-Marker auf Main dcf6b5b8a75faf928fa12762fd70187a27259325 mergen. Der Lauf muss den Dashboard-Prozess nach Identitätswechsel neu starten, frisch authentifizieren und dashboard-state-after-restore.json erzeugen; danach Runbook, Upgrade/Rollback und Load/Soak.",
+    "nextStep": "Das Restore-Runbook als separate digest-gebundene Evidence dokumentieren; danach auf demselben unveränderten Native-Kandidaten Upgrade/Datenmigration/API-Kompatibilität/Rollback und anschließend Load/Soak ausführen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1462,20 +1465,22 @@
       },
       "updatedAt": "2026-11-29T02:20:00Z"
     },
-    "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
-    "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
-    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/521",
-    "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+    "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+    "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+    "summary": "Der unveränderte Main-Kandidat 0901cbefef9d2450e97360a8d85894ad0375cb27 ist live bis zum Dashboard-/CLI-Nachweis nach Restore qualifiziert. Restore-Runbook, Upgrade/Rollback, Load/Soak und signierte Supply-Chain-Evidenz fehlen.",
     "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
     "nextCandidateRequired": true,
-    "updatedAt": "2026-11-29T02:00:00Z",
+    "updatedAt": "2026-11-29T02:35:00Z",
     "latestHardening": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
-      "mergeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
-      "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
-      "liveGateStatus": "partial-live-evidence-only"
-    }
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
+      "mergeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
+      "summary": "PR #573 startet den Dashboard-Prozess nach Restore neu und authentifiziert eine frische Session; Lauf 46213713374 qualifiziert diese Gegenmaßnahme live.",
+      "liveGateStatus": "qualified-dashboard-after-restore"
+    },
+    "documentationMergedCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+    "documentationSummary": "Der marker PR #575 führte den erfolgreichen Dashboard-/CLI-nach-Restore-Lauf aus; Gate 69 ist live geschlossen, ohne productionReady zu setzen."
   },
   "previousCandidates": [
     {
@@ -1570,24 +1575,24 @@
   "liveQualification": {
     "status": "passed-for-observed-stages",
     "scope": "native-single-host",
-    "sourceCommit": "ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6",
-    "workflowRunId": 46210299853,
-    "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853",
-    "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/job/141182844439",
+    "sourceCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+    "workflowRunId": 46213713374,
+    "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374",
+    "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141193449957",
     "host": "Ubuntu 24.04.5 LTS amd64",
     "artifact": {
       "name": "actual-ubuntu-vm-evidence",
-      "id": 15290021220,
-      "digest": "sha256:f2cc80a5914e3b8bf074eafa139609d65e130b2232d5e364c2053056c929a204",
-      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/artifacts/15290021220",
-      "packageSha256": "7c4c33719e2ac93e621345073e91c8980320b33a03a5c12874cba3cfa92ffa4e",
-      "backupDigestSha256": "4df54e951866a7f97ca2f9b2f396babd86657bdd48d723aca3ffe7da242bb43c"
+      "id": 15291006702,
+      "digest": "sha256:0e5d77d4749b4e6db10b392b2e6b054878212c34bf0dd3b892c8d76b6699c006",
+      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/artifacts/15291006702",
+      "packageSha256": "1bdad2a9db09373f22b0b51567e3d1f08d72ef90b5189ec5791565ab817463c3",
+      "backupDigestSha256": "2758f8657f63c71b0cd3b57cc78c7929dcfc173ce3194d74b15393e94bf8d114"
     },
     "automatedChecks": {
-      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/job/141182281070",
-      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/job/141182281205",
-      "contractsJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299922",
-      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299835"
+      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141192898168",
+      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141192898005",
+      "contractsJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713377",
+      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713455"
     },
     "completedStages": [
       "fresh-ubuntu-24.04-runner",
@@ -1617,39 +1622,64 @@
       "positive-restore-resume-and-readiness",
       "restore-workload-state",
       "pause-resume-delete-cleanup",
-      "doctor-and-evidence-upload"
+      "doctor-and-evidence-upload",
+      "dashboard-and-cli-after-restore"
     ],
     "openStages": [
       "upgrade-and-rollback",
       "load-and-soak",
       "signed-artifacts-and-provenance",
       "maintainer-review-and-go-no-go",
-      "dashboard-and-cli-after-restore",
       "restore-runbook"
     ],
-    "note": "Der siebte positive Restore-Lauf 46212202229 erreichte Restore/Resume auf neuer Cluster-Identität mit zwei bereiten Allocations, scheiterte aber am 503 des vor dem Identitätswechsel gestarteten Dashboard-Prozesses. PR #573 startet den Dashboard-Prozess nach Restore neu und fordert eine neue Authentisierung; die nächste Live-Evidenz muss dashboard-state-after-restore.json erzeugen.",
+    "note": "Echte Live-Evidenz auf Ubuntu 24.04.5 LTS amd64: Lauf 46213713374 erreichte stage=complete. Nach Datenverlust-Restore auf neuer Cluster-Identität, pausiertem Restore, Resume/Readiness und zwei ready Allocations wurde der neue Dashboard-Prozess frisch authentifiziert; dashboard-state-after-restore.json zeigt denselben restaurierten Cluster und beide ready Allocations. Dies schließt Gate 69 (Dashboard/CLI nach Restore), nicht das Restore-Runbook oder weitere Release-Gates.",
     "lastAttempt": {
-      "status": "failed",
-      "sourceCommit": "214b2f60cdcd4ff2361711706c560039ff9cdca0",
-      "workflowRunId": 46212202229,
-      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229",
-      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/job/141188728337",
-      "stage": "dashboard-after-restore",
-      "error": "After successful data-loss restore and resume, the pre-restore dashboard process returned HTTP 503 for the authenticated state request; the run stopped before post-restore dashboard evidence and final cleanup.",
+      "status": "passed",
+      "sourceCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+      "workflowRunId": 46213713374,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/job/141193449957",
+      "stage": "complete",
       "artifact": {
         "name": "actual-ubuntu-vm-evidence",
-        "id": 15289279789,
-        "digest": "sha256:162e9439862cd4607e5c87b9d2c435a4f4c40b551f7b5ccded0b29919d66a5c0",
-        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/artifacts/15289279789",
-        "packageSha256": "5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4",
-        "backupDigestSha256": "c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5"
+        "id": 15291006702,
+        "digest": "sha256:0e5d77d4749b4e6db10b392b2e6b054878212c34bf0dd3b892c8d76b6699c006",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/artifacts/15291006702",
+        "packageSha256": "1bdad2a9db09373f22b0b51567e3d1f08d72ef90b5189ec5791565ab817463c3",
+        "backupDigestSha256": "2758f8657f63c71b0cd3b57cc78c7929dcfc173ce3194d74b15393e94bf8d114"
       },
-      "fixMerged": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
-        "mergeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
-        "summary": "PR #573 restarts the local dashboard after target identity restore and authenticates a fresh session before requesting dashboard-state-after-restore.json."
-      },
-      "note": "Echte Live-Evidenz: Restore auf neuer Cluster-Identität, pausierter Restore, Resume/Readiness und zwei Allocations liefen erfolgreich. Der Dashboard-State-Aufruf mit dem vor dem Identitätswechsel gestarteten Prozess antwortete 503; kein Dashboard-nach-Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+      "completedStages": [
+        "fresh-ubuntu-24.04-runner",
+        "system-prerequisites",
+        "package-installation",
+        "docker-engine",
+        "etcd-installation-and-configuration",
+        "mtls-bootstrap",
+        "controller-and-local-worker-start",
+        "cli-connection",
+        "workload-create-and-start",
+        "container-state-and-security-defaults",
+        "service-restart-and-recovery",
+        "docker-restart-and-recovery",
+        "etcd-restart-and-state-continuity",
+        "secret-mount-verification",
+        "encrypted-backup-create-and-inspect",
+        "same-cluster-restore-rejection",
+        "cleanup-and-evidence-upload",
+        "dashboard-start-and-verification",
+        "dashboard-negative-authorization",
+        "process-failure-simulation",
+        "backup-digest-publication",
+        "positive-data-loss-and-restore",
+        "positive-restore-new-cluster-identity",
+        "positive-restore-paused-review",
+        "positive-restore-resume-and-readiness",
+        "restore-workload-state",
+        "pause-resume-delete-cleanup",
+        "doctor-and-evidence-upload",
+        "dashboard-and-cli-after-restore"
+      ],
+      "note": "Echte Live-Evidenz auf Ubuntu 24.04.5 LTS amd64: Lauf 46213713374 erreichte stage=complete. Nach Datenverlust-Restore auf neuer Cluster-Identität, pausiertem Restore, Resume/Readiness und zwei ready Allocations wurde der neue Dashboard-Prozess frisch authentifiziert; dashboard-state-after-restore.json zeigt denselben restaurierten Cluster und beide ready Allocations. Dies schließt Gate 69 (Dashboard/CLI nach Restore), nicht das Restore-Runbook oder weitere Release-Gates."
     },
     "attemptHistory": [
       {
@@ -1840,13 +1870,36 @@
           "doctor-and-evidence-upload"
         ],
         "note": "Echte Live-Evidenz auf Ubuntu 24.04.5 LTS amd64: vollständiger Single-Host-Lauf bis stage=complete mit neuer Cluster-Identität, pausiertem Restore, Resume, zwei bereiten Allocations, Pause/Resume/Delete und Doctor. Dies schließt nur die nachweisbaren Restore-Stufen; HA/Multi-Host/Kubernetes-Production und die übrigen Release-Gates sind nicht qualifiziert."
+      },
+      {
+        "status": "failed",
+        "sourceCommit": "214b2f60cdcd4ff2361711706c560039ff9cdca0",
+        "workflowRunId": 46212202229,
+        "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229",
+        "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/job/141188728337",
+        "stage": "dashboard-after-restore",
+        "error": "After successful data-loss restore and resume, the pre-restore dashboard process returned HTTP 503 for the authenticated state request; the run stopped before post-restore dashboard evidence and final cleanup.",
+        "artifact": {
+          "name": "actual-ubuntu-vm-evidence",
+          "id": 15289279789,
+          "digest": "sha256:162e9439862cd4607e5c87b9d2c435a4f4c40b551f7b5ccded0b29919d66a5c0",
+          "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/artifacts/15289279789",
+          "packageSha256": "5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4",
+          "backupDigestSha256": "c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5"
+        },
+        "fixMerged": {
+          "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
+          "mergeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
+          "summary": "PR #573 restarts the local dashboard after target identity restore and authenticates a fresh session before requesting dashboard-state-after-restore.json."
+        },
+        "note": "Echte Live-Evidenz: Restore auf neuer Cluster-Identität, pausierter Restore, Resume/Readiness und zwei Allocations liefen erfolgreich. Der Dashboard-State-Aufruf mit dem vor dem Identitätswechsel gestarteten Prozess antwortete 503; kein Dashboard-nach-Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
       }
     ]
   },
   "countdown": {
-    "closed": 45,
+    "closed": 46,
     "total": 100,
-    "basis": "9 Planungs-/Entscheidungspunkte plus 31 automatisierte/live vorbereitete Punkte waren zuvor geschlossen. Der markierte Main-Lauf 46210299853 bestand erstmals den vollständigen Datenverlust-/Restore-Pfad bis stage=complete; dadurch sind ausschließlich Punkte 64–68 zusätzlich geschlossen. Dashboard/CLI nach Restore, Restore-Runbook, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Maintainer-Prüfung und Go/No-Go bleiben offen.",
+    "basis": "9 Planungs-/Entscheidungspunkte plus 32 automatisierte/live vorbereitete Punkte waren zuvor geschlossen. Der markierte Main-Lauf 46213713374 bestand auf Ubuntu 24.04.5 amd64 den vollständigen Restore-Pfad und zusätzlich den Dashboard-/CLI-Nachweis nach Restore; dadurch ist ausschließlich Punkt 69 zusätzlich geschlossen. Restore-Runbook, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Maintainer-Prüfung und Go-/No-Go bleiben offen.",
     "closedPoints": [
       1,
       2,
@@ -1892,7 +1945,8 @@
       65,
       66,
       67,
-      68
+      68,
+      69
     ],
     "openCriticalPoints": [
       10,
@@ -1950,7 +2004,8 @@
       98,
       99,
       100
-    ]
+    ],
+    "openCritical": []
   },
   "nextCandidateRequired": true
 }
