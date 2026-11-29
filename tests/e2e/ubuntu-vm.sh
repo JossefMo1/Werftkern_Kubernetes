@@ -346,7 +346,7 @@ werft dashboard --listen 127.0.0.1:8788 > "$after_dashboard_log" 2>&1 &
 dashboard_pid=$!
 after_dashboard_code=""
 for _ in $(seq 1 30); do
-  after_dashboard_code="$(sed -nE 's/.*Anmeldecode .*: ([0-9a-f]+).*/\\1/p' "$after_dashboard_log" | tail -1 || true)"
+  after_dashboard_code="$(sed -nE 's/.*Anmeldecode .*: ([0-9a-f]+).*/\1/p' "$after_dashboard_log" | tail -1 || true)"
   [[ -n "$after_dashboard_code" ]] && break
   sleep 1
 done
