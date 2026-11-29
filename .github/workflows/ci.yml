@@ -102,6 +102,8 @@ jobs:
           assert info["commit"] == sys.argv[2]
           assert info["qualified"] is False and info["signed"] is False
           PY
+          mkdir -p evidence/upgrade-lab
+          cp "$package" evidence/upgrade-lab/werftkern_0.2.0~dev3_amd64.deb
           rm -rf build dist
       - name: Build unsigned experimental package (not a public release)
         run: |
@@ -203,6 +205,11 @@ jobs:
             evidence/*.sha256
             evidence/agent-compat/*.txt
             evidence/agent-compat/*.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: upgrade-lab-baseline
+          path: evidence/upgrade-lab/werftkern_0.2.0~dev3_amd64.deb
+          if-no-files-found: error
   real-etcd:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
