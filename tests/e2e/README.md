@@ -54,3 +54,13 @@ Alpha2 ergänzt im Skript echte Secretdatei-Bindprüfung per Docker, verschlüss
 Backup/Inspect sowie Pause/Resume. Temporäre Secrets/Backupkeys liegen außerhalb der
 Evidence-Uploadliste. Auch diese neuen Schritte wurden hier nicht auf Ubuntu ausgeführt.
 Ein Hostreboot-/Cross-Host-Restoretest ist damit ausdrücklich noch nicht abgedeckt.
+
+
+## Begrenzter Load-/Soak-Lauf (angefordert, noch kein Nachweis)
+
+Der CI-Lauf `[run-real-load-soak]` verwendet `tests/e2e/ubuntu-load-soak.sh` auf einer frischen
+Ubuntu-24.04-amd64-VM. Er ist auf höchstens 300 Sekunden und zwei Demo-Replikate begrenzt,
+bindet Quell-Commit und `BUILD-INFO.json` des Debian-Pakets und misst echte Controller-/Agent-/etcd-
+Ressourcen, CLI-/Health-Checks und lokale Demo-HTTP-Endpunkte. Das Ergebnis enthält immer
+`productionReady=false` und `unqualified-lab-mechanics-only; not production evidence`; erst ein
+vollständiger Live-Lauf für den unveränderten Kandidaten darf diesen Gate bewerten.
