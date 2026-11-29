@@ -35,6 +35,34 @@ ohne blind fremde Locks zu lösen. Ein neuer Lock eines anderen Vorgangs blockie
 Bereits abgeschlossene Journale liefern nur einen historischen Beleg zurück, keine neue
 Gesundheitszusage. Keine automatische ablaufende Wartungs-Lease.
 
+## Kandidatenbindung und Nachweisgrenze
+
+Der bisher live geprüfte Kandidat `0901cbefef9d2450e97360a8d85894ad0375cb27`
+belegt Installation, Docker-/etcd-Lifecycle sowie Backup/Restore auf Ubuntu 24.04.5
+amd64 ([Run 46213713374](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374)).
+Dieser Lauf enthielt **keinen** Upgrade-/Rollback-Schritt. Die Punkte 71–80 bleiben daher
+offen; ein Unit-Test, ein Journal-Fixture oder ein bereits abgeschlossener Restore-Lauf
+darf diese Live-Gates nicht ersetzen.
+
+Für den nächsten qualifizierten Lauf müssen alle Nachweise denselben unveränderten
+Kandidaten binden:
+
+1. `candidate.sourceCommit`, Checkout-Commit und `BUILD-INFO.json` müssen identisch
+   sein.
+2. Paketdigest, Release-Manifest, SBOM und Signatur/Provenienz müssen zu diesem Commit
+   gehören.
+3. Vorwärts-Upgrade, Daten-/Schema-Prüfung, API-Kompatibilität, Workload-Readiness,
+   Dienstneustart und expliziter Rollback müssen als maschinenlesbare Evidence mit
+   Journal- und Fehlerlogs gesichert werden.
+4. Ein Fehler bleibt ein No-Go: Host nicht wiederverwenden, Evidence erhalten und die
+   offene Stufe im Tracker belassen.
+
+`upgrade recover` ist ausschließlich die explizite Reparatur eines unterbrochenen
+Journals mit einer erneut signaturgeprüften, Schema-2-kompatiblen Version. Es ist kein
+automatischer Downgrade und darf keinen fremden Wartungs-Lock übernehmen. Nach jedem
+Recovery-/Rollback-Versuch sind Paketversion, Cluster-ID, Schema, Controller-/Worker-
+Health und Workload-UID/Generation/Spec erneut zu prüfen.
+
 ## dev.2 nach dev.3
 
 Beide Versionen nutzen StateSchema2. Der Agentvertrag verlangt dennoch eine EINHEITLICHE

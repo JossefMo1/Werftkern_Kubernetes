@@ -3,7 +3,8 @@
 **Kein vollständiges Disaster-Recovery-Produkt.** Implementiert sind separat:
 logisches, verschlüsseltes Runtime-Konfigurationsbackup; konservative Referenzzuordnung
 auf ein neues Ziel; PostgreSQL-Dump/Restore; signierte Paketprüfung und ein begrenzter
-Controller-Host-Update-/Recoveryablauf. Reale Upgrade-/Restorequalifikation fehlt.
+Controller-Host-Update-/Recoveryablauf. Die Restore-/Dashboard-Qualifikation ist für den dokumentierten
+Kandidaten live belegt; die Upgrade-/Rollbackqualifikation fehlt weiterhin.
 
 ## Native Single-Host Restore-Runbook (Ubuntu 24.04 amd64)
 
