@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T10:20:00Z",
+  "updatedAt": "2026-11-29T10:25:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -10,8 +10,8 @@
     "reasonCode": "NATIVE_SINGLE_HOST_SCOPE_PENDING",
     "basis": [
       "The first production target remains the Native single-host profile; HA, Kubernetes and site-recovery qualification stay explicitly deferred.",
-      "Main 92953663c1f9f0138edeb0b6c3fc373bcdd3410b now contains the explicit single-host rollback implementation (PR #602) and the disposable Ubuntu upgrade/rollback harness (PR #603). The previous live qualification on c7bec0e39d2c7538d5794924e0a84c059000e322 is historical and must not be reused for this changed candidate.",
-      "The new candidate is still untagged, unsigned and not a release candidate; a fresh live upgrade/rollback run is pending, while load/soak, SBOM/signing/provenance, feedback, maintainer review and final Go/No-Go remain open."
+      "Main a8d3c3829b7a788826864c8b6ae93ead7abcc59e includes the explicit rollback implementation, the upgrade/rollback harness and the runtime-version binding fix from PR #605. The first live attempt on c65a1c0af8ed69f81d1a7200ae4dcaccd709a470 correctly failed during baseline installation because the lab package metadata and binary version differed; no gate was closed.",
+      "The corrected candidate remains untagged, unsigned and not a release candidate; a fresh live run is required after the version-identity fix, while load/soak, SBOM/signing/provenance, feedback, maintainer review and final Go/No-Go remain open."
     ],
     "blockingGates": [
       "reproducible-clean-build-and-immutable-rc",
@@ -30,19 +30,19 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603",
-    "summary": "PR #603 merged the executable upgrade/rollback harness on Main. The prior Ubuntu live evidence is explicitly historical for this changed candidate; one fresh marker run is required before any upgrade/rollback gate can close. Countdown remains 47/100 and productionReady=false."
+    "commit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
+    "summary": "PR #605 fixes the concrete baseline identity defect found by the first real upgrade/rollback attempt. Its checks are green, but no live gate is closed for the corrected candidate yet; countdown remains 47/100 and productionReady=false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Main now contains the fail-closed rollback implementation and a disposable Ubuntu-24.04 upgrade/rollback harness. The previous c7bec live evidence is stale for this changed candidate; one fresh marker run must bind baseline/target packages, source commit, API/state checks and explicit rollback.",
+    "summary": "The first live upgrade/rollback attempt failed at baseline installation because the lab binary still reported dev.4. PR #605 now binds the runtime version to the requested lab package identity; one fresh marker run is required.",
     "blockers": [
-      "Der aktuelle Main-Kandidat ist ungetaggt, unsigniert und kein veröffentlichter RC.",
-      "Die bisherige Live-Evidence auf c7bec0e39d2c7538d5794924e0a84c059000e322 ist durch den Rollback-/Harness-Code historisch und wird nicht wiederverwendet.",
-      "Ein frischer Ubuntu-24.04-Lauf mit Baseline, Versionsübergang, State/API-Prüfung und explizitem Rollback steht aus.",
+      "Der korrigierte Main-Kandidat ist ungetaggt, unsigniert und kein veröffentlichter RC.",
+      "Der erste echte Lauf 46250945665 auf c65a1c0af8ed69f81d1a7200ae4dcaccd709a470 schlug in der Installation fehl; der Fehler ist dokumentiert und schließt kein Gate.",
+      "Ein frischer Ubuntu-24.04-Lauf muss Baseline/Target mit übereinstimmender Binär-/Paketversion, State/API-Prüfung und explizitem Rollback ausführen.",
       "Load-/Soak-Test, SBOM, Signierung, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen."
     ],
     "successCriteria": [
@@ -51,7 +51,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Nach Merge eines einzigen Commit-Markers [run-real-upgrade-rollback] den neuen Main-Commit auf dem ephemeren Ubuntu-24.04-Runner prüfen, Redacted-Evidence und Paket-/Commit-Digests inspizieren und anschließend den Tracker auf genau diesen Commit synchronisieren.",
+    "nextStep": "Nach Merge eines einzigen Commit-Markers [run-real-upgrade-rollback] den korrigierten Main-Commit auf dem ephemeren Ubuntu-24.04-Runner prüfen, Redacted-Evidence und Paket-/Commit-Digests inspizieren und danach den Tracker auf genau diesen Commit synchronisieren.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141298092751",
@@ -66,7 +66,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/602",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d046dbfcfaaf0431b10d4c010cd6524883eb4ae1",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/92953663c1f9f0138edeb0b6c3fc373bcdd3410b"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250945665",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250945665/job/141309527773",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250945665/artifacts/15306386646",
+      "sha256:d91c06fd866753e7eee33d660e526d853886e86220a17874dd431a7272ac84a9"
     ]
   },
   "workstreams": [
@@ -1409,32 +1414,41 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-      "codeCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603",
-      "summary": "PR #603 adds an executable, explicitly lab-only Ubuntu upgrade/rollback harness and wires it to one-time [run-real-upgrade-rollback] marker execution. No live result exists yet for this changed Main candidate.",
+      "commit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "codeCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
+      "summary": "PR #605 makes the upgrade-lab runtime binary report the same release identity as its explicitly overridden package metadata. The previous live attempt failed at installation on c65a1c0af8ed69f81d1a7200ae4dcaccd709a470; no corrected live result exists yet.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603",
-      "documentationSummary": "The upgrade/rollback harness and its non-production evidence boundary are merged; a fresh marker run is pending.",
+      "documentationMergedCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
+      "documentationSummary": "PR #605 is the corrective code change; a fresh marker run is pending.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603",
-        "mergeCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-        "summary": "PR #603 merged the executable upgrade/rollback lab harness. The run is intentionally not a production claim and has not yet executed on a fresh Ubuntu host.",
-        "liveGateStatus": "pending-marker-live-upgrade-rollback",
-        "currentMainCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-        "sourceHardeningCommit": "d046dbfcfaaf0431b10d4c010cd6524883eb4ae1",
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
+        "mergeCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+        "summary": "PR #605 binds build-time runtime version identity to the selected lab release version after the first live attempt exposed a mismatch.",
+        "liveGateStatus": "pending-marker-live-upgrade-rollback-after-fix",
+        "currentMainCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+        "sourceHardeningCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
         "automatedChecks": {
-          "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018763",
-          "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018784",
-          "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018812",
-          "source": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018784"
+          "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813",
+          "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813/job/141310211281",
+          "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400785",
+          "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400761"
         }
       },
       "liveEvidence": {
         "status": "pending",
-        "sourceCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-        "checkoutCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
+        "sourceCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+        "checkoutCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+        "failedPriorAttempt": {
+          "commit": "c65a1c0af8ed69f81d1a7200ae4dcaccd709a470",
+          "workflowRunId": 46250945665,
+          "jobId": 141309527773,
+          "stage": "installation",
+          "artifactId": 15306386646,
+          "artifactDigest": "sha256:d91c06fd866753e7eee33d660e526d853886e86220a17874dd431a7272ac84a9",
+          "reason": "baseline package BUILD-INFO/Debian version dev3 disagreed with binary-reported dev4"
+        },
         "openStages": [
           "fresh Ubuntu upgrade/rollback run",
           "state/API compatibility qualification",
@@ -1443,37 +1457,46 @@
           "SBOM/signing/provenance",
           "maintainer review and Go/No-Go"
         ],
-        "note": "No live evidence is claimed for this changed candidate yet. The previous c7bec qualification is historical."
+        "note": "No live evidence is claimed for the corrected candidate yet."
       }
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
-    "summary": "The prior c7bec live qualification is historical. Current Main candidate 92953663c1f9f0138edeb0b6c3fc373bcdd3410b contains fail-closed rollback plus a lab-only upgrade/rollback harness; a fresh live marker run is pending.",
+    "summary": "The first real upgrade/rollback attempt failed at installation due to a baseline runtime/package identity mismatch. Corrected Main candidate a8d3c3829b7a788826864c8b6ae93ead7abcc59e binds the runtime version through build flags; a fresh live marker run is pending.",
     "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
     "nextCandidateRequired": true,
-    "updatedAt": "2026-11-29T10:20:00Z",
+    "updatedAt": "2026-11-29T10:25:00Z",
     "latestHardening": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603",
-      "mergeCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-      "summary": "PR #603 merged the executable upgrade/rollback lab harness. The run is intentionally not a production claim and has not yet executed on a fresh Ubuntu host.",
-      "liveGateStatus": "pending-marker-live-upgrade-rollback",
-      "currentMainCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-      "sourceHardeningCommit": "d046dbfcfaaf0431b10d4c010cd6524883eb4ae1",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
+      "mergeCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "summary": "PR #605 binds build-time runtime version identity to the selected lab release version after the first live attempt exposed a mismatch.",
+      "liveGateStatus": "pending-marker-live-upgrade-rollback-after-fix",
+      "currentMainCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "sourceHardeningCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
       "automatedChecks": {
-        "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018763",
-        "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018784",
-        "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018812",
-        "source": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46250018784"
+        "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813",
+        "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813/job/141310211281",
+        "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400785",
+        "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400761"
       }
     },
     "documentationMergedCommit": "caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
     "documentationSummary": "PR #577 dokumentiert das Restore-Runbook und schließt Countdown-Punkt 70; codeCommit und Live-Evidence bleiben 0901cbefef9d2450e97360a8d85894ad0375cb27.",
     "currentMainQualification": {
       "status": "pending",
-      "sourceCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-      "checkoutCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
+      "sourceCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "checkoutCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+      "failedPriorAttempt": {
+        "commit": "c65a1c0af8ed69f81d1a7200ae4dcaccd709a470",
+        "workflowRunId": 46250945665,
+        "jobId": 141309527773,
+        "stage": "installation",
+        "artifactId": 15306386646,
+        "artifactDigest": "sha256:d91c06fd866753e7eee33d660e526d853886e86220a17874dd431a7272ac84a9",
+        "reason": "baseline package BUILD-INFO/Debian version dev3 disagreed with binary-reported dev4"
+      },
       "openStages": [
         "fresh Ubuntu upgrade/rollback run",
         "state/API compatibility qualification",
@@ -1482,7 +1505,7 @@
         "SBOM/signing/provenance",
         "maintainer review and Go/No-Go"
       ],
-      "note": "No live evidence is claimed for this changed candidate yet. The previous c7bec qualification is historical."
+      "note": "No live evidence is claimed for the corrected candidate yet."
     }
   },
   "previousCandidates": [
@@ -1619,11 +1642,11 @@
     }
   },
   "liveQualification": {
-    "status": "pending-upgrade-rollback-marker",
-    "sourceCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
-    "checkoutCommit": "92953663c1f9f0138edeb0b6c3fc373bcdd3410b",
+    "status": "pending-upgrade-rollback-marker-after-version-fix",
+    "sourceCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
+    "checkoutCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
     "workflowRunId": null,
-    "note": "The previous live qualification is superseded by the rollback/harness changes. Await exactly one fresh [run-real-upgrade-rollback] marker run before assigning evidence.",
+    "note": "The first attempt on c65a1c0af8ed69f81d1a7200ae4dcaccd709a470 failed at baseline installation because runtime/package versions disagreed. Await exactly one fresh marker run for the corrected candidate.",
     "openStages": [
       "upgrade",
       "data migration/state schema continuity",
@@ -1637,7 +1660,7 @@
   "countdown": {
     "closed": 47,
     "total": 100,
-    "basis": "47 Punkte bleiben geschlossen. Die bisherige Live-Evidence ist nur für c7bec0e39d2c7538d5794924e0a84c059000e322 gültig; nach dem gemergten Rollback-/Harness-Code wird sie für den aktuellen Main-Kandidaten nicht wiederverwendet. Der neue Live-Lauf ist noch offen.",
+    "basis": "47 Punkte bleiben geschlossen. Der erste echte Upgrade-/Rollback-Versuch auf c65a1c0af8ed69f81d1a7200ae4dcaccd709a470 scheiterte korrekt in der Installationsphase an einer Runtime-/Paketversionsabweichung; PR #605 behebt diese konkrete Ursache. Für den korrigierten Main-Kandidaten a8d3c3829b7a788826864c8b6ae93ead7abcc59e steht Live-Evidence noch aus.",
     "closedPoints": [
       1,
       2,
