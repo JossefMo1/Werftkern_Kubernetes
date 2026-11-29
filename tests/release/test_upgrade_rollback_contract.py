@@ -37,6 +37,8 @@ class UpgradeRollbackContractTests(unittest.TestCase):
         self.assertIn("same-schema-v2-no-migration-required", content)
         self.assertIn("same-schema-explicit-only", content)
         self.assertIn('"stateSchemaAfterRollback"', content)
+        self.assertIn("python3 - \"$status_file\" <<'PY'", content)
+        self.assertNotIn('<<\'PY"', content)
 
 
 if __name__ == "__main__":
