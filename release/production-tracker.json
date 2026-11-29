@@ -1190,7 +1190,7 @@
     {
       "id": "E2E-P01",
       "priority": "P2",
-      "status": "partial-lab-mechanics",
+      "status": "in-progress",
       "scope": "load, soak and fault limits",
       "requiredGateFamilies": [
         "load-soak",
