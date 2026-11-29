@@ -1,3 +1,18 @@
+## Same-Schema-/API-Evidence-Harness gemergt — Marker-Lauf ausstehend (2026-11-29)
+
+[PR #611](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/611) wurde als
+[650e581895d71011a30943166693fd9d235f5787](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/650e581895d71011a30943166693fd9d235f5787)
+gemergt. Der Upgrade-/Rollback-Harness prüft jetzt vor dem Upgrade, nach dem Finish und
+nach dem Rückweg explizit State-Schema 2 sowie `werft health --all --json` mit erwarteter
+Runtime-Version. Die Evidence enthält damit die Aussage, dass dev.3 → dev.4 keine
+Schema-Migration benötigt, API-/Health-Kompatibilität an jedem konfigurierten Endpoint
+beobachtet wurde und der Rückweg nur gleiches Schema auf demselben Host ist.
+
+Diese Änderung ist noch nicht live qualifiziert. Es wird genau ein neuer
+`[run-real-upgrade-rollback]`-Marker-Merge auf dem unveränderten neuen Kandidaten
+verwendet. Bis zu seinem Ergebnis bleibt der letzte belegte Stand **54/100**;
+`productionReady=false`, die production decision remains no-go.
+
 ## Native Upgrade-/Rollback-Live-Evidence — Main-Kandidat e4addfa (2026-11-29)
 
 Der exakte Main-Kandidat [e4addfa7883d9848b580521945255eb15c0133ba](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e4addfa7883d9848b580521945255eb15c0133ba) aus [PR #609](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609) wurde durch den einmaligen privilegierten Ubuntu-24.04-amd64-Lauf [46254018313](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313) geprüft. Native-Test [141318449673](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141318449673) und Real-etcd [141318449440](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141318449440) waren erfolgreich; der dedizierte Upgrade-/Rollback-Job [141319179532](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532) war ebenfalls erfolgreich.
