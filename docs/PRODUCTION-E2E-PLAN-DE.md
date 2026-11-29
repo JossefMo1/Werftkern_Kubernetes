@@ -74,3 +74,8 @@ Der Workflow läuft nur nach `workflow_dispatch` mit `run_real_upgrade_rollback=
 ## Abschluss
 
 Erst wenn der Native-Single-Host-Vertrag, die Artefaktsignierung, die Runbooks und die Go/No-Go-Prüfung erfolgreich sind, darf die Version als Production Release veröffentlicht werden. Die Release Notes müssen die zurückgestellten HA-, Kubernetes- und Site-Recovery-Funktionen sichtbar nennen.
+## Restart-Readiness-Korrektur vor dem nächsten Live-Lauf (PR #607)
+
+Der erste korrigierte Upgrade-Lauf [46252064050](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46252064050) scheiterte nach dem erfolgreichen Baseline-Setup und der Demo-Readiness unmittelbar nach dem kontrollierten systemd-Neustart mit `COMMAND_FAILED:werft`. PR [#607](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/607) (Merge [4e75aa1b](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/4e75aa1b3299e7b06046db3476168ac72af96466)) ergänzt dafür eine begrenzte Status-Readiness-Wartephase: nur die transienten Prozessfehler `COMMAND_FAILED:werft`/`COMMAND_TIMEOUT:werft` werden höchstens 90 Sekunden erneut geprüft; semantische oder beschädigte Antworten bleiben fail-closed. Die Änderung ist durch Unit- und CI-Checks belegt, aber selbst kein Live-Gate.
+
+Es wird genau ein neuer `[run-real-upgrade-rollback]`-Marker auf dem unveränderten neuen Main-Kandidaten verwendet. Bei Erfolg müssen Vorwärts-Upgrade, Finish, Workload-/Dienstprüfung, expliziter Rollback und erneutes Finish auf demselben Ubuntu-24.04-Host vollständig nachgewiesen werden. Bei Fehler bleibt die Evidence negativ und der Countdown bei **47/100**; `productionReady=false`.
