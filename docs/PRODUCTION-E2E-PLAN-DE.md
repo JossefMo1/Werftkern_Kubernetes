@@ -86,3 +86,15 @@ Der exakte Main-Commit [e4addfa7883d9848b580521945255eb15c0133ba](https://github
 
 Das Artefakt [15307206695](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/artifacts/15307206695) hat den Digest sha256:c20c2bf50f41a4b8781117f4a8e30a026c66da3577bbea4e7b3c0a0c93be0986. Paketdigests: Baseline dca8558ff9331b52f1ee45643c07a487fab9511c5513362a2c0e35b0f37b71b1, Ziel 01a51077932bae70b65eb34e93d8983f775043046a933ca1052df0cff7838530. Die JSON-Evidence bleibt ausdrücklich unqualified-lab-mechanics-only und productionReady=false. Countdown-Punkte 71, 72, 75, 76, 77, 78 und 80 sind damit mechanisch belegt; 73 Datenmigration, 74 API-Kompatibilität und 79 Downgrade-Grenzen bleiben offen. Ein immutable RC, Signierung/Provenienz, Load/Soak, SBOM, Maintainer-Feedback und Go/No-Go fehlen weiterhin.
 
+
+## Same-Schema-/API-Live-Lauf für den nächsten Kandidaten (2026-11-29)
+
+Nach [PR #611](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/611) prüft der
+Upgrade-/Rollback-Harness zusätzlich `schema=2` vor/nach Upgrade und Rollback sowie
+jeden konfigurierten Controller über `werft health --all --json` mit erwarteter Version.
+Der Nachweis `same-schema-v2-no-migration-required` ist für dev.3 → dev.4 die explizite
+Migrationsaussage; `same-schema-explicit-only` dokumentiert die Downgrade-Grenze.
+Ein neuer, einmaliger Marker-Lauf ist erforderlich, weil die Evidence-Struktur geändert
+wurde. Alte Laufdaten werden nicht wiederverwendet; bis zum Ergebnis bleiben Countdown
+54/100 und `productionReady=false`.
+
