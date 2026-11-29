@@ -259,18 +259,40 @@ fi
 mv /etc/werftkern "$private/source-etc"
 mv /var/lib/werftkern "$private/source-var"
 if ! werft setup --name restored-e2e --address "$address" > "$private/restore-setup.log" 2>&1; then
+ # A node-readiness timeout must be diagnosable from the public evidence bundle.
+ # Capture only service status/journals and a bounded Docker daemon summary; do
+ # not upload private keys, setup.json, agent.json or backup material.
  journalctl -u werftkern-etcd.service -n 80 --no-pager > "$private/restore-etcd-journal.log" || true
  systemctl status werftkern-etcd.service --no-pager > "$private/restore-etcd-status.txt" || true
+ journalctl -u werftkern-agent.service -n 120 --no-pager > "$private/restore-agent-journal.log" || true
+ systemctl status werftkern-agent.service --no-pager > "$private/restore-agent-status.txt" || true
+ journalctl -u werftkern-control.service -n 120 --no-pager > "$private/restore-control-journal.log" || true
+ systemctl status werftkern-control.service --no-pager > "$private/restore-control-status.txt" || true
+ docker info > "$private/restore-docker-info.txt" 2>&1 || true
+ docker ps -a --no-trunc --format 'table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Names}}' > "$private/restore-docker-ps.txt" 2>&1 || true
  {
   echo 'setup-output:'
   tail -n 80 "$private/restore-setup.log"
-  echo 'service-status:'
+  echo 'etcd-service-status:'
   cat "$private/restore-etcd-status.txt"
-  echo 'journal:'
+  echo 'etcd-journal:'
   cat "$private/restore-etcd-journal.log"
- } | sed -E 's#(/etc/werftkern|/var/lib/werftkern|/root/clusterpilot-e2e-private\\.[^[:space:]]*)[^[:space:]]*#<redacted-path>#g' > "$out/restore-failure-diagnostics.txt" || true
+  echo 'agent-service-status:'
+  cat "$private/restore-agent-status.txt"
+  echo 'agent-journal:'
+  cat "$private/restore-agent-journal.log"
+  echo 'control-service-status:'
+  cat "$private/restore-control-status.txt"
+  echo 'control-journal:'
+  cat "$private/restore-control-journal.log"
+  echo 'docker-info:'
+  cat "$private/restore-docker-info.txt"
+  echo 'docker-ps:'
+  cat "$private/restore-docker-ps.txt"
+ } | sed -E 's#(/etc/werftkern|/var/lib/werftkern|/var/lib/docker|/root/clusterpilot-e2e-private\\.[^[:space:]]*)[^[:space:]]*#<redacted-path>#g' > "$out/restore-failure-diagnostics.txt" || true
  cat "$private/restore-setup.log" >&2
- cat "$private/restore-etcd-status.txt" >&2 || true
+ cat "$private/restore-agent-status.txt" >&2 || true
+ cat "$private/restore-control-status.txt" >&2 || true
  exit 1
 fi
 target_cluster="$(werft status --json | python3 -c 'import sys,json;print(json.load(sys.stdin)["clusterId"])')"
