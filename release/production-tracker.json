@@ -30,9 +30,9 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "14e83ed45216491f47ef72024a4d3b26ffd48448",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/617",
-    "summary": "Der einmalige Marker-Lauf 46259728355 auf dem unveränderten Main-Kandidaten 14e83ed45216491f47ef72024a4d3b26ffd48448 bestand die begrenzte Ubuntu-24.04-Load-/Soak-Labormechanik. Die Evidence bleibt unqualified-lab-mechanics-only; not production evidence; productionReady=false."
+    "commit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/623",
+    "summary": "Der aktuelle Main-Kandidat 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 bestand die bounded Load-/Soak-Labormechanik. Der markergebundene Journal-/Leak-Review-Lauf 46263773731 blieb jedoch fail-closed: errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1, leakMarkers=0. Die Evidence bleibt unqualified-lab-mechanics-only; not production evidence; productionReady=false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
