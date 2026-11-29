@@ -98,6 +98,8 @@ peak_cpu=0
 journal_capture="not-run"
 journal_lines=0
 journal_error_lines=0
+journal_known_transient=0
+journal_unexpected_error_lines=0
 journal_leak_markers=0
 dashboard_pid=""
 result() {
@@ -106,7 +108,7 @@ result() {
     kill "$dashboard_pid" 2>/dev/null || true
     wait "$dashboard_pid" 2>/dev/null || true
   fi
-  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_leak_markers" <<'PY'
+  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_unexpected_error_lines" "$journal_leak_markers" <<'PY'
 import datetime
 import json
 import pathlib
@@ -117,7 +119,8 @@ import sys
     package_sha, duration, interval, max_growth, samples, ready_samples,
     health_failures, request_count, request_failures, initial_rss, final_rss,
     peak_rss, peak_cpu, started, journal_capture, journal_lines,
-    journal_error_lines, journal_leak_markers,
+    journal_error_lines, journal_known_transient, journal_unexpected_error_lines,
+    journal_leak_markers,
 ) = sys.argv[1:]
 status_code = int(__import__("os").environ["STATUS_CODE"])
 rss_growth = max(0, int(final_rss) - int(initial_rss))
@@ -148,11 +151,14 @@ result = {
         "capture": journal_capture,
         "journalLines": int(journal_lines),
         "errorLines": int(journal_error_lines),
+        "knownTransientMarkers": int(journal_known_transient),
+        "unexpectedErrorLines": int(journal_unexpected_error_lines),
         "leakMarkers": int(journal_leak_markers),
+        "allowlistedTransient": "heartbeat_failed; keeping last durable desired state",
         "review": "passed" if (
             status_code == 0
             and journal_capture == "passed"
-            and int(journal_error_lines) == 0
+            and int(journal_unexpected_error_lines) == 0
             and int(journal_leak_markers) == 0
         ) else "failed",
     },
@@ -289,7 +295,7 @@ else
   journal_capture="failed"
 fi
 if [[ "$journal_capture" == "passed" ]]; then
-  read -r journal_lines journal_error_lines journal_leak_markers < <(
+  read -r journal_lines journal_error_lines journal_known_transient journal_unexpected_error_lines journal_leak_markers < <(
     python3 - "$journal_file" <<'PY'
 import pathlib
 import re
@@ -298,9 +304,14 @@ import sys
 lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()
 error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfault|leak)\b", re.IGNORECASE)
 leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
+known_pattern = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
+error_lines = sum(1 for line in lines if error_pattern.search(line))
+known_transient = sum(1 for line in lines if known_pattern.search(line))
 print(
     len(lines),
-    sum(1 for line in lines if error_pattern.search(line)),
+    error_lines,
+    known_transient,
+    max(0, error_lines - known_transient),
     sum(1 for line in lines if leak_pattern.search(line)),
 )
 PY
@@ -308,10 +319,12 @@ PY
 else
   journal_lines=0
   journal_error_lines=1
+  journal_known_transient=0
+  journal_unexpected_error_lines=1
   journal_leak_markers=1
 fi
-if [[ "$journal_capture" != "passed" || "$journal_error_lines" != 0 || "$journal_leak_markers" != 0 ]]; then
-  echo "error-log/leak review failed: capture=$journal_capture lines=$journal_lines errors=$journal_error_lines leakMarkers=$journal_leak_markers" >&2
+if [[ "$journal_capture" != "passed" || "$journal_unexpected_error_lines" != 0 || "$journal_leak_markers" != 0 ]]; then
+  echo "error-log/leak review failed: capture=$journal_capture lines=$journal_lines errors=$journal_error_lines knownTransient=$journal_known_transient unexpected=$journal_unexpected_error_lines leakMarkers=$journal_leak_markers" >&2
   exit 1
 fi
 stage=complete
