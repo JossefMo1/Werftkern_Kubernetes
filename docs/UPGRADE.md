@@ -60,6 +60,8 @@ Kandidaten binden:
 `upgrade recover` ist ausschließlich die explizite Reparatur eines unterbrochenen
 Journals mit einer erneut signaturgeprüften, Schema-2-kompatiblen Version.
 
+Ein Übergang muss außerdem tatsächlich eine Versionsänderung darstellen. `upgrade apply` verweigert ein Ziel, das bereits installiert ist. `recover` akzeptiert nur die im Journal erwartete Quell- oder Zielversion; eine unerwartete installierte Version bleibt vor Wartungs-Lock und Paketmutation gesperrt. Doppelte Einträge in der Quellen-Allowlist werden als ungültiges Release-Manifest behandelt.
+
 Vor jeder externen Aktion validieren `recover` und `finish` das im Journal persistierte
 Zielmanifest vollständig: Formatkennung, SemVer-/Debian-Version, SHA-256-Digest,
 `amd64`-Architektur, State-Schema und die begrenzte Quellenliste. Fehlende oder
