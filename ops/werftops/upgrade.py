@@ -41,6 +41,17 @@ def _recovery_target(value):
         raise Blocked("RECOVERY_TARGET_INVALID")
     return value
 
+def _recovery_source_version(value):
+    """Validate the recorded pre-update package version before recovery/finish.
+
+    The journal is durable operator input. A missing or malformed source
+    version must not be treated as an unknown source that happens to pass
+    the package allow-list check; it would make upgrade evidence ambiguous.
+    """
+    if not isinstance(value, str) or not VERSION_RE.fullmatch(value):
+        raise Blocked("RECOVERY_SOURCE_VERSION_INVALID")
+    return value
+
 def _recovery_services(value):
     if type(value) is not list or len(value) > len(ALLOWED_RECOVERY_SERVICES):
         raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
@@ -170,6 +181,7 @@ def recover(journal_path,package,manifest,signature,key,confirm,runner=run):
     _recovery_cluster_id(old)
     _recovery_operation_id(old.get("id"))
     target=_recovery_target(old.get("target"))
+    _recovery_source_version(old.get("from"))
     m=verify(package,manifest,signature,key,runner)
     if m["stateSchema"]!=target["stateSchema"]:raise Blocked("STATE_SCHEMA_DOWNGRADE_FORBIDDEN")
     actual=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
@@ -217,6 +229,7 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
             raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
         services = _recovery_services(j["services"])
         target=_recovery_target(j.get("recoveryTarget") or j.get("target"))
+        _recovery_source_version(j.get("from"))
         installed=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
         if installed!=target["packageVersion"]:raise Blocked("INSTALLED_VERSION_MISMATCH")
         version=runner(["werft","version"]).decode().splitlines()

@@ -36,7 +36,7 @@ class ReadinessTests(unittest.TestCase):
  def finish_case(self, stale):
   with tempfile.TemporaryDirectory() as d:
    path=pathlib.Path(d)/'journal';state=snapshot();calls=[]
-   write_json(path,{'format':'werftkern-host-update/v1','id':O,'clusterId':C,'phase':'awaiting-runtime-qualification','services':['werftkern-control'],'target':{'version':V,'packageVersion':'0.2.0~dev3','stateSchema':2}})
+   write_json(path,{'format':'werftkern-host-update/v1','id':O,'clusterId':C,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':['werftkern-control'],'target':{'version':V,'packageVersion':'0.2.0~dev3','stateSchema':2}})
    def runner(a,**kw):
     calls.append(a)
     if a[0]=='dpkg-query':return b'0.2.0~dev3'
@@ -56,7 +56,7 @@ class ReadinessTests(unittest.TestCase):
  def test_lost_unlock_ack_is_reconciled_without_repeated_unlock(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);j=root/'j';s=snapshot();off=[0]
-   write_json(j,{'format':'werftkern-host-update/v1','id':O,'clusterId':C,'phase':'awaiting-runtime-qualification','services':[], 'target':{'version':V,'packageVersion':'0.2.0~dev3','stateSchema':2}})
+   write_json(j,{'format':'werftkern-host-update/v1','id':O,'clusterId':C,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[], 'target':{'version':V,'packageVersion':'0.2.0~dev3','stateSchema':2}})
    def run(a,**k):
     if a[0]=='dpkg-query':return b'0.2.0~dev3'
     if a[:2]==['werft','version']:return ('Werftkern '+V).encode()
