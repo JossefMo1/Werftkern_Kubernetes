@@ -189,6 +189,38 @@ export BASELINE_VERSION="$baseline_version"
 werft setup --name upgrade-rollback --address 127.0.0.1
 stage=workload
 werft demo --replicas 2 --wait
+assert_schema() {
+  label="$1"
+  status_file="$private/status-$label.json"
+  werft status --json > "$status_file"
+  python3 - "$status_file" <<'PY"
+import json
+import sys
+state = json.load(open(sys.argv[1]))
+assert state["schema"] == 2
+print(state["schema"])
+PY
+}
+assert_health() {
+  expected="$1"
+  label="$2"
+  health_file="$private/health-$label.json"
+  werft health --all --json --expected-version "$expected" > "$health_file"
+  python3 - "$health_file" "$expected" <<'PY'
+import json
+import sys
+health = json.load(open(sys.argv[1]))
+expected = sys.argv[2]
+assert health["productionQualified"] is False
+controllers = health["controllers"]
+assert controllers
+assert all(item["status"] == "ready" for item in controllers)
+assert all(item["version"] == expected for item in controllers)
+assert all(item["stateSchema"] == 2 for item in controllers)
+print("passed")
+PY
+}
+
 assert_ready() {
   expected="$1"
   status_file="$private/status.json"
