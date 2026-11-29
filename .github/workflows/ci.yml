@@ -85,9 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
-          WERFT_RELEASE_VERSION=0.2.0-dev.3 \\
-            WERFT_PACKAGE_VERSION=0.2.0~dev3 \\
-            SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          WERFT_RELEASE_VERSION=0.2.0-dev.3 WERFT_PACKAGE_VERSION=0.2.0~dev3 SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
           package="dist/werftkern_0.2.0~dev3_amd64.deb"
           test -f "$package"
           test "$(dpkg-deb -f "$package" Version)" = "0.2.0~dev3"
