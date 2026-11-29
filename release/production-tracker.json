@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T09:04:00Z",
+  "updatedAt": "2026-11-29T09:15:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -38,7 +38,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #595 bereitet reproduzierbare Baseline-/Zielpakete für einen späteren Upgrade-Lab-Lauf vor; offen bleiben der echte Ubuntu-Upgrade-/Datenmigrations-/API-Kompatibilitäts-/Rollback-Lauf, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go.",
+    "summary": "PR #597 führt den reproduzierbaren Baseline-Paketbau für das Upgrade-Lab im Native-CI aus; offen bleiben echter Ubuntu-Upgrade-/Datenmigrations-/API-Kompatibilitäts-/Rollback-Lauf, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go.",
     "blockers": [
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
@@ -51,7 +51,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Die gepaarten WERFT_RELEASE_VERSION/WERFT_PACKAGE_VERSION-Overrides dürfen nur für nicht-produktionsqualifizierte Lab-Pakete genutzt werden. Zuerst einen unveränderten Kandidaten mit aktualisiertem Paketpfad auf dem vorhandenen Ubuntu-24.04-Runner reproduzierbar bauen; anschließend Upgrade/Datenmigration/API-Kompatibilität/Package-Rollback als echten run_real_vm_e2e-Lauf ergänzen. Kein Gate wird aus dem Lab-Build geschlossen.",
+    "nextStep": "Die CI-Prüfung belegt nur Paket-Erzeugung und Metadatenbindung eines ausdrücklich unqualifizierten dev.3-Lab-Pakets. Als nächstes müssen Baseline und Ziel in einem klar markierten Wegwerf-Lauf installiert, der echte Versionsübergang mit Journal/Datenmigration/API-Kompatibilität geprüft und der explizite Rollback ausgeführt werden; kein Gate wird aus diesem Build geschlossen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -135,7 +135,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191235",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191255"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191255",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/597",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/b43c1d9e2df18ed30d59abf59573f37002af633f",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138835",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138820"
     ]
   },
   "workstreams": [
@@ -1318,9 +1323,10 @@
       "PR #509 merged strict schema-migration replay hardening; automated Native, real-etcd, Kubernetes and Source/Privacy checks passed, but real-vm and real-PITR were skipped and no live Single-Host gate closed.",
       "PR #524 centralisiert die Native-Profilvalidierung an der Control-API-Mutationsgrenze; die automatisierte Evidenz ersetzt keine same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak- oder Signierungsnachweise.",
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen.",
-      "PR #595 verbessert nur die reproduzierbare Paketvorbereitung für ein Upgrade-Lab; echte Ubuntu-Upgrade-/Rollback-Evidenz und productionReady bleiben offen."
+      "PR #595 verbessert nur die reproduzierbare Paketvorbereitung für ein Upgrade-Lab; echte Ubuntu-Upgrade-/Rollback-Evidenz und productionReady bleiben offen.",
+      "PR #597 führt nur einen ausführbaren, unqualifizierten Baseline-Paketbau aus; echte Ubuntu-Upgrade-/Datenmigrations-/Rollback-Evidenz bleibt offen."
     ],
-    "nextStep": "Gepaarte Paketversions-Overrides sind vorbereitet, ersetzen aber keinen Live-Nachweis. Auf dem unveränderten Kandidaten müssen Upgrade/Datenmigration/API-Kompatibilität/Package-Rollback mit run_real_vm_e2e=true ausgeführt werden; danach Load/Soak und signierte Supply-Chain-Evidenz.",
+    "nextStep": "Der CI-Baseline-Build ist reproduzierbar und ausdrücklich nicht produktionsqualifiziert. Jetzt einen Wegwerf-Runner-Schritt mit Baseline/Ziel, signiertem Testmanifest und maschinenlesbarer Upgrade-/Rollback-Evidence vorbereiten; danach reale Last-/Soak- und Supply-Chain-Nachweise.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1442,7 +1448,7 @@
       "5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4",
       "c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5"
     ],
-    "summary": "PR #595 merged; automatisierte Checks grün, keine Live-Gates geschlossen; productionReady=false, Countdown 47/100.",
+    "summary": "PR #597 merged; Baseline-Paket im CI ausgeführt, keine Live-Gates geschlossen; productionReady=false, Countdown 47/100.",
     "mainCommit": "b2983b582e43abc9a022ee8571528c6c5e9dbba1",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/547",
     "mergedCommit": "b2983b582e43abc9a022ee8571528c6c5e9dbba1"
@@ -1478,22 +1484,23 @@
       "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
       "documentationSummary": "PR #577 dokumentiert das digest-gebundene Native-Single-Host-Restore-Runbook. Gate 70 ist dokumentiert; das getestete Paket und die Live-Evidence bleiben an sourceCommit 0901cbefef9d2450e97360a8d85894ad0375cb27 gebunden.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/595",
-        "mergeCommit": "00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
-        "summary": "PR #595 parameterisiert den Native-Debian-Builder für gepaarte, streng validierte Upgrade-Lab-Versionen und bindet BUILD-INFO, Paketpfad und SHA256SUMS an die gewählte Version. Native-, Real-etcd-, Contract- und Source-Prüfungen des exakten Heads waren erfolgreich; Real-VM und Real-PITR blieben übersprungen. Kein Live-Upgrade-/Rollback-Gate.",
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/597",
+        "mergeCommit": "b43c1d9e2df18ed30d59abf59573f37002af633f",
+        "summary": "PR #597 baut im Native-CI-Job tatsächlich ein gepaartes 0.2.0~dev3-Baseline-Paket, prüft Debian-Version und extrahiertes BUILD-INFO gegen den Kandidaten und entfernt das Laborpaket vor dem normalen dev.4-Build. Native-, Real-etcd-, Contract- und Source-Prüfungen des exakten Heads waren erfolgreich; Real-VM und Real-PITR blieben übersprungen. Kein Live-Upgrade-/Rollback-Gate.",
         "liveGateStatus": "pending-upgrade-rollback-live",
-        "currentMainCommit": "00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
+        "currentMainCommit": "b43c1d9e2df18ed30d59abf59573f37002af633f",
+        "sourceHardeningCommit": "00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
         "automatedChecks": {
-          "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211",
-          "nativeTest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211/job/141290724012",
-          "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211/job/141290724201",
-          "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191235/job/141290700774",
-          "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191255/job/141290685164",
+          "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790",
+          "nativeTest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790/job/141293600496",
+          "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790/job/141293600099",
+          "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138835/job/141293600368",
+          "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138820/job/141293600206",
           "realVm": "skipped",
           "realPitr": "skipped"
         }
       },
-      "updatedAt": "2026-11-29T09:04:00Z"
+      "updatedAt": "2026-11-29T09:15:00Z"
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
@@ -1504,17 +1511,18 @@
     "nextCandidateRequired": true,
     "updatedAt": "2026-11-29T08:03:02Z",
     "latestHardening": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/595",
-      "mergeCommit": "00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
-      "summary": "PR #595 parameterisiert den Native-Debian-Builder für gepaarte, streng validierte Upgrade-Lab-Versionen und bindet BUILD-INFO, Paketpfad und SHA256SUMS an die gewählte Version. Native-, Real-etcd-, Contract- und Source-Prüfungen des exakten Heads waren erfolgreich; Real-VM und Real-PITR blieben übersprungen. Kein Live-Upgrade-/Rollback-Gate.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/597",
+      "mergeCommit": "b43c1d9e2df18ed30d59abf59573f37002af633f",
+      "summary": "PR #597 baut im Native-CI-Job tatsächlich ein gepaartes 0.2.0~dev3-Baseline-Paket, prüft Debian-Version und extrahiertes BUILD-INFO gegen den Kandidaten und entfernt das Laborpaket vor dem normalen dev.4-Build. Native-, Real-etcd-, Contract- und Source-Prüfungen des exakten Heads waren erfolgreich; Real-VM und Real-PITR blieben übersprungen. Kein Live-Upgrade-/Rollback-Gate.",
       "liveGateStatus": "pending-upgrade-rollback-live",
-      "currentMainCommit": "00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
+      "currentMainCommit": "b43c1d9e2df18ed30d59abf59573f37002af633f",
+      "sourceHardeningCommit": "00a549ae760d2a7a7644b9e3ff7a8c55be92809e",
       "automatedChecks": {
-        "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211",
-        "nativeTest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211/job/141290724012",
-        "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191211/job/141290724201",
-        "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191235/job/141290700774",
-        "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46245191255/job/141290685164",
+        "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790",
+        "nativeTest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790/job/141293600496",
+        "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138790/job/141293600099",
+        "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138835/job/141293600368",
+        "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46246138820/job/141293600206",
         "realVm": "skipped",
         "realPitr": "skipped"
       }
