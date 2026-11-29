@@ -46,6 +46,20 @@ Der E2E-N01-Nachweis muss mindestens enthalten:
 
 Danach werden Backup/Restore, Upgrade/Rollback und der begrenzte Soak-Lauf als eigene Nachweise gegen denselben Kandidaten ergänzt. Keine HA- oder Kubernetes-Evidence wird als Ersatz dafür akzeptiert.
 
+## Live-Handoff Restore/Dashboard (2026-11-29)
+
+Der markierte Lauf [46213713374](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374)
+qualifizierte auf Ubuntu 24.04.5 LTS amd64 den Restore auf eine neue Cluster-Identität,
+den pausierten Zustand, Resume/Readiness, zwei ready Allocations und den neu gestarteten
+Dashboard-/CLI-State. Das Artefakt [15291006702](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/artifacts/15291006702)
+hat Digest sha256:0e5d77d4749b4e6db10b392b2e6b054878212c34bf0dd3b892c8d76b6699c006,
+Paketdigest 1bdad2a9db09373f22b0b51567e3d1f08d72ef90b5189ec5791565ab817463c und
+Backupdigest 2758f8657f63c71b0cd3b57cc78c7929dcfc173ce3194d74b15393e94bf8d114.
+Der Nachweis ist an sourceCommit 0901cbefef9d2450e97360a8d85894ad0375cb27 gebunden.
+Countdown-Punkt 69 ist damit geschlossen; das Restore-Runbook (Punkt 70) bleibt bis zum
+Dokumentationshandoff offen. Upgrade/Rollback, Load/Soak, Signierung/Provenienz,
+Maintainer-Prüfung und Go-/No-Go bleiben ebenfalls offen.
+
 ## Abschluss
 
 Erst wenn der Native-Single-Host-Vertrag, die Artefaktsignierung, die Runbooks und die Go/No-Go-Prüfung erfolgreich sind, darf die Version als Production Release veröffentlicht werden. Die Release Notes müssen die zurückgestellten HA-, Kubernetes- und Site-Recovery-Funktionen sichtbar nennen.
