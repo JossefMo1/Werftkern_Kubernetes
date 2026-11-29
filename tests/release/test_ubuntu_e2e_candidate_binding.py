@@ -93,6 +93,11 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
         ):
             self.assertIn(value, self.script)
 
+    def test_target_restore_validation_treats_omitted_secrets_as_empty(self):
+        self.assertIn('state.get("secrets", {})', self.script)
+        self.assertNotIn('state["secrets"]', self.script)
+
+
     def test_workflow_allowlists_only_non_secret_live_evidence(self):
         workflow = self.workflow
         self.assertIn("dashboard.html dashboard-state.json config.backup.sha256", workflow)
