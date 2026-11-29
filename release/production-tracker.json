@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T10:52:00Z",
+  "updatedAt": "2026-11-29T11:35:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -10,11 +10,10 @@
     "reasonCode": "NATIVE_SINGLE_HOST_SCOPE_PENDING",
     "basis": [
       "Der erste Production-Zielumfang bleibt Native Single-Host auf Ubuntu 24.04 amd64; HA, Kubernetes und Site-Recovery bleiben ausdrücklich zurückgestellt.",
-      "Der unveränderte Main-Kandidat e4addfa7883d9848b580521945255eb15c0133ba besteht im Live-Lauf 46254018313 die Baseline-/Target-Installation, Upgrade-/Finish-, Workload-/Dienst-, explizite Rollback- und Rollback-Finish-Prüfungen. Die Evidence ist ausdrücklich unqualified-lab-mechanics-only und schließt keinen Production-Status.",
-      "Datenmigration, API-Kompatibilität, Downgrade-Grenzen, unveränderlicher RC, Load-/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen."
+      "Der exakte Main-Kandidat 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 bestand im einmaligen Ubuntu-24.04-Lauf 46257572299 die Upgrade-/Finish-/Rollback-Mechanik sowie die Same-Schema-, API-Health- und Downgrade-Grenzen-Prüfung. Die Evidence ist ausdrücklich unqualified-lab-mechanics-only und schließt keinen Production-Status.",
+      "Unveränderlicher Release Candidate, reproduzierbare signierte Artefakte, Load-/Soak-/Leak-Nachweise, SBOM/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen."
     ],
     "blockingGates": [
-      "data-migration-and-api-compatibility",
       "immutable-release-candidate-and-reproducible-artifacts",
       "single-host-load-soak-and-leak-review",
       "sbom-signing-and-provenance",
@@ -30,19 +29,18 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "e4addfa7883d9848b580521945255eb15c0133ba",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
-    "summary": "Der einmalige Live-Lauf 46254018313 auf dem unveränderten Main-Commit e4addfa7883d9848b580521945255eb15c0133ba bestand Upgrade-/Finish-, Workload-/Dienst-, explizite Rollback- und Rollback-Finish-Prüfungen. Die redigierte Evidence bleibt unqualified-lab-mechanics-only; Punkte 73, 74 und 79 bleiben offen."
+    "commit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+    "summary": "Der einmalige Marker-Lauf 46257572299 auf dem unveränderten Main-Commit 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 bestand Upgrade/Finish, Same-Schema-Status 2, API-Health-Kompatibilität, expliziten Rollback und erneutes Finish. Die Evidence bleibt unqualified-lab-mechanics-only; productionReady=false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der exakte Main-Kandidat e4addfa7883d9848b580521945255eb15c0133ba besteht den einmaligen Ubuntu-24.04-Lauf für Upgrade-/Rollback-Mechanik. Die Evidence ist ausdrücklich nicht production-qualified; die verbleibenden Stufen müssen weiterhin auf demselben unveränderten Kandidaten beziehungsweise einem unveränderlichen RC belegt werden.",
+    "summary": "Der exakte Main-Kandidat 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 besteht den einmaligen Ubuntu-24.04-Lauf für Upgrade-/Rollback-Mechanik inklusive Same-Schema-, API-Health- und Downgrade-Grenzen-Prüfung. Die Evidence ist ausdrücklich nicht production-qualified; die nächsten Nachweise müssen gegen einen unveränderlichen RC geführt werden.",
     "blockers": [
-      "Datenmigration, API-Kompatibilität und dokumentierte Downgrade-Grenzen sind durch den Labor-Harness nicht belegt.",
       "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest, Checksums, SBOM, Signatur und Provenienz fehlt.",
-      "Load-/Soak-Test, Fehler-/Leak-Prüfung, Nutzerfeedback, Maintainer-Prüfung und finaler Go-/No-Go fehlen."
+      "Load-/Soak-Test, Ressourcen-/Leak-Prüfung, Nutzerfeedback, Maintainer-Prüfung und finaler Go-/No-Go fehlen."
     ],
     "successCriteria": [
       "Jede offene Stufe wird auf exakt demselben unveränderten Kandidaten mit übereinstimmendem sourceCommit, Paketdigest und maschinenlesbarer Evidence geschlossen.",
@@ -50,7 +48,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Als Nächstes Datenmigration/API-Kompatibilität und Downgrade-Grenzen explizit auf demselben Kandidaten prüfen; danach unveränderlichen RC bauen und die noch offenen Load-/Soak-, SBOM-, Signatur-/Provenienz- und Maintainer-Gates abarbeiten.",
+    "nextStep": "Als Nächstes einen unveränderlichen RC aus demselben oder einem bewusst neu eingefrorenen Commit bauen, Build-/Paket-/Manifest-Digests abgleichen und anschließend Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go/No-Go abarbeiten.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -61,7 +59,22 @@
       "dca8558ff9331b52f1ee45643c07a487fab9511c5513362a2c0e35b0f37b71b1",
       "01a51077932bae70b65eb34e93d8983f775043046a933ca1052df0cff7838530",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/607",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
+      "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
+      "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+      "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
+      "same-schema-v2-no-migration-required",
+      "same-schema-explicit-only",
+      "apiVersion=werftkern/v1alpha1",
+      "stateSchemaBefore=2",
+      "stateSchemaAfterUpgrade=2",
+      "stateSchemaAfterRollback=2",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614"
     ]
   },
   "workstreams": [
@@ -1120,7 +1133,23 @@
         "sha256:b2d7577cfe49b4502a392750d39903a1d4423d8e1402ad72aba6f5a37a9e8527",
         "sha256:fb9ad7394722967a536b2942627463b89331b9fbb78cb4f50d76724ad15b27bc",
         "636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414",
-        "f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b"
+        "f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
+        "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
+        "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+        "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
+        "same-schema-v2-no-migration-required",
+        "same-schema-explicit-only",
+        "apiVersion=werftkern/v1alpha1",
+        "stateSchemaBefore=2",
+        "stateSchemaAfterUpgrade=2",
+        "stateSchemaAfterRollback=2",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614"
       ],
       "blockers": [
         "Der aktuelle Live-Nachweis ist ungetaggt, unsigniert und kein veröffentlichter RC.",
@@ -1131,7 +1160,7 @@
       ],
       "nextStep": "Nicht als Release qualifizieren. Nächster Lauf: Baseline/Ziel-Upgrade und expliziter Rollback auf einem frischen Wegwerf-Runner.",
       "lastEvidence": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141298092751,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141297411781,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141297411583,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141298093734,https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/artifacts/15304458326,sha256:b2d7577cfe49b4502a392750d39903a1d4423d8e1402ad72aba6f5a37a9e8527,sha256:fb9ad7394722967a536b2942627463b89331b9fbb78cb4f50d76724ad15b27bc,636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414,f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b",
-      "summary": "Der aktuelle Main-Kandidat c7bec0e39d2c7538d5794924e0a84c059000e322 wurde auf Ubuntu 24.04.5 amd64 live bis stage=complete ausgeführt. Installation, Docker/etcd/mTLS, Dienste/Neustarts, Workload-Recovery, Backup und Restore auf neuer Cluster-Identität sind durch Evidence gebunden; die verbleibenden Upgrade-/Rollback- und Supply-Chain-Gates bleiben offen."
+      "summary": "Der aktuelle Main-Kandidat 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 wurde im Ubuntu-24.04-Lauf 46257572299 bis stage=complete ausgeführt. Installation, Docker/etcd/mTLS, Dienste/Neustarts, Workload-Recovery, Backup/Restore sowie Upgrade/Rollback einschließlich Same-Schema-, API-Health- und Downgrade-Grenzen-Evidence sind gebunden; immutable RC, Load/Soak und Supply Chain bleiben offen."
     },
     {
       "id": "E2E-H01",
@@ -1183,20 +1212,25 @@
   ],
   "reporting": {
     "lastHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/600",
-      "mergedCommit": "c7bec0e39d2c7538d5794924e0a84c059000e322",
-      "summary": "Der einmalige [run-real-vm-e2e]-Marker aus PR #600 wurde als Push-Lauf 46247363840 auf Ubuntu 24.04.5 amd64 ausgeführt. stage=complete und die maschinenlesbare Evidence bindet Paket-, Commit- und Backup-Digests; Upgrade/Rollback, Load/Soak und Supply Chain bleiben offen.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+      "mergedCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "summary": "Der Marker-Merge aus PR #614 startete Lauf 46257572299 auf Ubuntu 24.04 amd64. Der Upgrade-/Rollback-Harness bestand einschließlich Same-Schema-, API-Health- und Downgrade-Grenzen-Evidence; die unqualifizierte Labor-Evidence schließt keine ProductionReady-Entscheidung.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141298092751",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141297411781",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141297411583",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141298093734",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/artifacts/15304458326",
-        "sha256:b2d7577cfe49b4502a392750d39903a1d4423d8e1402ad72aba6f5a37a9e8527",
-        "sha256:fb9ad7394722967a536b2942627463b89331b9fbb78cb4f50d76724ad15b27bc",
-        "636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414",
-        "f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
+        "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
+        "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+        "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
+        "same-schema-v2-no-migration-required",
+        "same-schema-explicit-only",
+        "apiVersion=werftkern/v1alpha1",
+        "stateSchemaBefore=2",
+        "stateSchemaAfterUpgrade=2",
+        "stateSchemaAfterRollback=2",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614"
       ]
     },
     "rules": [
@@ -1206,18 +1240,27 @@
       "A runtime fix that changes candidate-bearing code requires a new immutable candidate before live qualification evidence can be reused."
     ],
     "lastDocumentationHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
-      "baseCommit": "cd0c67cd42747d94ebec00fb40c08ffea73aa477",
-      "mergedCommit": "caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
-      "summary": "PR #577 ergänzt das Native-Single-Host-Restore-Runbook und bindet es an die erfolgreiche Live-Evidence aus Lauf 46213713374. Countdown-Punkt 70 ist dokumentiert; productionReady bleibt false.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+      "baseCommit": "07d82d6a19bd4af5771d28e4c63dc7bc7f84e796",
+      "mergedCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "summary": "PR #614 dokumentiert den korrigierten Upgrade-Harness und den neuen Marker-Live-Lauf. Punkte 73, 74 und 79 sind für denselben unqualifizierten Laborlauf geprüft; productionReady bleibt false.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/artifacts/15291006702",
-        "sha256:0e5d77d4749b4e6db10b392b2e6b054878212c34bf0dd3b892c8d76b6699c006",
-        "1bdad2a9db09373f22b0b51567e3d1f08d72ef90b5189ec5791565ab817463c",
-        "2758f8657f63c71b0cd3b57cc78c7929dcfc173ce3194d74b15393e94bf8d114"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
+        "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
+        "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+        "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
+        "same-schema-v2-no-migration-required",
+        "same-schema-explicit-only",
+        "apiVersion=werftkern/v1alpha1",
+        "stateSchemaBefore=2",
+        "stateSchemaAfterUpgrade=2",
+        "stateSchemaAfterRollback=2"
       ]
     },
     "blockers": [
@@ -1243,9 +1286,10 @@
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen.",
       "PR #595 verbessert nur die reproduzierbare Paketvorbereitung für ein Upgrade-Lab; echte Ubuntu-Upgrade-/Rollback-Evidenz und productionReady bleiben offen.",
       "PR #597 führt nur einen ausführbaren, unqualifizierten Baseline-Paketbau aus; echte Ubuntu-Upgrade-/Datenmigrations-/Rollback-Evidenz bleibt offen.",
-      "PR #598 dokumentiert nur den CI-Baseline-Bau; echte Versionsmigration, API-Kompatibilität, Upgrade und Rollback auf Ubuntu bleiben offen."
+      "PR #598 dokumentiert nur den CI-Baseline-Bau; echte Versionsmigration, API-Kompatibilität, Upgrade und Rollback auf Ubuntu bleiben offen.",
+      "PR #614/Lauf 46257572299 belegt Same-Schema-, API-Health- und Downgrade-Grenzen nur als unqualified-lab-mechanics-only; immutable RC, Load/Soak, SBOM/Provenienz und Maintainer-Go/No-Go bleiben offen."
     ],
-    "nextStep": "Den unveränderten Main-Kandidaten nicht als Production-Release ausgeben. Als nächsten unabhängigen Lauf einen expliziten Ubuntu-Upgrade-/Datenmigrations-/API-Kompatibilitäts-/Rollback-Harness implementieren und auf einem frischen Wegwerf-Runner ausführen; danach Load/Soak und signierte Supply-Chain-Evidenz.",
+    "nextStep": "Den Kandidaten nicht als Production-Release ausgeben. Unveränderlichen RC mit Manifest, Checksums, SBOM, Signatur und Provenienz erzeugen; danach Load/Soak/Leak, Nutzerfeedback, Maintainer-Prüfung und Go/No-Go gegen denselben RC abschließen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1375,7 +1419,23 @@
       "sha256:b2d7577cfe49b4502a392750d39903a1d4423d8e1402ad72aba6f5a37a9e8527",
       "sha256:fb9ad7394722967a536b2942627463b89331b9fbb78cb4f50d76724ad15b27bc",
       "636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414",
-      "f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b"
+      "f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
+      "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
+      "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+      "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
+      "same-schema-v2-no-migration-required",
+      "same-schema-explicit-only",
+      "apiVersion=werftkern/v1alpha1",
+      "stateSchemaBefore=2",
+      "stateSchemaAfterUpgrade=2",
+      "stateSchemaAfterRollback=2",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614"
     ],
     "summary": "PR #598 merged; CI-Baseline-Evidence synchronisiert, keine Live-Gates geschlossen; productionReady=false, Countdown 47/100.",
     "mainCommit": "b2983b582e43abc9a022ee8571528c6c5e9dbba1",
@@ -1404,46 +1464,55 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "e4addfa7883d9848b580521945255eb15c0133ba",
-      "codeCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
-      "summary": "Der Main-Kandidat e4addfa7883d9848b580521945255eb15c0133ba ist durch einen einmaligen Ubuntu-24.04-Live-Lauf für die Upgrade-/Rollback-Mechanik belegt. Der Nachweis ist unqualified-lab-mechanics-only; Datenmigration, API-Kompatibilität, Downgrade-Grenzen, immutable RC, Load/Soak, SBOM, Signierung/Provenienz und Maintainer-Freigabe fehlen.",
+      "commit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "codeCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+      "summary": "Der Main-Kandidat 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 ist durch Lauf 46257572299 für Upgrade/Rollback, Same-Schema, API-Health und Downgrade-Grenze belegt. Der Nachweis ist unqualified-lab-mechanics-only; immutable RC, Load/Soak, SBOM, Signierung/Provenienz und Maintainer-Freigabe fehlen.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
-      "documentationSummary": "PR #609 trägt den exakten Marker im Merge-Commit; damit startete genau ein privilegierter Live-Lauf für Upgrade/Rollback.",
+      "documentationMergedCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+      "documentationSummary": "PR #614 dokumentiert die neue Evidence-Struktur und den erfolgreichen korrigierten Marker-Lauf.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
-        "mergeCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
-        "summary": "Der Live-Lauf 46254018313 bestand die explizite Upgrade-/Rollback-Mechanik auf Ubuntu 24.04; er ist wegen unqualifizierter Dev-Pakete kein Production-Nachweis.",
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613",
+        "mergeCommit": "07d82d6a19bd4af5771d28e4c63dc7bc7f84e796",
+        "summary": "PR #613 korrigiert den Upgrade-Harness; PR #614 bindet den erfolgreichen korrigierten Live-Lauf an den unveränderten Main-Kandidaten.",
         "liveGateStatus": "passed-lab-mechanics-only",
-        "currentMainCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-        "sourceHardeningCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
+        "currentMainCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+        "sourceHardeningCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
         "automatedChecks": {
-          "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813",
-          "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813/job/141310211281",
-          "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400785",
-          "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400761"
+          "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019799",
+          "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019799/job/141327846207",
+          "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019752",
+          "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019827"
         }
       },
       "liveEvidence": {
         "status": "passed-lab-mechanics-only",
-        "sourceCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-        "checkoutCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-        "workflowRunId": 46254018313,
-        "jobId": 141319179532,
-        "run": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
-        "job": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
-        "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141318449673",
-        "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141318449440",
-        "artifactId": 15307206695,
-        "artifact": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/artifacts/15307206695",
-        "artifactDigest": "sha256:c20c2bf50f41a4b8781117f4a8e30a026c66da3577bbea4e7b3c0a0c93be0986",
+        "sourceCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+        "checkoutCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+        "workflowRunId": 46257572299,
+        "jobId": 141330237427,
+        "run": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
+        "job": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
+        "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
+        "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
+        "artifactId": 15308319627,
+        "artifact": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
+        "artifactDigest": "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
         "qualification": "unqualified-lab-mechanics-only; not production evidence",
         "productionReady": false,
         "packageDigests": {
-          "baseline": "dca8558ff9331b52f1ee45643c07a487fab9511c5513362a2c0e35b0f37b71b1",
-          "target": "01a51077932bae70b65eb34e93d8983f775043046a933ca1052df0cff7838530"
+          "baseline": "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+          "target": "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9"
+        },
+        "compatibility": {
+          "apiVersion": "werftkern/v1alpha1",
+          "stateSchemaBefore": 2,
+          "stateSchemaAfterUpgrade": 2,
+          "stateSchemaAfterRollback": 2,
+          "migration": "same-schema-v2-no-migration-required",
+          "downgradeBoundary": "same-schema-explicit-only",
+          "apiHealth": "passed"
         },
         "phases": {
           "baselineVersion": "Werftkern 0.2.0-dev.3",
@@ -1462,16 +1531,13 @@
           ]
         },
         "openStages": [
-          "data migration",
-          "API compatibility",
-          "downgrade boundaries",
           "immutable release candidate",
           "load/soak",
           "SBOM/signing/provenance",
           "maintainer review and Go/No-Go"
         ]
       },
-      "sourceCommit": "e4addfa7883d9848b580521945255eb15c0133ba"
+      "sourceCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991"
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
@@ -1657,68 +1723,69 @@
     },
     "currentMainLiveQualification": {
       "status": "passed",
-      "sourceCommit": "c7bec0e39d2c7538d5794924e0a84c059000e322",
-      "checkoutCommit": "c7bec0e39d2c7538d5794924e0a84c059000e322",
-      "workflowRunId": 46247363840,
-      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840",
-      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/job/141298092751",
+      "sourceCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "checkoutCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+      "workflowRunId": 46257572299,
+      "workflow": "Native runtime source and package checks",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
       "stage": "complete",
-      "host": "Ubuntu 24.04.5 LTS amd64",
+      "host": "Ubuntu 24.04 amd64",
       "artifact": {
-        "name": "actual-ubuntu-vm-evidence",
-        "id": 15304458326,
-        "digest": "sha256:b2d7577cfe49b4502a392750d39903a1d4423d8e1402ad72aba6f5a37a9e8527",
-        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46247363840/artifacts/15304458326",
-        "packageSha256": "636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414",
-        "backupDigestSha256": "f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b"
+        "name": "actual-ubuntu-upgrade-rollback-evidence",
+        "id": 15308319627,
+        "digest": "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627"
       },
       "package": {
-        "name": "werftkern_0.2.0~dev4_amd64.deb",
-        "sha256": "636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414",
-        "sourceCommit": "c7bec0e39d2c7538d5794924e0a84c059000e322",
-        "artifactName": "experimental-source-validation-and-deb",
-        "artifactDigest": "sha256:fb9ad7394722967a536b2942627463b89331b9fbb78cb4f50d76724ad15b27bc"
+        "baselineSha256": "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+        "targetSha256": "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
+        "baselineVersion": "Werftkern 0.2.0-dev.3",
+        "targetVersion": "Werftkern 0.2.0-dev.4"
+      },
+      "compatibility": {
+        "apiVersion": "werftkern/v1alpha1",
+        "stateSchemaBefore": 2,
+        "stateSchemaAfterUpgrade": 2,
+        "stateSchemaAfterRollback": 2,
+        "migration": "same-schema-v2-no-migration-required",
+        "downgradeBoundary": "same-schema-explicit-only",
+        "apiHealth": "passed"
       },
       "observedEvidence": [
-        "ubuntu-vm-result.json status=passed, stage=complete, exitCode=0",
-        "version.txt binds package build to source commit and linux/amd64",
-        "Docker/etcd installation and service lifecycle",
-        "mTLS bootstrap, controller and local worker, CLI and workload lifecycle",
-        "process-failure recovery, Docker restart and etcd restart/state continuity",
-        "encrypted backup, destructive data-loss restore onto a new cluster identity",
-        "paused restore review, resume/readiness, two ready allocations",
-        "dashboard negative authorization and authenticated dashboard/CLI state after restore"
+        "Upgrade apply/finish",
+        "Workload ready after upgrade",
+        "Controller/agent services active",
+        "Explicit rollback/finish",
+        "Workload ready after rollback",
+        "Status schema=2 before/after both directions",
+        "werft health --all --json with expected runtime versions"
       ],
       "openStages": [
-        "immutable release candidate/tag and release manifest",
-        "same-candidate upgrade, data migration, API compatibility and rollback",
-        "bounded load/soak, resource/leak and fault-limit evidence",
-        "SBOM, signing and provenance",
-        "maintainer review, user feedback and final Go/No-Go"
+        "immutable release candidate",
+        "load/soak",
+        "SBOM/signing/provenance",
+        "maintainer review and Go/No-Go"
       ],
-      "note": "This is a real disposable Ubuntu 24.04.5 amd64 run. It qualifies only the observed native single-host stages on this untagged unsigned main commit; it does not qualify HA, multi-host or Kubernetes production and it does not make productionReady true."
+      "note": "Real disposable Ubuntu 24.04 amd64 run; unqualified lab mechanics only; productionReady remains false."
     }
   },
   "liveQualification": {
-    "status": "pending-upgrade-rollback-marker-after-version-fix",
-    "sourceCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
-    "checkoutCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
-    "workflowRunId": null,
-    "note": "The first attempt on c65a1c0af8ed69f81d1a7200ae4dcaccd709a470 failed at baseline installation because runtime/package versions disagreed. Await exactly one fresh marker run for the corrected candidate.",
+    "status": "passed-lab-mechanics-only",
+    "sourceCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+    "checkoutCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+    "workflowRunId": 46257572299,
+    "note": "Lauf 46257572299 bestand Upgrade/Finish, Rollback/Finish, Same-Schema v2, API-Health und die explizite gleiches-Schema-Downgrade-Grenze. Die Evidence ist ausdrücklich unqualified-lab-mechanics-only; kein Production-Gate für immutable RC, Load/Soak, SBOM/Provenienz oder Go/No-Go ist geschlossen.",
     "openStages": [
-      "upgrade",
-      "data migration/state schema continuity",
-      "API compatibility",
-      "explicit rollback",
+      "immutable release candidate",
       "load/soak",
       "SBOM/signing/provenance",
       "maintainer review and Go/No-Go"
     ]
   },
   "countdown": {
-    "closed": 54,
+    "closed": 57,
     "total": 100,
-    "basis": "54 Punkte bleiben geschlossen. Der privilegierte Upgrade-/Rollback-Lauf 46254018313 auf dem unveränderten Main-Kandidaten e4addfa7883d9848b580521945255eb15c0133ba bestand die Baseline-/Target-Installation, das Vorwärts-Upgrade, Finish, Workload-/Dienstprüfung, den expliziten Rollback und das erneute Finish. Die Evidence ist ausdrücklich unqualifizierte Labor-Mechanik; Datenmigration, API-Kompatibilität und Downgrade-Grenzen sind nicht als bestanden behauptet.",
+    "basis": "57 Punkte bleiben geschlossen. Der privilegierte Upgrade-/Rollback-Lauf 46257572299 auf dem unveränderten Main-Kandidaten 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 bestand Baseline-/Target-Installation, Vorwärts-Upgrade, Finish, Workload-/Dienstprüfung, expliziten Rollback, erneutes Finish sowie Same-Schema-/API-Health-/Downgrade-Grenzen-Prüfungen. Die Evidence ist ausdrücklich unqualifizierte Labor-Mechanik; immutable RC, Load/Soak, SBOM/Provenienz und Maintainer-Go/No-Go sind offen.",
     "closedPoints": [
       1,
       2,
@@ -1769,10 +1836,13 @@
       70,
       71,
       72,
+      73,
+      74,
       75,
       76,
       77,
       78,
+      79,
       80
     ],
     "openCriticalPoints": [
@@ -1799,9 +1869,6 @@
       30,
       57,
       58,
-      73,
-      74,
-      79,
       81,
       82,
       83,
@@ -1847,9 +1914,6 @@
       30,
       57,
       58,
-      73,
-      74,
-      79,
       81,
       82,
       83,
@@ -1873,53 +1937,62 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "e4addfa7883d9848b580521945255eb15c0133ba",
-  "codeCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
-  "summary": "Der exakte Main-Kandidat e4addfa7883d9848b580521945255eb15c0133ba besteht den privilegierten Upgrade-/Rollback-Live-Lauf 46254018313 für die dokumentierte Labor-Mechanik. productionReady=false; die Produktionsentscheidung bleibt no-go.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/609",
+  "commit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+  "codeCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
+  "summary": "Der exakte Main-Kandidat 7cb9093fe2b7e24e3450377ee8eba5c6a9570991 besteht den privilegierten Ubuntu-24.04-Lauf 46257572299 für die dokumentierte Labor-Mechanik einschließlich Upgrade/Rollback, Same-Schema, API-Health und Downgrade-Grenze. productionReady=false; die Produktionsentscheidung bleibt no-go.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/605",
-    "mergeCommit": "a8d3c3829b7a788826864c8b6ae93ead7abcc59e",
-    "summary": "Der Live-Lauf 46254018313 bestand die explizite Upgrade-/Rollback-Mechanik auf Ubuntu 24.04; er ist wegen unqualifizierter Dev-Pakete kein Production-Nachweis.",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613",
+    "mergeCommit": "07d82d6a19bd4af5771d28e4c63dc7bc7f84e796",
+    "summary": "PR #613 korrigiert den Upgrade-Harness; PR #614 bindet den erfolgreichen korrigierten Live-Lauf an den unveränderten Main-Kandidaten.",
     "liveGateStatus": "passed-lab-mechanics-only",
-    "currentMainCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-    "sourceHardeningCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
+    "currentMainCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+    "sourceHardeningCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
     "automatedChecks": {
-      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813",
-      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400813/job/141310211281",
-      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400785",
-      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46251400761"
+      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019799",
+      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019799/job/141327846207",
+      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019752",
+      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257019827"
     }
   },
-  "documentationMergedCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-  "documentationSummary": "PR #609 bindet den privilegierten Lauf an den exakten Marker-Merge-Commit; die Live-Evidence liegt für denselben Commit vor.",
+  "documentationMergedCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+  "documentationSummary": "PR #614 dokumentiert die korrigierte Same-Schema-/API-/Downgrade-Evidence; der Kandidat bleibt ungetaggt, unsigniert und unqualifiziert.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics",
-    "sourceCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-    "checkoutCommit": "e4addfa7883d9848b580521945255eb15c0133ba",
-    "liveRunId": 46254018313,
-    "liveJobId": 141319179532,
-    "artifactId": 15307206695,
-    "artifactDigest": "sha256:c20c2bf50f41a4b8781117f4a8e30a026c66da3577bbea4e7b3c0a0c93be0986",
+    "sourceCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+    "checkoutCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
+    "liveRunId": 46257572299,
+    "liveJobId": 141330237427,
+    "artifactId": 15308319627,
+    "artifactDigest": "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
     "packageDigests": {
-      "baseline": "dca8558ff9331b52f1ee45643c07a487fab9511c5513362a2c0e35b0f37b71b1",
-      "target": "01a51077932bae70b65eb34e93d8983f775043046a933ca1052df0cff7838530"
+      "baseline": "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
+      "target": "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9"
+    },
+    "compatibility": {
+      "apiVersion": "werftkern/v1alpha1",
+      "stateSchemaBefore": 2,
+      "stateSchemaAfterUpgrade": 2,
+      "stateSchemaAfterRollback": 2,
+      "migration": "same-schema-v2-no-migration-required",
+      "downgradeBoundary": "same-schema-explicit-only",
+      "apiHealth": "passed"
     },
     "closedPoints": [
-      71,
-      72,
-      75,
-      76,
-      77,
-      78,
-      80
-    ],
-    "openPoints": [
       73,
       74,
       79
+    ],
+    "openPoints": [],
+    "remainingGates": [
+      "immutable release candidate/tag",
+      "load/soak/resource/leak evidence",
+      "SBOM/signing/provenance",
+      "user feedback",
+      "maintainer review",
+      "final Go/No-Go"
     ],
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
