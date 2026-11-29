@@ -24,6 +24,12 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('package_path="dist/werftkern_${package_version}_amd64.deb"', content)
         self.assertIn("'packageVersion':os.environ['PACKAGE_VERSION']", content)
 
+    def test_upgrade_lab_overrides_runtime_version_identity(self):
+        build = BUILD_SCRIPT.read_text()
+        model = (ROOT / "internal" / "model" / "model.go").read_text()
+        self.assertIn("internal/model.Version=$release_version", build)
+        self.assertIn('var Version = "0.2.0-dev.4"', model)
+
     def test_go_build_disables_implicit_vcs_metadata(self):
         content = BUILD_SCRIPT.read_text()
         self.assertIn('build_flags=(-trimpath -buildvcs=false)', content)
