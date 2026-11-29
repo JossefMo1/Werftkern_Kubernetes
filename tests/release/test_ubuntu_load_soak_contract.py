@@ -45,6 +45,10 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'rssGrowthKiB',
             'peakServiceCpuPercent',
             '"leakCheck"',
+            '"errorLogReview"',
+            'journalctl --no-pager',
+            'journal_error_lines',
+            'journal_leak_markers',
             'systemctl show -p MainPID',
             'ps -p',
         ):
