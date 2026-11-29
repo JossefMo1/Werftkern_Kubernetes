@@ -418,6 +418,11 @@ jobs:
           assert candidate.get("sourceCommit") == sys.argv[2]
           assert candidate.get("workflowRunId") == sys.argv[3]
           assert result.get("qualification") == "unqualified-lab-mechanics-only; not production evidence"
+          review = result.get("errorLogReview", {})
+          assert review.get("review") == "passed"
+          assert review.get("capture") == "passed"
+          assert review.get("errorLines") == 0
+          assert review.get("leakMarkers") == 0
           PY
           sudo chown -R "$(id -u):$(id -g)" load-soak-evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # verified release reference, 2026-09-27.0.2

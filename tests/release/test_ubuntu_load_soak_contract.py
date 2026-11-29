@@ -45,6 +45,10 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'rssGrowthKiB',
             'peakServiceCpuPercent',
             '"leakCheck"',
+            '"errorLogReview"',
+            'journalctl --no-pager',
+            'journal_error_lines',
+            'journal_leak_markers',
             'systemctl show -p MainPID',
             'ps -p',
         ):
@@ -60,6 +64,9 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'actual-ubuntu-load-soak-evidence',
             'load-soak-result.json',
             'load-soak-samples.ndjson',
+            'errorLogReview',
+            'errorLines',
+            'leakMarkers',
             'productionReady":false',
         ):
             self.assertIn(value, workflow)
