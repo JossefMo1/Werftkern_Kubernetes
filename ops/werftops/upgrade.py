@@ -37,7 +37,16 @@ def _recovery_target(value):
         for key in ("version", "packageVersion")
     ):
         raise Blocked("RECOVERY_TARGET_INVALID")
-    if type(value.get("stateSchema")) is not int or value["stateSchema"] != 2:
+    if value.get("format") != "werftkern-release/v1":
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    if not isinstance(value.get("packageSha256"), str) or not SHA256_RE.fullmatch(value["packageSha256"]):
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    if value.get("architecture") != "amd64":
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    sources = value.get("sources")
+    if type(sources) is not list or not 0 < len(sources) <= 20 or any(
+        not isinstance(source, str) or not VERSION_RE.fullmatch(source) for source in sources
+    ):
         raise Blocked("RECOVERY_TARGET_INVALID")
     return value
 

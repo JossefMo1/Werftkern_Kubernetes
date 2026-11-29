@@ -127,7 +127,7 @@ class Upgrades(unittest.TestCase):
    pkg=root/'repair.deb';pkg.write_bytes(b'fixture-repair-package');sha=hashlib.sha256(pkg.read_bytes()).hexdigest()
    operation='b'*32
    manifest={'format':'werftkern-release/v1','version':'0.2.0-dev.2','packageVersion':'0.2.0~dev2','packageSha256':sha,'stateSchema':2,'architecture':'amd64','sources':['0.2.1~dev1']}
-   write_json(journal,{'format':'werftkern-host-update/v1','id':operation,'clusterId':'c'*32,'from':'0.2.1~dev1','target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2},'phase':'installed','services':['werftkern-control']})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':operation,'clusterId':'c'*32,'from':'0.2.1~dev1','target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']},'phase':'installed','services':['werftkern-control']})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -217,7 +217,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_malformed_cluster_id_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'not-a-cluster','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'not-a-cluster','phase':'awaiting-runtime-qualification','services':[],'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -230,7 +230,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_mixed_controller_health_before_runtime_mutation(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -252,7 +252,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_maintenance_owner_change_between_observations(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal';owners=iter(['b'*32,'f'*32])
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'b'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'b'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -274,7 +274,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_missing_source_version_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[],'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -287,7 +287,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_missing_service_allowlist_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -296,3 +296,19 @@ class Upgrades(unittest.TestCase):
     with self.assertRaisesRegex(Blocked,'^RECOVERY_SERVICE_LIST_INVALID$'):
      upgrade.finish(journal,'a'*32,runner,lambda _:None)
    self.assertEqual(calls,[])
+
+
+ def test_recover_rejects_incomplete_target_manifest_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'c'*32}));(cfg/'admin.json').chmod(0o600)
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'installed','services':[],'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2,'architecture':'amd64'}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^RECOVERY_TARGET_INVALID$'):
+     upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
+   self.assertEqual(calls,[])
+   self.assertEqual(read_json(journal,private=True)['phase'],'installed')

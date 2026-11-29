@@ -58,7 +58,13 @@ Kandidaten binden:
    offene Stufe im Tracker belassen.
 
 `upgrade recover` ist ausschließlich die explizite Reparatur eines unterbrochenen
-Journals mit einer erneut signaturgeprüften, Schema-2-kompatiblen Version. Es ist kein
+Journals mit einer erneut signaturgeprüften, Schema-2-kompatiblen Version.
+
+Vor jeder externen Aktion validieren `recover` und `finish` das im Journal persistierte
+Zielmanifest vollständig: Formatkennung, SemVer-/Debian-Version, SHA-256-Digest,
+`amd64`-Architektur, State-Schema und die begrenzte Quellenliste. Fehlende oder
+verfälschte Felder führen zu `RECOVERY_TARGET_INVALID`; ein unvollständiges Journal
+wird weder verifiziert noch in den Wartungszustand überführt. Es ist kein
 automatischer Downgrade und darf keinen fremden Wartungs-Lock übernehmen. Nach jedem
 Recovery-/Rollback-Versuch sind Paketversion, Cluster-ID, Schema, Controller-/Worker-
 Health und Workload-UID/Generation/Spec erneut zu prüfen.
