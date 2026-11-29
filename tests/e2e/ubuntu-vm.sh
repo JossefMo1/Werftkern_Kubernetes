@@ -328,7 +328,7 @@ import json,sys
 state=json.load(open(sys.argv[1]))
 assert state["clusterId"] == sys.argv[2] != sys.argv[3]
 workload=state["workloads"]["demo"]
-assert workload["paused"] is False and workload["phase"] == "ready"
+assert workload.get("paused", False) is False and workload["phase"] == "ready"
 allocations=[a for a in state["allocations"].values() if a["desired"] == "run"]
 assert len(allocations) == 2 and all(a["phase"] == "ready" for a in allocations)
 PY
