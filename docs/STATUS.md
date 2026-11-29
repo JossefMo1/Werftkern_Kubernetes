@@ -1717,3 +1717,10 @@ Das Evidence-Artefakt [15309955750](https://github.com/JossefMo1/Werftkern_Kuber
 
 
 Der Tracker-Handoff ist in [PR #617](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/617) dokumentiert; der exakte Kandidaten-Commit bleibt `14e83ed45216491f47ef72024a4d3b26ffd48448`.
+
+
+## Negativer Journal-/Leak-Review-Lauf — [PR #623](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/623) (2026-11-29)
+
+Der Merge-Commit [97a5d2b0](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082) trug den exakten Marker `[run-real-load-soak]`; damit wurde der Live-Lauf [46263773731](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731) auf dem frischen Ubuntu-24.04-amd64-Runner tatsächlich ausgeführt. Der Job [141349754369](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/job/141349754369) lief 60 Sekunden mit 56/56 ready Samples, 112/112 erfolgreichen Requests, null Health-/Request-Fehlern und 6.644 KiB RSS-Wachstum unter dem Grenzwert von 16.384 KiB. Der Leak-Marker-Zähler war null.
+
+Der Review blieb jedoch fail-closed: `errorLines=1`, `knownTransientMarkers=0`, `unexpectedErrorLines=1`, `leakMarkers=0`, daher `errorLogReview.review=failed`. Die Evidence [15311471789](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/artifacts/15311471789) hat Digest `sha256:9d1f891049cc969a7f0ad29e2bfa32d67c07ab3b4a42137c9d0b397fca0d43db` und bindet Paket-SHA-256 `b9e1a352d41a4fb573a563e40893ca605b2bd07db09f8885c1b2ba8fa28bf8e5` sowie den Quell-Commit. Der einzelne Fehler-Marker ist nicht identifiziert; er wird nicht weiter freigeschaltet. Punkt 87 bleibt offen, der Countdown bleibt **63/100**, und `productionReady=false`/No-Go bleiben unverändert.
