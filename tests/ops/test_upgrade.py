@@ -127,7 +127,7 @@ class Upgrades(unittest.TestCase):
    pkg=root/'repair.deb';pkg.write_bytes(b'fixture-repair-package');sha=hashlib.sha256(pkg.read_bytes()).hexdigest()
    operation='b'*32
    manifest={'format':'werftkern-release/v1','version':'0.2.0-dev.2','packageVersion':'0.2.0~dev2','packageSha256':sha,'stateSchema':2,'architecture':'amd64','sources':['0.2.1~dev1']}
-   write_json(journal,{'format':'werftkern-host-update/v1','id':operation,'clusterId':'c'*32,'from':'0.2.1~dev1','target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']},'phase':'installed','services':['werftkern-control']})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':operation,'clusterId':'c'*32,'from':'0.2.0~dev2','target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']},'phase':'installed','services':['werftkern-control']})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
