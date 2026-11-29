@@ -100,9 +100,9 @@ record = {
     "productionReady": False,
     "compatibility": {
         "apiVersion": "werftkern/v1alpha1",
-        "stateSchemaBefore": int(os.environ.get("STATE_SCHEMA_BEFORE", "0")),
-        "stateSchemaAfterUpgrade": int(os.environ.get("STATE_SCHEMA_AFTER_UPGRADE", "0")),
-        "stateSchemaAfterRollback": int(os.environ.get("STATE_SCHEMA_AFTER_ROLLBACK", "0")),
+        "stateSchemaBefore": int(os.environ.get("STATE_SCHEMA_BEFORE") or "0"),
+        "stateSchemaAfterUpgrade": int(os.environ.get("STATE_SCHEMA_AFTER_UPGRADE") or "0"),
+        "stateSchemaAfterRollback": int(os.environ.get("STATE_SCHEMA_AFTER_ROLLBACK") or "0"),
         "migration": os.environ.get("MIGRATION_STATUS", ""),
         "downgradeBoundary": os.environ.get("DOWNGRADE_BOUNDARY", ""),
         "apiHealth": os.environ.get("API_COMPATIBILITY", ""),
@@ -193,7 +193,7 @@ assert_schema() {
   label="$1"
   status_file="$private/status-$label.json"
   werft status --json > "$status_file"
-  python3 - "$status_file" <<'PY"
+  python3 - "$status_file" <<'PY'
 import json
 import sys
 state = json.load(open(sys.argv[1]))
