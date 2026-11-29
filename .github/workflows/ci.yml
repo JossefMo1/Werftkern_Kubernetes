@@ -81,6 +81,28 @@ jobs:
       - name: Actual previous-agent executable compatibility (explicit engine/store fixtures)
         if: env.WERFT_COMPAT_BASE_AVAILABLE == 'true'
         run: bash scripts/test-agent-compat.sh
+      - name: Build and inspect upgrade-lab baseline package (not production evidence)
+        run: |
+          set -euo pipefail
+          epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
+          WERFT_RELEASE_VERSION=0.2.0-dev.3 WERFT_PACKAGE_VERSION=0.2.0~dev3 SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          package="dist/werftkern_0.2.0~dev3_amd64.deb"
+          test -f "$package"
+          test "$(dpkg-deb -f "$package" Version)" = "0.2.0~dev3"
+          root="$RUNNER_TEMP/werftkern-upgrade-lab-baseline"
+          rm -rf "$root"
+          mkdir -p "$root"
+          dpkg-deb --extract "$package" "$root"
+          python3 - "$root/usr/share/werftkern/BUILD-INFO.json" "$GITHUB_SHA" <<'PY'
+          import json, pathlib, sys
+
+          info = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          assert info["version"] == "0.2.0-dev.3"
+          assert info["packageVersion"] == "0.2.0~dev3"
+          assert info["commit"] == sys.argv[2]
+          assert info["qualified"] is False and info["signed"] is False
+          PY
+          rm -rf build dist
       - name: Build unsigned experimental package (not a public release)
         run: |
           set -euo pipefail
