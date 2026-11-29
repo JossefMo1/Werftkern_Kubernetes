@@ -9,6 +9,35 @@ import (
 	"strings"
 	"testing"
 )
+func TestEnsureDataRootCreatesTraversableDirectory(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "werftkern")
+	if err := ensureDataRoot(path); err != nil {
+		t.Fatalf("create data root: %v", err)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !info.IsDir() || info.Mode().Perm() != 0755 {
+		t.Fatalf("unexpected data root: mode=%v dir=%v", info.Mode().Perm(), info.IsDir())
+	}
+}
+
+func TestEnsureDataRootRejectsSymlink(t *testing.T) {
+	d := t.TempDir()
+	target := filepath.Join(d, "target")
+	if err := os.Mkdir(target, 0755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(d, "werftkern")
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureDataRoot(link); err == nil || err.Error() != "DATA_DIRECTORY_INVALID" {
+		t.Fatalf("symlink accepted: %v", err)
+	}
+}
+
 
 func TestLocalAddressRejectsForeignAndPublic(t *testing.T) {
 	for _, s := range []string{"8.8.8.8", "169.254.169.254", "not-an-ip", "::1"} {
