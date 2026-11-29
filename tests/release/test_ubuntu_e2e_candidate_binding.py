@@ -103,6 +103,15 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
         self.assertNotIn('workload["paused"] is False', self.script)
 
 
+    def test_script_checks_dashboard_after_restore(self):
+        for value in (
+            "stage=dashboard-after-restore",
+            "dashboard-state-after-restore.json",
+            "state[\"clusterId\"] == sys.argv[2]",
+        ):
+            self.assertIn(value, self.script)
+
+
     def test_workflow_allowlists_only_non_secret_live_evidence(self):
         workflow = self.workflow
         self.assertIn("dashboard.html dashboard-state.json config.backup.sha256", workflow)
