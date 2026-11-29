@@ -200,13 +200,19 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
             return j  # historical receipt; no fresh health claim or mutation
         _recovery_operation_id(j.get("id"))
         pending = j["phase"] == "runtime-verified-unlock-pending"
+        # The durable service allow-list is part of the qualification
+        # boundary. A truncated or tampered journal must not silently turn
+        # finish into a controller-only health check and then unlock the
+        # cluster without proving the services that were stopped are active.
+        if "services" not in j:
+            raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
+        services = _recovery_services(j["services"])
         target=_recovery_target(j.get("recoveryTarget") or j.get("target"))
         installed=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
         if installed!=target["packageVersion"]:raise Blocked("INSTALLED_VERSION_MISMATCH")
         version=runner(["werft","version"]).decode().splitlines()
         if not version or version[0]!="Werftkern "+target["version"]:raise Blocked("BINARY_VERSION_MISMATCH")
-        for service in j.get("services",[]):
-            if service not in ("werftkern-control","werftkern-agent"):raise Blocked("SERVICE_NOT_ALLOWED")
+        for service in services:
             runner(["systemctl","is-active","--quiet",service])
         # Require every configured control endpoint to serve the exact target;
         # an API client's normal failover cannot substitute for peer verification.
