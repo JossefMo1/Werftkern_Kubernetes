@@ -58,7 +58,7 @@ else
 fi
 time="$(date -u -d "@$source_epoch" +%Y-%m-%dT%H:%M:%SZ)"
 build_flags=(-trimpath -buildvcs=false)
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build "${build_flags[@]}" -ldflags="-s -w -X github.com/JossefMo1/Werftkern_Kubernetes/internal/cli.BuildCommit=$commit -X github.com/JossefMo1/Werftkern_Kubernetes/internal/cli.BuildTime=$time" -o build/werft ./cmd/werft
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build "${build_flags[@]}" -ldflags="-s -w -X github.com/JossefMo1/Werftkern_Kubernetes/internal/cli.BuildCommit=$commit -X github.com/JossefMo1/Werftkern_Kubernetes/internal/cli.BuildTime=$time -X github.com/JossefMo1/Werftkern_Kubernetes/internal/model.Version=$release_version" -o build/werft ./cmd/werft
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build "${build_flags[@]}" -ldflags='-s -w' -o build/demo-server ./cmd/demo
 python3 scripts/make-demo-image.py
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
