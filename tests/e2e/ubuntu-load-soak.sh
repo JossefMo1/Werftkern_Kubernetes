@@ -101,6 +101,7 @@ journal_error_lines=0
 journal_known_transient=0
 journal_unexpected_error_lines=0
 journal_leak_markers=0
+journal_review_by_unit="{}"
 dashboard_pid=""
 result() {
   code=$?
@@ -108,7 +109,7 @@ result() {
     kill "$dashboard_pid" 2>/dev/null || true
     wait "$dashboard_pid" 2>/dev/null || true
   fi
-  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_unexpected_error_lines" "$journal_leak_markers" <<'PY'
+  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_unexpected_error_lines" "$journal_leak_markers" "$journal_review_by_unit" <<'PY'
 import datetime
 import json
 import pathlib
@@ -120,7 +121,7 @@ import sys
     health_failures, request_count, request_failures, initial_rss, final_rss,
     peak_rss, peak_cpu, started, journal_capture, journal_lines,
     journal_error_lines, journal_known_transient, journal_unexpected_error_lines,
-    journal_leak_markers,
+    journal_leak_markers, journal_review_by_unit,
 ) = sys.argv[1:]
 status_code = int(__import__("os").environ["STATUS_CODE"])
 rss_growth = max(0, int(final_rss) - int(initial_rss))
@@ -154,6 +155,7 @@ result = {
         "knownTransientMarkers": int(journal_known_transient),
         "unexpectedErrorLines": int(journal_unexpected_error_lines),
         "leakMarkers": int(journal_leak_markers),
+        "byUnit": json.loads(journal_review_by_unit),
         "allowlistedTransient": "heartbeat_failed; keeping last durable desired state",
         "review": "passed" if (
             status_code == 0
@@ -289,14 +291,15 @@ done
 werft doctor > "$out/doctor.txt"
 stage=journal-review
 journal_file="$private/journal.log"
-if journalctl --no-pager --quiet --output=cat   --since "@$start_epoch"   -u werftkern-control.service   -u werftkern-agent.service   -u werftkern-etcd.service > "$journal_file" 2> "$private/journal.err"; then
+if journalctl --no-pager --quiet --output=json   --since "@$start_epoch"   -u werftkern-control.service   -u werftkern-agent.service   -u werftkern-etcd.service > "$journal_file" 2> "$private/journal.err"; then
   journal_capture="passed"
 else
   journal_capture="failed"
 fi
 if [[ "$journal_capture" == "passed" ]]; then
-  read -r journal_lines journal_error_lines journal_known_transient journal_unexpected_error_lines journal_leak_markers < <(
+  read -r journal_lines journal_error_lines journal_known_transient journal_unexpected_error_lines journal_leak_markers journal_review_by_unit < <(
     python3 - "$journal_file" <<'PY'
+import json
 import pathlib
 import re
 import sys
@@ -305,14 +308,37 @@ lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()
 error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfault|leak)\b", re.IGNORECASE)
 leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
 known_pattern = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
-error_lines = sum(1 for line in lines if error_pattern.search(line))
-known_transient = sum(1 for line in lines if known_pattern.search(line))
+unit_review = {}
+journal_lines = 0
+error_lines = 0
+known_transient = 0
+leak_markers = 0
+for raw in lines:
+    try:
+        entry = json.loads(raw)
+    except json.JSONDecodeError:
+        continue
+    journal_lines += 1
+    message = str(entry.get("MESSAGE", ""))
+    unit = str(entry.get("_SYSTEMD_UNIT", "unknown"))
+    counts = unit_review.setdefault(unit, {"journalLines": 0, "errorLines": 0, "knownTransientMarkers": 0, "leakMarkers": 0})
+    counts["journalLines"] += 1
+    is_error = bool(error_pattern.search(message))
+    is_known = bool(known_pattern.search(message))
+    is_leak = bool(leak_pattern.search(message))
+    error_lines += int(is_error)
+    known_transient += int(is_known)
+    leak_markers += int(is_leak)
+    counts["errorLines"] += int(is_error)
+    counts["knownTransientMarkers"] += int(is_known)
+    counts["leakMarkers"] += int(is_leak)
 print(
-    len(lines),
+    journal_lines,
     error_lines,
     known_transient,
     max(0, error_lines - known_transient),
-    sum(1 for line in lines if leak_pattern.search(line)),
+    leak_markers,
+    json.dumps(unit_review, sort_keys=True, separators=(",", ":")),
 )
 PY
   )
@@ -322,6 +348,7 @@ else
   journal_known_transient=0
   journal_unexpected_error_lines=1
   journal_leak_markers=1
+  journal_review_by_unit="{}"
 fi
 if [[ "$journal_capture" != "passed" || "$journal_unexpected_error_lines" != 0 || "$journal_leak_markers" != 0 ]]; then
   echo "error-log/leak review failed: capture=$journal_capture lines=$journal_lines errors=$journal_error_lines knownTransient=$journal_known_transient unexpected=$journal_unexpected_error_lines leakMarkers=$journal_leak_markers" >&2

@@ -425,6 +425,7 @@ jobs:
           assert review.get("knownTransientMarkers", 0) >= 0
           assert review.get("unexpectedErrorLines") == 0
           assert review.get("leakMarkers") == 0
+          assert isinstance(review.get("byUnit"), dict)
           assert review.get("allowlistedTransient") == "heartbeat_failed; keeping last durable desired state"
           PY
           sudo chown -R "$(id -u):$(id -g)" load-soak-evidence
