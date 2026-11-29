@@ -77,3 +77,8 @@ Nach dem Merge von PR #621 wird genau ein neuer `[run-real-load-soak]`-Marker-La
 
 
 Der einmalige Ausführungsschritt wird über einen Merge-Commit mit dem exakten Commit-Marker `[run-real-load-soak]` ausgelöst, da der Workflow nur diesen unveränderlichen Push-Marker akzeptiert. Ein übersprungener Job ist kein Live-Nachweis und schließt kein Gate.
+
+
+## Einmaliger Diagnose-Lauf: redigierte Journal-Zählung pro Dienst
+
+Nach dem Merge von PR #625 wird genau ein `[run-real-load-soak]`-Marker-Lauf auf dem neuen unveränderten Main-Commit ausgeführt. Die Evidence exportiert keine Rohlogs, sondern nur `errorLogReview.byUnit` mit Journal-, Fehler-, bekannter-Transient- und Leak-Zählungen je systemd-Dienst. Der Lauf darf den unbekannten Marker nicht allowlisten: `productionReady=false`, `unqualified-lab-mechanics-only; not production evidence`; Punkt 87 bleibt offen, bis die Ursache konkret belegt ist.
