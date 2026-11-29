@@ -17,7 +17,7 @@ class UpgradeRollbackContractTests(unittest.TestCase):
         self.assertIn("actions/download-artifact", workflow)
         self.assertIn("tests/e2e/ubuntu-upgrade-rollback.sh", workflow)
         self.assertIn("test \"$(find \"$PWD/target-artifacts\" -name '*.deb' -type f | wc -l)\" -eq 1", workflow)
-        self.assertIn("productionReady:false", workflow)
+        self.assertIn('productionReady":false', workflow)
 
     def test_harness_binds_source_packages_and_qualifies_both_directions(self):
         content = HARNESS.read_text()
