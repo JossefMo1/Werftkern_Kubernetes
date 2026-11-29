@@ -332,6 +332,20 @@ assert workload.get("paused", False) is False and workload["phase"] == "ready"
 allocations=[a for a in state["allocations"].values() if a["desired"] == "run"]
 assert len(allocations) == 2 and all(a["phase"] == "ready" for a in allocations)
 PY
+stage=dashboard-after-restore
+# Reuse the authenticated local dashboard session after the new cluster identity
+# is restored. This proves the operator-facing API sees the resumed target state,
+# not only the CLI/status projection.
+curl --fail --silent --show-error --noproxy '*' -H "Authorization: Bearer $dashboard_token" http://127.0.0.1:8787/api/state > "$out/dashboard-state-after-restore.json"
+python3 - "$out/dashboard-state-after-restore.json" "$target_cluster" <<'PY'
+import json,sys
+state=json.load(open(sys.argv[1]))
+assert state["clusterId"] == sys.argv[2]
+workload=state["workloads"]["demo"]
+assert workload["phase"] == "ready"
+allocations=[a for a in state["allocations"].values() if a["desired"] == "run"]
+assert len(allocations) == 2 and all(a["phase"] == "ready" for a in allocations)
+PY
 python3 - "$out/restore-source-cluster-id.txt" "$out/restore-target-cluster-id.txt" <<'PY'
 import json,pathlib,sys
 source=pathlib.Path(sys.argv[1]).read_text().strip()
