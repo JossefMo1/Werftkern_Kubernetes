@@ -333,10 +333,34 @@ allocations=[a for a in state["allocations"].values() if a["desired"] == "run"]
 assert len(allocations) == 2 and all(a["phase"] == "ready" for a in allocations)
 PY
 stage=dashboard-after-restore
-# Reuse the authenticated local dashboard session after the new cluster identity
-# is restored. This proves the operator-facing API sees the resumed target state,
-# not only the CLI/status projection.
-curl --fail --silent --show-error --noproxy '*' -H "Authorization: Bearer $dashboard_token" http://127.0.0.1:8787/api/state > "$out/dashboard-state-after-restore.json"
+# The first dashboard process was created before source identity loss. Its
+# control-plane client may retain the old mTLS identity, so restart the local
+# dashboard and authenticate again after the target identity is restored.
+if [[ -n "${dashboard_pid:-}" ]]; then
+  kill "$dashboard_pid" 2>/dev/null || true
+  wait "$dashboard_pid" 2>/dev/null || true
+  dashboard_pid=""
+fi
+after_dashboard_log="$private/dashboard-after-restore.log"
+werft dashboard --listen 127.0.0.1:8788 > "$after_dashboard_log" 2>&1 &
+dashboard_pid=$!
+after_dashboard_code=""
+for _ in $(seq 1 30); do
+  after_dashboard_code="$(sed -nE 's/.*Anmeldecode .*: ([0-9a-f]+).*/\\1/p' "$after_dashboard_log" | tail -1 || true)"
+  [[ -n "$after_dashboard_code" ]] && break
+  sleep 1
+done
+[[ -n "$after_dashboard_code" ]]
+after_login_status="$(curl --silent --show-error --noproxy '*' -o "$private/after-session.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8788' --data "{\"code\":\"$after_dashboard_code\"}" http://127.0.0.1:8788/session)"
+[[ "$after_login_status" == 200 ]]
+after_dashboard_token="$(python3 - "$private/after-session.json" <<'PY'
+import json,sys
+token=json.loads(open(sys.argv[1]).read()).get("token","")
+assert token
+print(token)
+PY
+)"
+curl --fail --silent --show-error --noproxy '*' -H "Authorization: Bearer $after_dashboard_token" http://127.0.0.1:8788/api/state > "$out/dashboard-state-after-restore.json"
 python3 - "$out/dashboard-state-after-restore.json" "$target_cluster" <<'PY'
 import json,sys
 state=json.load(open(sys.argv[1]))
