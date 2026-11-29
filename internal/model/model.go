@@ -17,7 +17,10 @@ import (
 	"unicode"
 )
 
-const Version = "0.2.0-dev.4"
+// Version is a build-time overrideable runtime identity. The default is the current native release line.
+// Upgrade-lab packages use the same source with an explicit -ldflags -X override;
+// production qualification still requires an immutable, signed candidate.
+var Version = "0.2.0-dev.4"
 const StateSchema = 2
 const APIVersion = "werftkern/v1alpha1"
 const MaxStateBytes = 900000
