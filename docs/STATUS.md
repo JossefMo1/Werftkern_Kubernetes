@@ -1,3 +1,7 @@
+## 2026-11-29 — Current-Candidate-Lauf angefordert
+
+Der nächste unveränderte Main-Kandidat wird einmalig mit `[run-real-vm-e2e]` auf dem vorhandenen Ubuntu-24.04-Runner geprüft. Der Lauf muss Paketdigest, BUILD-INFO-Commit, Ubuntu-Installation, Docker-/etcd-/mTLS-Lifecycle, Restart/Recovery, Backup/Restore und Dashboard-/CLI-Nachweis an denselben Checkout binden. Ein fehlgeschlagener Lauf bleibt ein No-Go; alte Kandidaten-Evidence wird nicht wiederverwendet. Upgrade/Datenmigration/API-Kompatibilität/Rollback, Load/Soak und signierte Provenienz bleiben unabhängig offen. Bis zum Ergebnis bleiben Countdown **47/100** und `productionReady=false`.
+
 ## 2026-11-29 — CI-Baseline-Evidence synchronisiert (PR #598)
 
 [PR #598](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/598) wurde als Merge-Commit `16172a39d13c221f911082f94f92235c5852a0db` übernommen und synchronisiert die ausführbare Paketvorbereitung aus [PR #597](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/597). Der Native-CI-Job baut und inspiziert ein `0.2.0~dev3`-Baseline-Paket mit exakt gebundenem Commit und explizitem `qualified=false`/`signed=false`. Das bleibt ein Labor-Build: keine Datenmigration, API-Kompatibilität, Upgrade- oder Rollback-Aussage.
