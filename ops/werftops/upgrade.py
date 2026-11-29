@@ -31,7 +31,11 @@ def _recovery_operation_id(value):
 def _recovery_target(value):
     if type(value) is not dict:
         raise Blocked("RECOVERY_TARGET_INVALID")
-    if any(not isinstance(value.get(key), str) or not value[key].strip() for key in ("version", "packageVersion")):
+    if any(
+        not isinstance(value.get(key), str)
+        or not VERSION_RE.fullmatch(value[key])
+        for key in ("version", "packageVersion")
+    ):
         raise Blocked("RECOVERY_TARGET_INVALID")
     if type(value.get("stateSchema")) is not int or value["stateSchema"] < 1:
         raise Blocked("RECOVERY_TARGET_INVALID")
