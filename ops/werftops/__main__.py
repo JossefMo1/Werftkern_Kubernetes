@@ -29,7 +29,7 @@ def main(argv=None):
         a=gs.add_parser(action);a.add_argument("--config",required=True);a.add_argument("--passfile",required=True);a.add_argument("--archive",required=True)
         if action=="restore":a.add_argument("--confirm-database",required=True)
     u=sub.add_parser("upgrade");us=u.add_subparsers(dest="action",required=True)
-    for action in ("apply","recover"):
+    for action in ("apply","recover","rollback"):
         a=us.add_parser(action)
         for arg in ("package","manifest","signature","public-key"):a.add_argument("--"+arg,required=True)
         if action=="apply":a.add_argument("--confirm-version",required=True)
@@ -115,6 +115,7 @@ def main(argv=None):
     elif args.command=="upgrade":
         if args.action=="apply":result=upgrade.apply(args.package,args.manifest,args.signature,args.public_key,args.confirm_version)
         elif args.action=="recover":result=upgrade.recover(args.journal,args.package,args.manifest,args.signature,args.public_key,args.confirm_operation)
+        elif args.action=="rollback":result=upgrade.rollback(args.journal,args.package,args.manifest,args.signature,args.public_key,args.confirm_operation)
         else:result=upgrade.finish(args.journal,args.confirm_operation)
     print(json.dumps(result or {"operation":"completed","productionQualified":False},indent=2))
 if __name__=="__main__":

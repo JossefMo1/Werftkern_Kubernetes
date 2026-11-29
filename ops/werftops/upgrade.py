@@ -296,3 +296,74 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
         j["businessValidation"]="not-performed"
         write_json(journal_path,j)
         return j
+
+def rollback(journal_path, package, manifest, signature, key, confirm, runner=run):
+    """Apply an explicitly verified same-host rollback package.
+
+    Rollback is only valid after a forward package reached runtime-verified
+    state. The original journal and encrypted pre-update backup remain the
+    authority; no implicit downgrade or schema change is permitted. The
+    method intentionally stops at "awaiting-runtime-qualification" so the
+    normal three-sample qualification/finish gate is reused.
+    """
+    host_preflight()
+    old = read_json(journal_path, private=True)
+    if old.get("format") != "werftkern-host-update/v1" or old.get("id") != confirm:
+        raise Blocked("ROLLBACK_OPERATION_CONFIRMATION_REQUIRED")
+    phase = old.get("phase")
+    if phase not in {"completed-runtime-verified", "awaiting-runtime-qualification",
+                     "runtime-verified-unlock-pending"}:
+        raise Blocked("ROLLBACK_PHASE_NOT_QUALIFIED")
+    _recovery_operation_id(old.get("id"))
+    _recovery_cluster_id(old)
+    services = _recovery_services(old.get("services", []))
+    original_target = _recovery_target(old.get("target"))
+    original_source = _recovery_source_version(old.get("from"))
+    _require_version_transition(original_source, original_target["packageVersion"],
+                                "ROLLBACK_TARGET_VERSION_UNCHANGED")
+    current = runner(["dpkg-query", "-W", "-f=" + "$" + "{Version}", "werftkern"]).decode().strip()
+    if current != original_target["packageVersion"]:
+        raise Blocked("ROLLBACK_CURRENT_VERSION_NOT_TARGET")
+    m = verify(package, manifest, signature, key, runner)
+    if m["stateSchema"] != original_target["stateSchema"]:
+        raise Blocked("STATE_SCHEMA_DOWNGRADE_FORBIDDEN")
+    if current not in m["sources"]:
+        raise Blocked("ROLLBACK_SOURCE_VERSION_NOT_ALLOWED")
+    _require_version_transition(current, m["packageVersion"],
+                                "ROLLBACK_TARGET_VERSION_UNCHANGED")
+    backup = pathlib.Path(journal_path).parent / "config.backup"
+    if not backup.is_file():
+        raise Blocked("PREUPDATE_BACKUP_MISSING")
+    with lock(ROOT / "update.lock"):
+        runner(["werft", "maintenance", "on", "--id", old["id"],
+                "--reason", "signed-host-rollback"])
+        old["phase"] = "explicit-recovery"
+        old["rollbackFrom"] = current
+        old["rollbackTarget"] = m
+        old["target"] = m
+        old["from"] = current
+        write_json(journal_path, old)
+        staged = pathlib.Path(journal_path).parent / (
+            "rollback-" + m["packageSha256"] + ".deb")
+        if not staged.exists():
+            shutil.copyfile(package, staged)
+            os.chmod(staged, 0o600)
+        if digest_file(staged) != m["packageSha256"]:
+            raise Blocked("ROLLBACK_PACKAGE_CHANGED")
+        package_version = runner(["dpkg-deb", "-f", str(staged), "Version"]).decode().strip()
+        package_name = runner(["dpkg-deb", "-f", str(staged), "Package"]).decode().strip()
+        if package_name != "werftkern" or package_version != m["packageVersion"]:
+            raise Blocked("ROLLBACK_PACKAGE_IDENTITY_MISMATCH")
+        for service in services:
+            runner(["systemctl", "stop", service])
+        runner(["dpkg", "--install", str(staged)], timeout=600)
+        for service in services:
+            runner(["systemctl", "start", service])
+        runner(["werft", "status", "--json"], timeout=90)
+        installed = runner(["dpkg-query", "-W", "-f=" + "$" + "{Version}", "werftkern"]).decode().strip()
+        if installed != m["packageVersion"]:
+            raise Blocked("ROLLBACK_INSTALLED_VERSION_MISMATCH")
+        old["recoveryTarget"] = m
+        old["phase"] = "awaiting-runtime-qualification"
+        write_json(journal_path, old)
+        return old
