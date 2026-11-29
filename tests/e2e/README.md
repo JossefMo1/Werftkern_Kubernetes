@@ -69,3 +69,8 @@ vollständiger Live-Lauf für den unveränderten Kandidaten darf diesen Gate bew
 ## Einmaliger Live-Lauf: Journal-/Leak-Review
 
 Nach dem Merge von PR #619 wird genau ein `[run-real-load-soak]`-Marker-Lauf auf dem unveränderten Main-Commit ausgeführt. Der Harness prüft bounded Load-/Soak-Mechanik und eine zeitlich begrenzte systemd-Journalprüfung für Controller, Agent und etcd. Nur eine Evidence mit `errorLogReview.review=passed`, null Fehler-/Leak-Markern, passender Paket-`BUILD-INFO` und `productionReady=false` ist gültig. Dieser Lauf bleibt `unqualified-lab-mechanics-only; not production evidence`; ein Fehlschlag lässt Punkt 87 offen.
+
+
+## Einmaliger Live-Lauf: Journal-/Leak-Review nach expliziter Allowlist
+
+Nach dem Merge von PR #621 wird genau ein neuer `[run-real-load-soak]`-Marker-Lauf auf dem unveränderten Main-Commit ausgeführt. Der Harness klassifiziert den bekannten transienten Marker `heartbeat_failed; keeping last durable desired state` separat und lehnt jeden anderen Fehler- oder Leak-Marker ab. Die Evidence muss `errorLogReview.review=passed`, `unexpectedErrorLines=0`, `leakMarkers=0`, die exakte Allowlist, passende Paket-`BUILD-INFO` und `productionReady=false` ausweisen. Dieser Lauf bleibt `unqualified-lab-mechanics-only; not production evidence`; ein Fehlschlag lässt Punkt 87 offen.
