@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T03:20:00Z",
+  "updatedAt": "2026-11-29T04:00:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -32,7 +32,7 @@
   "lastCompleted": {
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
-    "summary": "Der markierte Main-Lauf 46213713374 wurde auf 0901cbefef9d2450e97360a8d85894ad0375cb27 erfolgreich ausgeführt. Dashboard-State nach neuer Restore-Identität, Resume/Readiness und zwei ready Allocations sind live belegt; Countdown 46/100, productionReady bleibt false."
+    "summary": "Der markierte Main-Lauf 46213713374 wurde auf 0901cbefef9d2450e97360a8d85894ad0375cb27 erfolgreich ausgeführt. Dashboard-State nach neuer Restore-Identität, Resume/Readiness und zwei ready Allocations sind live belegt; Countdown 47/100, productionReady bleibt false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
@@ -1970,8 +1970,6 @@
       30,
       57,
       58,
-      69,
-      70,
       71,
       72,
       73,
