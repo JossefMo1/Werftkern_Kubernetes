@@ -35,7 +35,7 @@
     "summary": "Der markierte Main-Lauf 46247363840 lief auf Ubuntu 24.04.5 amd64 bis stage=complete. Das Evidence-Artefakt bindet Checkout/sourceCommit, Paketdigest 636211e3a076bc9b3260bd1655d8abb599899ff9019fea43617204f2a2a03414, Backupdigest f7149686aabae14f1858d56bddd8a96bf6476e2112c3cf631e0b1848e259af4b und Restore auf neuer Cluster-Identität; Countdown bleibt 47/100 und productionReady=false."
   },
   "nextAction": {
-    "id": "E2E-N02-UPGRADE-ROLLBACK",
+    "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
     "summary": "Der aktuelle Main-Commit wurde einmalig live auf Ubuntu 24.04.5 amd64 qualifiziert. Jetzt fehlen ein unveränderlicher RC sowie derselbe Kandidat für Versionsmigration, API-Kompatibilität, Upgrade und Rollback.",
