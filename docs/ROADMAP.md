@@ -1,3 +1,9 @@
+## Native Single-Host Handoff — Dashboard-State nach Restore (2026-11-29)
+
+PR [#571](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/571) wurde als [5dac5d22f656a1385ebe08375834f860a6e11cb2](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/5dac5d22f656a1385ebe08375834f860a6e11cb2) gemergt. Der Harness prüft jetzt nach dem erfolgreichen Restore/Resume zusätzlich den authentifizierten lokalen Dashboard-State: neue Ziel-Cluster-ID, bereites `demo`-Workload und zwei bereite Allocations; `dashboard-state-after-restore.json` wird über die nicht-geheime Allowlist veröffentlicht.
+
+Diese Änderung ist automatisiert verifiziert, aber noch nicht live qualifiziert. Der nächste einzelne Marker-Lauf muss auf dem daraus gebauten Kandidaten vollständig durchlaufen, bevor Punkt 69 geschlossen wird. `productionReady=false`, Countdown bleibt **45/100**, Produktionsentscheidung bleibt `no-go`; HA/Multi-Host und Kubernetes-Production bleiben zurückgestellt.
+
 ## Native Single-Host Roadmap-Handoff — Restore vollständig bestanden (2026-11-29)
 
 Der einmalige Marker-PR [#569](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/569) wurde als [ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6) gemergt und startete [Run 46210299853](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853) auf dem vorhandenen Ubuntu-24.04-Runner. Der [Real-VM-Job 141182844439](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/job/141182844439) meldet `stage=complete`, `exitCode=0`, Ubuntu 24.04.5 LTS amd64 und identische Source-/Checkout-Commits `ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6`.
