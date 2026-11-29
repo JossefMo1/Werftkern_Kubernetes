@@ -1,3 +1,9 @@
+## Negativer Harness-Lauf dokumentiert — Heredoc-Korrektur ausstehend (2026-11-29)
+
+Der einmalige Marker-Lauf [46256196829](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46256196829) auf dem unveränderten Kandidaten `8818dbad781c3d5cfa74fd1337d55ff9cd53ac54` schlug im separaten Upgrade-/Rollback-Harness in der Stufe `workload` fehl. Ursache war ein fehlerhaft geschlossenes Python-Heredoc (`<<'PY"`) in der neuen Schema-Prüfung; der Trap konnte zusätzlich leere Schema-Felder nicht serialisieren. Native-Test [141325235654](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46256196829/job/141325235654) und Real-etcd [141325235797](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46256196829/job/141325235797) blieben erfolgreich, sind aber kein Upgrade-/Rollback-Nachweis.
+
+Das redigierte Ergebnis [Artifact 15307558559](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46256196829/artifacts/15307558559) trägt den Digest `sha256:f9cc0e6c0ef15b17cca13b117e59b830c8008faaff92347beca4dbbb77857952`. Der Lauf ist ein reproduzierbarer negativer Harness-Nachweis; **kein** Production-Gate wird geschlossen. PR [#613](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613) korrigiert ausschließlich diese Testinfrastruktur. Nach dem Merge wird genau ein neuer Marker-Lauf auf dem korrigierten Commit zugelassen. Bis dahin bleiben Countdown **54/100**, `productionReady=false` und die production decision remains no-go.
+
 ## Same-Schema-/API-Evidence-Harness gemergt — Marker-Lauf ausstehend (2026-11-29)
 
 [PR #611](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/611) wurde als
