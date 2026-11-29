@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-28T23:43:41.408Z",
+  "updatedAt": "2026-11-29T00:01:26.574Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -38,9 +38,9 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der markierte Restore-Lauf auf 1f6006c74d623edcf800722eb9dfea99403776b7 erreichte den positiven Datenverlust-/Restore-Grenzpunkt nicht: nach dem Stoppen und Entfernen der Quellidentität schlug werft setup für die neue Zielidentität mit STORE_UNAVAILABLE fehl. PR #557 (3517f0ac1db877a43eec4a0e2e2f6548cd41121f) behebt die beobachtete etcd-Restart-/Listener-Grenze; der nächste [run-real-vm-e2e]-Marker muss diesen Fix auf einem frischen Runner live qualifizieren.",
+    "summary": "Zwei echte positive Restore-Versuche scheiterten vor dem Restore-Gate: Workflow 46201693233 an einem stale etcd-Listener, Workflow 46203233307 an einem root-only /var/lib/werftkern-Parent (STORE_UNAVAILABLE). PR #559 (43dd0044498ab65320df4352f491a163961fbb78) behebt die zweite Ursache mit traversierbarer Daten-Root-Erzeugung; der nächste [run-real-vm-e2e]-Marker muss diesen Kandidaten frisch qualifizieren.",
     "blockers": [
-      "Positiver Restore nach Datenverlust fehlt weiterhin: der Live-Lauf 46201693233 scheiterte bei neuer Zielidentität mit STORE_UNAVAILABLE.",
+      "Positiver Restore nach Datenverlust fehlt weiterhin: Live 46201693233 und 46203233307 scheiterten vor dem Restore.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
       "SBOM, signierte Artefakte, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen.",
@@ -52,7 +52,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Nach dem dokumentierten Live-Fehler und PR #557 den vorhandenen Ubuntu-24.04-Runner genau einmal über einen [run-real-vm-e2e]-Marker auf dem Post-Fix-Kandidaten starten. Bei Erfolg Restore-Evidenz binden; bei erneutem Fehler den konkreten Diagnoseartefakt auswerten. Danach Upgrade/Rollback und Load/Soak.",
+    "nextStep": "Nach PR #559 genau einen [run-real-vm-e2e]-Marker auf dem Post-Fix-Kandidaten mergen. Bei Erfolg die neue Cluster-Identität und Restore-/Resume-Evidenz digest-gebunden dokumentieren; bei erneutem Fehler das redigierte Diagnoseartefakt auswerten. Danach Upgrade/Rollback und Load/Soak.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -63,7 +63,11 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/557",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/job/141155777350",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/artifacts/15286665399",
-      "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6"
+      "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/559",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/job/141160510894",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/artifacts/15286577208",
+      "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab"
     ]
   },
   "workstreams": [
@@ -1443,13 +1447,13 @@
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/533",
     "summary": "PR #533 wurde als 9df90eb01eb8e41c444d342ceec4331f0fdd0a70 gemergt. Der Worker-Upgrade-Pfad validiert die persistierte agent.json-Identität jetzt fail-closed (Cluster-/Node-Bindung, 32-stellige Instance-ID und kanonische private/Loopback-IPv4-Adresse), bevor Signaturprüfung, Statusabfrage, Docker-, systemd- oder dpkg-Befehle starten. Beschädigte Identitäten liefern WORKER_CONFIG_INVALID statt KeyError/AttributeError; vier gezielte Regressionstests und 112 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46162850002 mit Test 141033813761 und Real-etcd 141033813878 bestanden; Kubernetes-Verträge Run 46162850031 und Source/Privacy Run 46162849978 bestanden. Real-vm Job 141034601991 und Real-PITR Job 141034602064 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
     "restoreFailure": {
-      "workflowRunId": 46201693233,
-      "sourceCommit": "1f6006c74d623edcf800722eb9dfea99403776b7",
+      "workflowRunId": 46203233307,
+      "sourceCommit": "e8d4a780908c53679bc685990b033303a7511c2f",
       "status": "failure",
       "stage": "positive-data-loss-and-restore",
-      "error": "STORE_UNAVAILABLE",
-      "artifactDigest": "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6",
-      "recordedAt": "2026-11-28T23:43:41.408Z"
+      "error": "STORE_UNAVAILABLE: root-only data parent",
+      "artifactDigest": "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab",
+      "recordedAt": "2026-11-29T00:01:26.574Z"
     }
   },
   "liveQualification": {
@@ -1504,30 +1508,55 @@
       "signed-artifacts-and-provenance",
       "maintainer-review-and-go-no-go"
     ],
-    "note": "Die bisher beobachteten Stufen bleiben qualifiziert; der positive Restore-Lauf 46201693233 ist ausdrücklich fehlgeschlagen und darf nicht als bestanden gezählt werden. Der nächste Lauf muss PR #557 auf dem unveränderten Post-Fix-Kandidaten live prüfen.",
+    "note": "Die bisherigen beobachteten Stufen bleiben qualifiziert; zwei positive Restore-Läufe scheiterten live jeweils vor dem Restore-Gate: zuerst am etcd-Listener-Restart, danach am root-only Daten-Parent. PR #559 behebt den zweiten produktiven Fehler. Der nächste Lauf muss diesen Fix live prüfen.",
     "lastAttempt": {
       "status": "failed",
-      "sourceCommit": "1f6006c74d623edcf800722eb9dfea99403776b7",
-      "workflowRunId": 46201693233,
-      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233",
-      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/job/141155777350",
+      "sourceCommit": "e8d4a780908c53679bc685990b033303a7511c2f",
+      "workflowRunId": 46203233307,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/job/141160510894",
       "stage": "positive-data-loss-and-restore",
-      "error": "STORE_UNAVAILABLE while bootstrapping a fresh target identity after source config/state move",
+      "error": "STORE_UNAVAILABLE because the freshly recreated /var/lib/werftkern parent remained root-only (0700), so wk-runtime could not traverse the etcd data directory",
       "artifact": {
-        "name": "ubuntu-vm-result",
-        "id": 15286665399,
-        "digest": "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6",
-        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/artifacts/15286665399",
-        "packageSha256": "971097a4395135ce223223769ef93caaeb1f457ad7794d70b697dd06e2c709a9",
+        "name": "actual-ubuntu-vm-evidence",
+        "id": 15286577208,
+        "digest": "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/artifacts/15286577208",
+        "packageSha256": "7d0878ae9a5042b4aa396a5b3ca6dafd55e5525594ac1976a2d76b80935ed3f1",
         "backupDigestSha256": "d86791629c963a9c817034a6734b4dff7869b65eeb15e2d4712642d37e82923c"
       },
       "fixMerged": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/557",
-        "mergeCommit": "3517f0ac1db877a43eec4a0e2e2f6548cd41121f",
-        "summary": "Stoppe und verifiziere den etcd-Listener nach dem Dienststopp, beseitige stale Listener-Prozesse und veröffentliche bei erneutem Setup-Fehler ein redigiertes Diagnoseartefakt."
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/559",
+        "mergeCommit": "43dd0044498ab65320df4352f491a163961fbb78",
+        "summary": "ensureDataRoot recreates and validates /var/lib/werftkern with traversable 0755 before creating etcd/control children; symlinks and non-directories fail closed."
       },
       "note": "Dies ist echte Live-Fehlerevidenz; kein Restore-Gate wurde geschlossen. Der Kandidat bleibt unsigned/unqualified, productionReady=false und Go/No-Go=no-go."
-    }
+    },
+    "attemptHistory": [
+      {
+        "status": "failed",
+        "sourceCommit": "1f6006c74d623edcf800722eb9dfea99403776b7",
+        "workflowRunId": 46201693233,
+        "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233",
+        "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/job/141155777350",
+        "stage": "positive-data-loss-and-restore",
+        "error": "STORE_UNAVAILABLE while bootstrapping a fresh target identity after source config/state move",
+        "artifact": {
+          "name": "ubuntu-vm-result",
+          "id": 15286665399,
+          "digest": "sha256:f07bf1b7520f3c52cee0d32914900bcc9875a152580cd79398c4b4dc0e2afcf6",
+          "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46201693233/artifacts/15286665399",
+          "packageSha256": "971097a4395135ce223223769ef93caaeb1f457ad7794d70b697dd06e2c709a9",
+          "backupDigestSha256": "d86791629c963a9c817034a6734b4dff7869b65eeb15e2d4712642d37e82923c"
+        },
+        "fixMerged": {
+          "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/557",
+          "mergeCommit": "3517f0ac1db877a43eec4a0e2e2f6548cd41121f",
+          "summary": "Stoppe und verifiziere den etcd-Listener nach dem Dienststopp, beseitige stale Listener-Prozesse und veröffentliche bei erneutem Setup-Fehler ein redigiertes Diagnoseartefakt."
+        },
+        "note": "Dies ist echte Live-Fehlerevidenz; kein Restore-Gate wurde geschlossen. Der Kandidat bleibt unsigned/unqualified, productionReady=false und Go/No-Go=no-go."
+      }
+    ]
   },
   "countdown": {
     "closed": 40,
