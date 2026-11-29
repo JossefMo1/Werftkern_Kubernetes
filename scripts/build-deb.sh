@@ -1,6 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Paired version overrides are intentionally limited to upgrade-lab package generation.
+# They make a baseline/target package reproducible without changing the default
+# experimental dev.4 artifact. They must never be used as production evidence.
+release_version="${WERFT_RELEASE_VERSION:-0.2.0-dev.4}"
+package_version="${WERFT_PACKAGE_VERSION:-0.2.0~dev4}"
+if [[ -n "${WERFT_RELEASE_VERSION+x}" || -n "${WERFT_PACKAGE_VERSION+x}" ]]; then
+  [[ -n "${WERFT_RELEASE_VERSION:-}" && -n "${WERFT_PACKAGE_VERSION:-}" ]] || {
+    echo 'WERFT_RELEASE_VERSION and WERFT_PACKAGE_VERSION must be provided together' >&2
+    exit 2
+  }
+fi
+if [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9][a-z0-9.+-]*$ ]]; then
+  echo 'WERFT_RELEASE_VERSION must match <major>.<minor>.<patch>-<label>' >&2
+  exit 2
+fi
+if [[ ! "$package_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+~[a-z0-9][a-z0-9.+~-]*$ ]]; then
+  echo 'WERFT_PACKAGE_VERSION must match <major>.<minor>.<patch>~<label>' >&2
+  exit 2
+fi
+release_core="${release_version%%-*}"
+package_core="${package_version%%~*}"
+[[ "$release_core" == "$package_core" ]] || {
+  echo 'WERFT_RELEASE_VERSION and WERFT_PACKAGE_VERSION must share the same numeric version' >&2
+  exit 2
+}
+package_path="dist/werftkern_${package_version}_amd64.deb"
 for tool in go python3 dpkg-deb; do command -v "$tool" >/dev/null || { echo "Missing build dependency: $tool" >&2; exit 1; }; done
 compiler="$(go env GOVERSION)"
 # An up-to-date supported compiler is a release requirement. The explicit override
@@ -46,7 +72,7 @@ install -m 0644 build/demo-image.tar build/demo.json "$stage/usr/share/werftkern
 for name in postinst prerm postrm; do install -m 0755 "packaging/$name" "$stage/DEBIAN/$name"; done
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: werftkern
-Version: 0.2.0~dev4
+Version: $package_version
 Section: admin
 Priority: optional
 Architecture: amd64
@@ -59,18 +85,18 @@ CONTROL
 for doc in LICENSE THIRD_PARTY_NOTICES.md third_party/go.LICENSE README.md SECURITY.md NOTICE.md docs/*.md; do
   [[ ! -f "$doc" ]] || install -D -m 0644 "$doc" "$stage/usr/share/doc/werftkern/$doc"
 done
-COMPILER="$compiler" COMMIT="$commit" DIRTY="$dirty" BUILDTIME="$time" python3 - <<'PY'
+COMPILER="$compiler" COMMIT="$commit" DIRTY="$dirty" BUILDTIME="$time" RELEASE_VERSION="$release_version" PACKAGE_VERSION="$package_version" python3 - <<'PY'
 import json, os, pathlib
-pathlib.Path('build/BUILD-INFO.json').write_text(json.dumps({'version':'0.2.0-dev.4','commit':os.environ['COMMIT'],'sourceDirty':os.environ['DIRTY']=='true','builtAt':os.environ['BUILDTIME'],'compiler':os.environ['COMPILER'],'target':'linux/amd64','qualified':False,'signed':False,'externalGoModules':[],'ubuntuVMEndToEnd':'not-run-in-authoring-environment','runtimeAdapter':'docker-engine-http','controlPlane':'single-or-three-controller-etcd-unqualified','stateSchema':2,'archiveFormat':'WERFTVOL1','upgradeFromDev1':'explicit-offline-schema-migration-required','upgradeFromDev2':'same-schema-coordinated-offline-uniform-version-required','upgradeFromDev3':'bounded-signed-worker-waves-after-all-controllers-target-unqualified','workerBinaryCompatibility':'actual-dev3-and-dev4-agent-processes-with-Docker-etcd-fixtures','databaseHAAdapter':'native-Patroni-profile-not-live-qualified','pitrAdapter':'pgBackRest-no-real-WAL-proof','leafRenewal':'offline-issuer-combined-PEM-live-reload-local-TLS-tested'},indent=2)+'\n')
+pathlib.Path('build/BUILD-INFO.json').write_text(json.dumps({'version':os.environ['RELEASE_VERSION'],'packageVersion':os.environ['PACKAGE_VERSION'],'commit':os.environ['COMMIT'],'sourceDirty':os.environ['DIRTY']=='true','builtAt':os.environ['BUILDTIME'],'compiler':os.environ['COMPILER'],'target':'linux/amd64','qualified':False,'signed':False,'externalGoModules':[],'ubuntuVMEndToEnd':'not-run-in-authoring-environment','runtimeAdapter':'docker-engine-http','controlPlane':'single-or-three-controller-etcd-unqualified','stateSchema':2,'archiveFormat':'WERFTVOL1','upgradeFromDev1':'explicit-offline-schema-migration-required','upgradeFromDev2':'same-schema-coordinated-offline-uniform-version-required','upgradeFromDev3':'bounded-signed-worker-waves-after-all-controllers-target-unqualified','workerBinaryCompatibility':'actual-dev3-and-dev4-agent-processes-with-Docker-etcd-fixtures','databaseHAAdapter':'native-Patroni-profile-not-live-qualified','pitrAdapter':'pgBackRest-no-real-WAL-proof','leafRenewal':'offline-issuer-combined-PEM-live-reload-local-TLS-tested'},indent=2)+'\n')
 PY
 install -m 0644 build/BUILD-INFO.json "$stage/usr/share/werftkern/"
 # Normalize every package input timestamp and pass the same epoch to dpkg.  A
 # caller that omits SOURCE_DATE_EPOCH still gets a useful lab artifact, but it
 # is intentionally timestamped and therefore not reproducible evidence.
 find "$stage" -exec touch -d "@$source_epoch" {} +
-SOURCE_DATE_EPOCH="$source_epoch" dpkg-deb --root-owner-group --build "$stage" 'dist/werftkern_0.2.0~dev4_amd64.deb'
-python3 scripts/check-native-package-layout.py 'dist/werftkern_0.2.0~dev4_amd64.deb'
+SOURCE_DATE_EPOCH="$source_epoch" dpkg-deb --root-owner-group --build "$stage" "$package_path"
+python3 scripts/check-native-package-layout.py "$package_path"
 cp build/BUILD-INFO.json dist/BUILD-INFO.json
 cp build/demo.workload.json dist/demo.workload.json
-sha256sum 'dist/werftkern_0.2.0~dev4_amd64.deb' > dist/SHA256SUMS
-printf 'Built unsigned experimental package. Clean Ubuntu VM qualification is still required.\n'
+sha256sum "$package_path" > dist/SHA256SUMS
+printf 'Built unsigned experimental package %s. Clean Ubuntu VM qualification is still required.\n' "$package_path"
