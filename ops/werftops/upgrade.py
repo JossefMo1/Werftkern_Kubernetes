@@ -50,7 +50,9 @@ def _recovery_source_version(value):
     """
     if not isinstance(value, str) or not VERSION_RE.fullmatch(value):
         raise Blocked("RECOVERY_SOURCE_VERSION_INVALID")
-    return value\n\ndef _recovery_services(value):
+    return value
+
+def _recovery_services(value):
     if type(value) is not list or len(value) > len(ALLOWED_RECOVERY_SERVICES):
         raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
     for service in value:
