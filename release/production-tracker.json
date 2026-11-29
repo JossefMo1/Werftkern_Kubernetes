@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T02:00:00Z",
+  "updatedAt": "2026-11-29T02:20:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -53,7 +53,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Nach diesem Dokumentationshandoff genau einen [run-real-vm-e2e]-Marker auf Main e6d94a67c16936e428cc42088d5b3a2cfb3b92ce mergen. Der Lauf muss frische Dashboard-Authentisierung und dashboard-state-after-restore.json liefern; danach Runbook, Upgrade/Rollback und Load/Soak.",
+    "nextStep": "Nach PR #574 genau einen [run-real-vm-e2e]-Marker auf Main dcf6b5b8a75faf928fa12762fd70187a27259325 mergen. Der Lauf muss den Dashboard-Prozess nach Identitätswechsel neu starten, frisch authentifizieren und dashboard-state-after-restore.json erzeugen; danach Runbook, Upgrade/Rollback und Load/Soak.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -1260,18 +1260,19 @@
       "A runtime fix that changes candidate-bearing code requires a new immutable candidate before live qualification evidence can be reused."
     ],
     "lastDocumentationHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/569",
-      "baseCommit": "d72f168e7d140cd08f07b68691fa6f30cf07284b",
-      "mergedCommit": "ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6",
-      "summary": "PR #569 trug den einmaligen [run-real-vm-e2e]-Marker und wurde als ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6 gemergt. Der nachfolgende Live-Lauf 46210299853 ist bis stage=complete erfolgreich; die Evidenz schließt nur Restore-Stufen, nicht den Production-Release.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
+      "baseCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
+      "mergedCommit": "dcf6b5b8a75faf928fa12762fd70187a27259325",
+      "summary": "PR #574 dokumentiert den echten HTTP-503-Live-Befund und die gemergte Gegenmaßnahme aus PR #573. Der nächste markierte Lauf muss den neuen Dashboard-Prozess und dashboard-state-after-restore.json live nachweisen; dieser Handoff schließt kein Gate.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/569",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/job/141182844439",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/artifacts/15290021220",
-        "sha256:f2cc80a5914e3b8bf074eafa139609d65e130b2232d5e364c2053056c929a204",
-        "7c4c33719e2ac93e621345073e91c8980320b33a03a5c12874cba3cfa92ffa4e",
-        "4df54e951866a7f97ca2f9b2f396babd86657bdd48d723aca3ffe7da242bb43c"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/dcf6b5b8a75faf928fa12762fd70187a27259325",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/job/141188728337",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/artifacts/15289279789",
+        "sha256:162e9439862cd4607e5c87b9d2c435a4f4c40b551f7b5ccded0b29919d66a5c0",
+        "5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4",
+        "c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5"
       ]
     },
     "blockers": [
@@ -1296,7 +1297,7 @@
       "PR #524 centralisiert die Native-Profilvalidierung an der Control-API-Mutationsgrenze; die automatisierte Evidenz ersetzt keine same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak- oder Signierungsnachweise.",
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen."
     ],
-    "nextStep": "Dokumentationshandoff mit genau einem [run-real-vm-e2e]-Marker auf Main e6d94a67c16936e428cc42088d5b3a2cfb3b92ce; dashboard-state-after-restore.json muss aus dem neuen Prozess erfolgreich erzeugt werden.",
+    "nextStep": "Nach PR #574 genau einen [run-real-vm-e2e]-Marker auf Main dcf6b5b8a75faf928fa12762fd70187a27259325 mergen. Der Lauf muss den Dashboard-Prozess nach Identitätswechsel neu starten, frisch authentifizieren und dashboard-state-after-restore.json erzeugen; danach Runbook, Upgrade/Rollback und Load/Soak.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1450,16 +1451,16 @@
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
       "summary": "PR #573 ist in main. Der nächste markierte Kandidat muss nach Identitätswechsel einen neuen Dashboard-Prozess starten, authentifizieren und den restaurierten Cluster-State mit zwei ready Allocations live nachweisen.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "d72f168e7d140cd08f07b68691fa6f30cf07284b",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/568",
-      "documentationSummary": "PR #568 dokumentiert den sechsten Harness-Fehler; PR #569 markierte den erfolgreichen Post-Fix-Lauf.",
+      "documentationMergedCommit": "dcf6b5b8a75faf928fa12762fd70187a27259325",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
+      "documentationSummary": "PR #574 dokumentiert den Dashboard-HTTP-503 nach Restore sowie die Artefakt-, Paket- und Backup-Digests. Kein Live-Gate wird durch diese Dokumentation geschlossen.",
       "latestHardening": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
         "mergeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
         "summary": "PR #573 behebt den Dashboard-HTTP-503 nach Restore durch Neustart und neue Authentisierung; live noch nicht qualifiziert.",
         "liveGateStatus": "pending-post-fix-live"
       },
-      "updatedAt": "2026-11-29T02:00:00Z"
+      "updatedAt": "2026-11-29T02:20:00Z"
     },
     "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
     "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
@@ -1950,5 +1951,6 @@
       99,
       100
     ]
-  }
+  },
+  "nextCandidateRequired": true
 }
