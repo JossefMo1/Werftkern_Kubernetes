@@ -188,6 +188,37 @@ func ensureDataRoot(path string) error {
 	return nil
 }
 
+// ensureDataVolumeDirectory recreates the Docker volume root after a destructive
+// state reset. The agent unit deliberately whitelists this path for systemd's
+// mount namespace; a missing path makes the service fail before its process starts.
+// Symlinks and non-directories are rejected at this privileged boundary.
+func ensureDataVolumeDirectory(root string) error {
+	if strings.TrimSpace(root) == "" {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	path := filepath.Join(root, "volumes")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		info, err = os.Lstat(path)
+	}
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err = os.Chmod(path, 0700); err != nil {
+		return err
+	}
+	if os.Geteuid() == 0 {
+		return os.Chown(path, 0, 0)
+	}
+	return nil
+}
+
 func material(p Progress) error {
 	// This function is only called before setup.json exists. Persisted installations
 	// are resumed, never silently assigned a fresh cluster identity or CA.
@@ -274,6 +305,9 @@ func material(p Progress) error {
 		return e
 	}
 	if e = ensureDataRoot(config.Data); e != nil {
+		return e
+	}
+	if e = ensureDataVolumeDirectory(config.Data); e != nil {
 		return e
 	}
 	for _, dir := range []string{config.Data + "/control", config.Data + "/etcd"} {
