@@ -84,6 +84,7 @@ chmod 0700 "$private"
 mkdir -p "$out"
 chmod 0700 "$out"
 start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+start_epoch="$(date +%s)"
 stage=installation
 samples=0
 ready_samples=0
@@ -94,6 +95,10 @@ initial_rss=0
 final_rss=0
 peak_rss=0
 peak_cpu=0
+journal_capture="not-run"
+journal_lines=0
+journal_error_lines=0
+journal_leak_markers=0
 dashboard_pid=""
 result() {
   code=$?
@@ -101,7 +106,7 @@ result() {
     kill "$dashboard_pid" 2>/dev/null || true
     wait "$dashboard_pid" 2>/dev/null || true
   fi
-  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" <<'PY'
+  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_leak_markers" <<'PY'
 import datetime
 import json
 import pathlib
@@ -111,7 +116,8 @@ import sys
     output, candidate_commit, checkout_commit, run_id, workflow, package_name,
     package_sha, duration, interval, max_growth, samples, ready_samples,
     health_failures, request_count, request_failures, initial_rss, final_rss,
-    peak_rss, peak_cpu, started,
+    peak_rss, peak_cpu, started, journal_capture, journal_lines,
+    journal_error_lines, journal_leak_markers,
 ) = sys.argv[1:]
 status_code = int(__import__("os").environ["STATUS_CODE"])
 rss_growth = max(0, int(final_rss) - int(initial_rss))
@@ -137,6 +143,18 @@ result = {
         "maxAllowedRssGrowthKiB": int(max_growth),
         "peakServiceCpuPercent": float(peak_cpu),
         "leakCheck": "passed" if status_code == 0 and rss_growth <= int(max_growth) else "failed",
+    },
+    "errorLogReview": {
+        "capture": journal_capture,
+        "journalLines": int(journal_lines),
+        "errorLines": int(journal_error_lines),
+        "leakMarkers": int(journal_leak_markers),
+        "review": "passed" if (
+            status_code == 0
+            and journal_capture == "passed"
+            and int(journal_error_lines) == 0
+            and int(journal_leak_markers) == 0
+        ) else "failed",
     },
     "candidate": {
         "sourceCommit": candidate_commit,
@@ -263,5 +281,38 @@ for _ in $(seq 1 120); do
   sleep 1
 done
 werft doctor > "$out/doctor.txt"
+stage=journal-review
+journal_file="$private/journal.log"
+if journalctl --no-pager --quiet --output=cat   --since "@$start_epoch"   -u werftkern-control.service   -u werftkern-agent.service   -u werftkern-etcd.service > "$journal_file" 2> "$private/journal.err"; then
+  journal_capture="passed"
+else
+  journal_capture="failed"
+fi
+if [[ "$journal_capture" == "passed" ]]; then
+  read -r journal_lines journal_error_lines journal_leak_markers < <(
+    python3 - "$journal_file" <<'PY'
+import pathlib
+import re
+import sys
+
+lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()
+error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfault|leak)\b", re.IGNORECASE)
+leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
+print(
+    len(lines),
+    sum(1 for line in lines if error_pattern.search(line)),
+    sum(1 for line in lines if leak_pattern.search(line)),
+)
+PY
+  )
+else
+  journal_lines=0
+  journal_error_lines=1
+  journal_leak_markers=1
+fi
+if [[ "$journal_capture" != "passed" || "$journal_error_lines" != 0 || "$journal_leak_markers" != 0 ]]; then
+  echo "error-log/leak review failed: capture=$journal_capture lines=$journal_lines errors=$journal_error_lines leakMarkers=$journal_leak_markers" >&2
+  exit 1
+fi
 stage=complete
 printf 'REAL UBUNTU LOAD/SOAK PASSED. Evidence: %s\n' "$out"
