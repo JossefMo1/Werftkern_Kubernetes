@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T00:48:00Z",
+  "updatedAt": "2026-11-29T01:05:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -30,15 +30,15 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-    "summary": "PR #563 wurde als 9e02aa8d8760f355abf75031a367beb99cd7aa15 in main übernommen. Der vierte echte Ubuntu-24.04-Lauf 46206142139 belegte etcd-/Control-Start, scheiterte aber im positiven Restore an werftkern-agent.service status 226/NAMESPACE, weil /var/lib/werftkern/volumes nach dem Datenverlust fehlte. Der Fix rekonstruiert und validiert den privaten Agent-Volume-Root; der Live-Nachweis steht noch aus. productionReady bleibt false und Go/No-Go bleibt no-go."
+    "commit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+    "summary": "PR #565 wurde als 86ae14eed5f587ae060d5c093286d7ea512541cd in main übernommen. Der fünfte echte Ubuntu-Lauf 46207672508 belegte Setup, etcd, Control und Worker-Readiness nach Datenverlust, scheiterte aber vor dem Restore an einer falschen E2E-Annahme (KeyError: secrets). Der Harness toleriert nun eine ausgelassene leere Secretsammlung; der positive Restore-Nachweis bleibt offen. productionReady bleibt false und Go/No-Go bleibt no-go."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Vier echte positive Restore-Versuche scheiterten vor dem Restore-Gate: 46201693233 am stale etcd-Listener, 46203233307 am root-only Daten-Parent, 46204678619 an NODE_NOT_READY nach erfolgreichem etcd-Neustart und 46206142139 an systemd 226/NAMESPACE wegen des fehlenden Agent-Volume-Pfads. PR #563 rekonstruiert /var/lib/werftkern/volumes fail-closed.",
+    "summary": "Fünf echte positive Restore-Versuche scheiterten vor dem Restore-Gate: 46201693233 am stale etcd-Listener, 46203233307 am root-only Daten-Parent, 46204678619 an NODE_NOT_READY nach aktivem etcd, 46206142139 an systemd 226/NAMESPACE wegen des fehlenden Agent-Volume-Pfads und 46207672508 an einer falschen E2E-KeyError-Prüfung. PR #565 korrigiert die optionale leere Secretsammlung.",
     "blockers": [
       "Positiver Restore nach Datenverlust fehlt weiterhin: Live 46201693233, 46203233307 und 46204678619 scheiterten vor dem Restore.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
@@ -52,7 +52,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Nach dem Dokumentationshandoff genau einen [run-real-vm-e2e]-Marker auf dem aktualisierten Kandidaten mergen. Bei erneutem Fehler das redigierte Agent-/Control-/Docker-Evidence auswerten; bei Erfolg neue Cluster-Identität sowie Restore-/Resume-Evidenz digest-gebunden dokumentieren. Danach Upgrade/Rollback und Load/Soak.",
+    "nextStep": "Nach dem Dokumentationshandoff genau einen [run-real-vm-e2e]-Marker auf dem aktualisierten Kandidaten mergen. Der Lauf muss diesmal die pausierte Restore-Evidenz, Resume/Readiness und neue Cluster-Identität digest-gebunden erzeugen; danach Upgrade/Rollback und Load/Soak.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -80,7 +80,14 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/artifacts/15288275856",
       "sha256:acd61f7a4b7699ece51de9224cce654bf85c054b194ba0abe42afbc8f605b838",
       "bbb8df7509d36f55c7ae8f3f2b68ab9e974151b9277eae2d1223848c360b9cbe",
-      "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a"
+      "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/job/141174436432",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/artifacts/15288845869",
+      "sha256:caaa1885445bba704c065c6896425ce151c52e057c7bcf08fc20ab358cddc055",
+      "ea2e9d31dc6daf748898e7b67fa4525fadbf6bb81fdce2ab24ca5a3200dcad10",
+      "be70a9b6d3a0d026a89b5a2b3e3a0d49de5ba50c1f60a0b1b1d36f3adb2bc939"
     ]
   },
   "workstreams": [
@@ -1204,16 +1211,16 @@
   ],
   "reporting": {
     "lastHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-      "mergedCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-      "summary": "PR #563 wurde nach grünen PR-Prüfungen gemergt und behebt den im vierten Ubuntu-Lauf belegten systemd-226/NAMESPACE-Fehler, indem der fehlende Agent-Volume-Root sicher rekonstruiert wird. Der nächste Live-Marker ist der einzige zulässige Nachweis; kein Restore-Gate ist geschlossen.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+      "mergedCommit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+      "summary": "PR #565 wurde nach grünen PR-Prüfungen gemergt und korrigiert die live ausgelöste E2E-Prüfung der optional fehlenden leeren Secretsammlung. Nur ein neuer unveränderter Live-Lauf kann den positiven Restore-Gate schließen.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/job/141169692466",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/artifacts/15288275856",
-        "sha256:acd61f7a4b7699ece51de9224cce654bf85c054b194ba0abe42afbc8f605b838",
-        "bbb8df7509d36f55c7ae8f3f2b68ab9e974151b9277eae2d1223848c360b9cbe",
-        "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/job/141174436432",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/artifacts/15288845869",
+        "sha256:caaa1885445bba704c065c6896425ce151c52e057c7bcf08fc20ab358cddc055",
+        "ea2e9d31dc6daf748898e7b67fa4525fadbf6bb81fdce2ab24ca5a3200dcad10",
+        "be70a9b6d3a0d026a89b5a2b3e3a0d49de5ba50c1f60a0b1b1d36f3adb2bc939"
       ]
     },
     "rules": [
@@ -1257,7 +1264,7 @@
       "PR #524 centralisiert die Native-Profilvalidierung an der Control-API-Mutationsgrenze; die automatisierte Evidenz ersetzt keine same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak- oder Signierungsnachweise.",
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen."
     ],
-    "nextStep": "Den Dokumentationshandoff auf Main 9e02aa8d mit einem einzelnen [run-real-vm-e2e]-Marker starten. Nur der unveränderte Live-Kandidat kann PR #563 qualifizieren; Fixtures, PR-Checks und Parser bleiben unterstützend.",
+    "nextStep": "Den Dokumentationshandoff auf Main 86ae14ee mit genau einem [run-real-vm-e2e]-Marker starten. Der nächste Live-Lauf muss restore-status-paused.json, restore-status-after-resume.json und restore-new-identity.json tatsächlich erzeugen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1348,7 +1355,14 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/artifacts/15288275856",
       "sha256:acd61f7a4b7699ece51de9224cce654bf85c054b194ba0abe42afbc8f605b838",
       "bbb8df7509d36f55c7ae8f3f2b68ab9e974151b9277eae2d1223848c360b9cbe",
-      "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a"
+      "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/job/141174436432",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/artifacts/15288845869",
+      "sha256:caaa1885445bba704c065c6896425ce151c52e057c7bcf08fc20ab358cddc055",
+      "ea2e9d31dc6daf748898e7b67fa4525fadbf6bb81fdce2ab24ca5a3200dcad10",
+      "be70a9b6d3a0d026a89b5a2b3e3a0d49de5ba50c1f60a0b1b1d36f3adb2bc939"
     ],
     "summary": "PR #547 wurde als b2983b582e43abc9a022ee8571528c6c5e9dbba1 in main übernommen. Der experimentelle Kandidaten-Workflow baut das Native-Debian-Paket jetzt zweimal aus demselben Commit-Timestamp, vergleicht die Paketbytes und veröffentlicht reproducible-build.json gemeinsam mit Manifest und Checksums. Ein erster PR-Head scheiterte an einem veralteten Release-Contract; der Contract wurde korrigiert und der finale Head bestand: Native/runtime Run 46188601938 mit Test 141114022341 und Real-etcd 141114022140, Kubernetes-Verträge Run 46188601915 und Source/Privacy Run 46188601947. Real-vm 141114646809 und Real-PITR 141114647530 wurden übersprungen. Diese Evidenz ist Supply-Chain-/Automations-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
     "mainCommit": "b2983b582e43abc9a022ee8571528c6c5e9dbba1",
@@ -1377,21 +1391,21 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-      "codeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-      "summary": "PR #563 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563) wurde als 9e02aa8d8760f355abf75031a367beb99cd7aa15 in main übernommen. Der vierte echte Ubuntu-Lauf 46206142139 belegte aktives etcd und Control, scheiterte aber am Agent-Systemd-Fehler 226/NAMESPACE wegen des fehlenden /var/lib/werftkern/volumes-Pfads. Der Fix rekonstruiert den Pfad mit 0700 und fail-closed Validierung; der nächste Marker muss ihn live qualifizieren.",
+      "commit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+      "codeCommit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+      "summary": "PR #565 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565) wurde als 86ae14eed5f587ae060d5c093286d7ea512541cd in main übernommen. Der fünfte echte Ubuntu-Lauf 46207672508 erreichte den restaurierten Worker, stoppte aber vor dem Restore an einer falschen KeyError-Secrets-Prüfung; der Harness-Fix ist noch nicht live qualifiziert.",
       "nextCandidateRequired": true,
       "documentationMergedCommit": "7b796a8b5f7f0429055363a3bd92b0ccaf7bab8c",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/564",
-      "documentationSummary": "PR #564 dokumentiert den vierten Live-Fehler, bindet die Digests und fordert genau einen Post-Fix-Live-Lauf an; der Dokumentationshandoff ist noch nicht gemergt.",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/566",
+      "documentationSummary": "PR #566 dokumentiert den fünften Live-Fehler und fordert den einzigen Post-Fix-Live-Lauf an.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-        "mergeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-        "summary": "PR #563 rekonstruiert den fehlenden /var/lib/werftkern/volumes-Pfad vor dem Service-Start und weist unsichere Pfade zurück.",
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+        "mergeCommit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+        "summary": "PR #565 behandelt die optionale leere Secretsammlung korrekt.",
         "liveGateStatus": "pending-post-fix-live"
       },
-      "updatedAt": "2026-11-29T00:52:00Z"
+      "updatedAt": "2026-11-29T01:05:00Z"
     },
     "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
     "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
@@ -1471,31 +1485,31 @@
     }
   ],
   "recentAutomation": {
-    "commit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-    "summary": "PR #563 recreates the systemd ReadWritePaths volume root after destructive state reset. Live run 46206142139 still failed before positive restore with agent status 226/NAMESPACE; productionReady remains false and countdown remains 40/100.",
+    "commit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+    "summary": "PR #565 corrects the live E2E target-state guard after run 46207672508 reached worker readiness but stopped on KeyError: secrets before restore. productionReady remains false and countdown remains 40/100.",
     "restoreFailure": {
       "status": "failed",
-      "sourceCommit": "f14d11159999e45aa8cd5fc541a80d8921675c0e",
-      "workflowRunId": 46206142139,
-      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139",
-      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/job/141169692466",
+      "sourceCommit": "238127f92d0d4d03f96dd7c2121f1d3b9d9ab4a0",
+      "workflowRunId": 46207672508,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/job/141174436432",
       "stage": "positive-data-loss-and-restore",
-      "error": "NODE_NOT_READY because werftkern-agent.service failed systemd mount namespacing with status=226/NAMESPACE: /var/lib/werftkern/volumes was absent after the destructive state move; etcd and werftkern-control were active.",
+      "error": "E2E validation raised KeyError: 'secrets' while checking the freshly initialized target state; etcd, control and worker readiness succeeded, but restore was not executed.",
       "artifact": {
         "name": "actual-ubuntu-vm-evidence",
-        "id": 15288275856,
-        "digest": "sha256:acd61f7a4b7699ece51de9224cce654bf85c054b194ba0abe42afbc8f605b838",
-        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/artifacts/15288275856",
-        "packageSha256": "bbb8df7509d36f55c7ae8f3f2b68ab9e974151b9277eae2d1223848c360b9cbe",
-        "backupDigestSha256": "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a"
+        "id": 15288845869,
+        "digest": "sha256:caaa1885445bba704c065c6896425ce151c52e057c7bcf08fc20ab358cddc055",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/artifacts/15288845869",
+        "packageSha256": "ea2e9d31dc6daf748898e7b67fa4525fadbf6bb81fdce2ab24ca5a3200dcad10",
+        "backupDigestSha256": "be70a9b6d3a0d026a89b5a2b3e3a0d49de5ba50c1f60a0b1b1d36f3adb2bc939"
       },
       "fixMerged": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-        "mergeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-        "summary": "PR #563 recreates and validates <data>/volumes with private 0700 permissions before setup starts services, rejecting symlinks and non-directories. This fix addresses the observed systemd namespace boundary; it is not live-qualified yet."
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+        "mergeCommit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+        "summary": "PR #565 changes the live E2E target-state assertion to treat an omitted top-level secrets collection as empty and adds a regression guard. The positive restore gate remains unqualified."
       },
-      "note": "Dies ist echte Live-Fehlerevidenz; etcd und control liefen, aber der Worker konnte wegen des fehlenden ReadWritePaths-Ziels nicht starten. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+      "note": "Dies ist echte Live-Fehlerevidenz; Setup, etcd, Control und Worker-Readiness liefen, aber der E2E-Harness stoppte vor dem Restore bei KeyError: secrets. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
     }
   },
   "liveQualification": {
@@ -1550,29 +1564,29 @@
       "signed-artifacts-and-provenance",
       "maintainer-review-and-go-no-go"
     ],
-    "note": "Die bisherigen beobachteten Stufen bleiben qualifiziert; vier positive Restore-Läufe scheiterten live jeweils vor dem Restore-Gate: zuerst am etcd-Listener-Restart, am root-only Daten-Parent, an NODE_NOT_READY nach aktivem etcd und zuletzt an systemd 226/NAMESPACE wegen des fehlenden /var/lib/werftkern/volumes-Pfads. PR #563 rekonstruiert den fehlenden Agent-Volume-Root fail-closed; der nächste unveränderte Main-Kandidat muss diesen Fix live bestätigen.",
+    "note": "Die bisherigen beobachteten Stufen bleiben qualifiziert; fünf positive Restore-Versuche scheiterten vor dem Restore-Gate: stale etcd-Listener, root-only Daten-Parent, NODE_NOT_READY nach aktivem etcd, systemd 226/NAMESPACE wegen des fehlenden Agent-Volume-Pfads und zuletzt ein E2E-KeyError für die optional fehlende Top-Level-Secretsammlung. PR #563 behebt den Worker-Startfehler; PR #565 behebt die Harness-Prüfung. Der nächste Lauf muss den tatsächlichen Restore/Resume-Pfad live ausführen.",
     "lastAttempt": {
       "status": "failed",
-      "sourceCommit": "f14d11159999e45aa8cd5fc541a80d8921675c0e",
-      "workflowRunId": 46206142139,
-      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139",
-      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/job/141169692466",
+      "sourceCommit": "238127f92d0d4d03f96dd7c2121f1d3b9d9ab4a0",
+      "workflowRunId": 46207672508,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/job/141174436432",
       "stage": "positive-data-loss-and-restore",
-      "error": "NODE_NOT_READY because werftkern-agent.service failed systemd mount namespacing with status=226/NAMESPACE: /var/lib/werftkern/volumes was absent after the destructive state move; etcd and werftkern-control were active.",
+      "error": "E2E validation raised KeyError: 'secrets' while checking the freshly initialized target state; etcd, control and worker readiness succeeded, but restore was not executed.",
       "artifact": {
         "name": "actual-ubuntu-vm-evidence",
-        "id": 15288275856,
-        "digest": "sha256:acd61f7a4b7699ece51de9224cce654bf85c054b194ba0abe42afbc8f605b838",
-        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/artifacts/15288275856",
-        "packageSha256": "bbb8df7509d36f55c7ae8f3f2b68ab9e974151b9277eae2d1223848c360b9cbe",
-        "backupDigestSha256": "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a"
+        "id": 15288845869,
+        "digest": "sha256:caaa1885445bba704c065c6896425ce151c52e057c7bcf08fc20ab358cddc055",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46207672508/artifacts/15288845869",
+        "packageSha256": "ea2e9d31dc6daf748898e7b67fa4525fadbf6bb81fdce2ab24ca5a3200dcad10",
+        "backupDigestSha256": "be70a9b6d3a0d026a89b5a2b3e3a0d49de5ba50c1f60a0b1b1d36f3adb2bc939"
       },
       "fixMerged": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
-        "mergeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
-        "summary": "PR #563 recreates and validates <data>/volumes with private 0700 permissions before setup starts services, rejecting symlinks and non-directories. This fix addresses the observed systemd namespace boundary; it is not live-qualified yet."
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/565",
+        "mergeCommit": "86ae14eed5f587ae060d5c093286d7ea512541cd",
+        "summary": "PR #565 changes the live E2E target-state assertion to treat an omitted top-level secrets collection as empty and adds a regression guard. The positive restore gate remains unqualified."
       },
-      "note": "Dies ist echte Live-Fehlerevidenz; etcd und control liefen, aber der Worker konnte wegen des fehlenden ReadWritePaths-Ziels nicht starten. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+      "note": "Dies ist echte Live-Fehlerevidenz; Setup, etcd, Control und Worker-Readiness liefen, aber der E2E-Harness stoppte vor dem Restore bei KeyError: secrets. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
     },
     "attemptHistory": [
       {
@@ -1648,6 +1662,29 @@
           "summary": "The next run will include redacted agent/control journals and bounded Docker diagnostics when NODE_NOT_READY occurs."
         },
         "note": "Dies ist echte Live-Fehlerevidenz; der etcd-Daten-Root-Fehler ist in diesem Lauf nicht mehr aufgetreten, aber der restaurierte Worker wurde nicht bereit. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+      },
+      {
+        "status": "failed",
+        "sourceCommit": "f14d11159999e45aa8cd5fc541a80d8921675c0e",
+        "workflowRunId": 46206142139,
+        "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139",
+        "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/job/141169692466",
+        "stage": "positive-data-loss-and-restore",
+        "error": "NODE_NOT_READY because werftkern-agent.service failed systemd mount namespacing with status=226/NAMESPACE: /var/lib/werftkern/volumes was absent after the destructive state move; etcd and werftkern-control were active.",
+        "artifact": {
+          "name": "actual-ubuntu-vm-evidence",
+          "id": 15288275856,
+          "digest": "sha256:acd61f7a4b7699ece51de9224cce654bf85c054b194ba0abe42afbc8f605b838",
+          "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46206142139/artifacts/15288275856",
+          "packageSha256": "bbb8df7509d36f55c7ae8f3f2b68ab9e974151b9277eae2d1223848c360b9cbe",
+          "backupDigestSha256": "21774d0f450062f0e12e957b72da3b895aa94a03cdd8ee7191a0b6bd3f35cc9a"
+        },
+        "fixMerged": {
+          "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
+          "mergeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
+          "summary": "PR #563 recreates and validates <data>/volumes with private 0700 permissions before setup starts services, rejecting symlinks and non-directories. This fix addresses the observed systemd namespace boundary; it is not live-qualified yet."
+        },
+        "note": "Dies ist echte Live-Fehlerevidenz; etcd und control liefen, aber der Worker konnte wegen des fehlenden ReadWritePaths-Ziels nicht starten. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
       }
     ]
   },
