@@ -114,7 +114,7 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
 
     def test_workflow_allowlists_only_non_secret_live_evidence(self):
         workflow = self.workflow
-        self.assertIn("dashboard.html dashboard-state.json config.backup.sha256", workflow)
+        self.assertIn("dashboard.html dashboard-state.json dashboard-state-after-restore.json config.backup.sha256", workflow)
         self.assertIn("restore-source-cluster-id.txt restore-target-cluster-id.txt", workflow)
         self.assertIn("restore-status-paused.json restore-status-after-resume.json", workflow)
         self.assertIn("restore-new-identity.json", workflow)
