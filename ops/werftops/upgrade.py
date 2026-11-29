@@ -37,7 +37,7 @@ def _recovery_target(value):
         for key in ("version", "packageVersion")
     ):
         raise Blocked("RECOVERY_TARGET_INVALID")
-    if type(value.get("stateSchema")) is not int or value["stateSchema"] < 1:
+    if type(value.get("stateSchema")) is not int or value["stateSchema"] != 2:
         raise Blocked("RECOVERY_TARGET_INVALID")
     return value
 
@@ -51,11 +51,15 @@ def _recovery_services(value):
         raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
     return value
 
+def _recovery_cluster_id_value(value):
+    if not isinstance(value, str) or not re.fullmatch("[a-f0-9]{32}", value):
+        raise Blocked("RECOVERY_CLUSTER_ID_INVALID")
+    return value
+
+
 def _recovery_cluster_id(journal):
     """Bind an interrupted update journal to this controller identity."""
-    cluster = journal.get("clusterId")
-    if not isinstance(cluster, str) or not re.fullmatch("[a-f0-9]{32}", cluster):
-        raise Blocked("RECOVERY_CLUSTER_ID_INVALID")
+    cluster = _recovery_cluster_id_value(journal.get("clusterId"))
     try:
         admin = read_json(CONFIG / "admin.json", private=True)
     except (Blocked, OSError, ValueError):
@@ -203,6 +207,7 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
         if j["phase"] == "completed-runtime-verified":
             return j  # historical receipt; no fresh health claim or mutation
         _recovery_operation_id(j.get("id"))
+        _recovery_cluster_id_value(j.get("clusterId"))
         pending = j["phase"] == "runtime-verified-unlock-pending"
         # The durable service allow-list is part of the qualification
         # boundary. A truncated or tampered journal must not silently turn
