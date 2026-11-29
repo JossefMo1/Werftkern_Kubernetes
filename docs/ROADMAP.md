@@ -1,3 +1,11 @@
+## Native Single-Host Roadmap-Handoff — Restore vollständig bestanden (2026-11-29)
+
+Der einmalige Marker-PR [#569](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/569) wurde als [ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6) gemergt und startete [Run 46210299853](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853) auf dem vorhandenen Ubuntu-24.04-Runner. Der [Real-VM-Job 141182844439](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/job/141182844439) meldet `stage=complete`, `exitCode=0`, Ubuntu 24.04.5 LTS amd64 und identische Source-/Checkout-Commits `ea5378ed4d5ad6a73fd85e0cc6152174d83bb7f6`.
+
+Die Evidence [15290021220](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46210299853/artifacts/15290021220) hat Digest `sha256:f2cc80a5914e3b8bf074eafa139609d65e130b2232d5e364c2053056c929a204`; der Debian-Paketdigest ist `7c4c33719e2ac93e621345073e91c8980320b33a03a5c12874cba3cfa92ffa4e`, der verschlüsselte Backupdigest `4df54e951866a7f97ca2f9b2f396babd86657bdd48d723aca3ffe7da242bb43c`. Die Artefakte enthalten `restore-new-identity.json`, `restore-status-paused.json`, `restore-status-after-resume.json`, zwei bereite Allocations, Pause/Resume/Delete- und Doctor-Nachweise. Damit sind im konservativen Countdown nur die Punkte **64–68** zusätzlich geschlossen; Countdown **45/100**.
+
+Weiter offen: Dashboard-/CLI-Nachweis nach dem Restore, Restore-Runbook, Punkte 57–58 und 69–70 sowie Upgrade/Rollback, Load/Soak, SBOM, signierte Artefakte/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go. `productionReady=false`, Produktionsentscheidung bleibt `no-go`; HA/Multi-Host und Kubernetes-Production bleiben zurückgestellt.
+
 ## Nächster Native-Single-Host-Handoff — optionales paused-Feld (2026-11-29)
 
 PR [#567](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/567) wurde als [338abaf23b05e7e6e949752c3207c6c5091a24db](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/338abaf23b05e7e6e949752c3207c6c5091a24db) in `main` übernommen. Der Fix behandelt die im echten Restore-Lauf ausgelöste falsche Harness-Annahme, dass ein nicht pausiertes Workload-Objekt zwingend das optionale Feld `paused: false` enthalten muss.
