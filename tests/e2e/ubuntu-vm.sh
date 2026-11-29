@@ -304,7 +304,7 @@ python3 - "$out/restore-target-empty.json" <<'PY'
 import json,sys
 state=json.load(open(sys.argv[1]))
 assert state["clusterId"]
-assert not state["workloads"] and not state["allocations"] and not state["secrets"]
+assert not state["workloads"] and not state["allocations"] and not state.get("secrets", {})
 PY
 werft backup restore --file "$private/config.backup" --key-file "$private/backup.key" --target-cluster "$target_cluster"
 werft status --json > "$out/restore-status-paused.json"
