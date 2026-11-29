@@ -60,6 +60,17 @@ Countdown-Punkt 69 ist damit geschlossen; das Restore-Runbook (Punkt 70) bleibt 
 Dokumentationshandoff offen. Upgrade/Rollback, Load/Soak, Signierung/Provenienz,
 Maintainer-Prüfung und Go-/No-Go bleiben ebenfalls offen.
 
+## Upgrade-/Rollback-Harness — Live-Lauf ausstehend
+
+[PR #602](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/602) implementiert den expliziten `werft-ops upgrade rollback`-Pfad mit fail-closed Journal-, Manifest-, Paket-, Service- und Cluster-Identitätsprüfungen. [PR #603](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/603) baut daraus einen getrennten Labor-Harness für Ubuntu 24.04:
+
+- Baseline `0.2.0~dev3` und Ziel `0.2.0~dev4` werden aus dem Kandidaten-Checkout gebaut und per `BUILD-INFO`, Architektur und SHA-256 gebunden.
+- Ein temporäres OpenSSL-Ed25519-Testmanifest wird signiert; die Schlüssel bleiben ausschließlich im ephemeren Runner.
+- Der Harness installiert Baseline und Ziel, führt `upgrade apply`/ `upgrade finish` aus, prüft Workload- und Dienstzustand und führt danach den expliziten Rollback mit anschließendem Finish durch.
+- Die veröffentlichte Ergebnisdatei ist redigiert und trägt immer `productionReady=false`; sie ist Laborqualifikation und ersetzt weder immutable RC noch Migration/API-, Load-/Soak-, SBOM-, Provenienz- oder Maintainer-Nachweis.
+
+Der Workflow läuft nur nach `workflow_dispatch` mit `run_real_upgrade_rollback=true` oder nach genau einem Main-Push mit `[run-real-upgrade-rollback]`. Die bisherige Live-Evidence eines älteren Commits darf für den geänderten Kandidaten nicht wiederverwendet werden.
+
 ## Abschluss
 
 Erst wenn der Native-Single-Host-Vertrag, die Artefaktsignierung, die Runbooks und die Go/No-Go-Prüfung erfolgreich sind, darf die Version als Production Release veröffentlicht werden. Die Release Notes müssen die zurückgestellten HA-, Kubernetes- und Site-Recovery-Funktionen sichtbar nennen.
