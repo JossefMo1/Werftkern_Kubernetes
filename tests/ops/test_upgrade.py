@@ -296,3 +296,19 @@ class Upgrades(unittest.TestCase):
     with self.assertRaisesRegex(Blocked,'^RECOVERY_SERVICE_LIST_INVALID$'):
      upgrade.finish(journal,'a'*32,runner,lambda _:None)
    self.assertEqual(calls,[])
+
+
+ def test_recover_rejects_incomplete_target_manifest_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'c'*32}));(cfg/'admin.json').chmod(0o600)
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'installed','services':[],'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2,'architecture':'amd64'}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^RECOVERY_TARGET_INVALID$'):
+     upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
+   self.assertEqual(calls,[])
+   self.assertEqual(read_json(journal,private=True)['phase'],'installed')
