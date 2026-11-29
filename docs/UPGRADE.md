@@ -89,3 +89,20 @@ Schema2-Protokollfenster dev.3 → dev.4, nachdem alle Controller bereits dev.4 
 Das ist keine beliebige Versionskompatibilität. Der bisherige hostbezogene Updater
 orchestriert noch keine vollständige HA-Controllerwelle. Fehlerbelege/Lock dürfen nicht
 entfernt werden, um ein Update zu erzwingen. Ein `.deb`-Dateiname genügt nie zur Freigabe.
+## Same-Schema-Kompatibilitätsnachweis für den Native-Single-Host-RC
+
+Der Native-Upgradepfad dev.3 → dev.4 verwendet weiterhin State-Schema 2. Eine echte
+Schema-Migration ist für diese Release-Kante daher **nicht erforderlich**; der Live-Harness
+muss den Status vor dem Upgrade, nach dem Finish und nach dem Rollback mit
+`schema=2` prüfen und diesen Befund in der redigierten Evidence speichern. Zusätzlich
+prüft `werft health --all --json --expected-version VERSION` jeden konfigurierten
+Controller direkt auf Bereitschaft, erwartete Runtime-Version, Cluster-Identität und
+State-Schema. Das ist API-/Wire-Kompatibilitätsnachweis für die unterstützte Kante, kein
+Versprechen beliebiger Versionsmischung.
+
+Der explizite Rückweg ist nur ein **gleiches State-Schema auf demselben Host**: Er verlangt
+das abgeschlossene Vorwärtsjournal, den exakten Ziel-/Paketdigest, dieselbe Schema-Nummer,
+den verschlüsselten Pre-Update-Backup und einen signierten, erlaubten Baseline-Quellwert.
+Es gibt keinen automatischen Downgrade, keinen N/N-1-Rolling-Support und keine
+Cross-Host-/Site-Wiederherstellung. Ein negativer oder unvollständiger Nachweis lässt das
+Journal im Wartungszustand und darf nicht als Production-Gate zählen.
