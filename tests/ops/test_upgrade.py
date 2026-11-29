@@ -280,20 +280,10 @@ class Upgrades(unittest.TestCase):
     calls.append(args)
     raise AssertionError(args)
    with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
-    with self.assertRaisesRegex(Blocked,'^RECOVERY_SOURCE_VERSION_INVALID  with tempfile.TemporaryDirectory() as d:
-   root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
-   calls=[]
-   def runner(args,**kw):
-    calls.append(args)
-    raise AssertionError(args)
-   with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
-    with self.assertRaisesRegex(Blocked,'^RECOVERY_SERVICE_LIST_INVALID$'):
+    with self.assertRaisesRegex(Blocked,'RECOVERY_SOURCE_VERSION_INVALID'):
      upgrade.finish(journal,'a'*32,runner,lambda _:None)
    self.assertEqual(calls,[])
-):
-     upgrade.finish(journal,'a'*32,runner,lambda _:None)
-   self.assertEqual(calls,[])
+
  def test_finish_rejects_missing_service_allowlist_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
