@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T02:45:00Z",
+  "updatedAt": "2026-11-29T03:05:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -38,9 +38,8 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Lauf 46213713374 qualifizierte den Dashboard-/CLI-Nachweis nach Restore live: neuer Prozess, frische Authentisierung, restaurierte Cluster-ID und zwei ready Allocations. Offen bleiben Restore-Runbook, Upgrade/Rollback, Load/Soak und Supply-Chain-/Maintainer-Gates.",
+    "summary": "Dashboard/CLI nach Restore und das digest-gebundene Restore-Runbook sind live bzw. dokumentiert. Offen bleiben Upgrade/Datenmigration/API-Kompatibilität/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go.",
     "blockers": [
-      "Restore-Runbook ist noch nicht als separate, digest-gebundene Evidence dokumentiert.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
       "SBOM, signierte Artefakte, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen.",
@@ -52,7 +51,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Das Restore-Runbook als separate digest-gebundene Evidence dokumentieren; danach auf demselben unveränderten Native-Kandidaten Upgrade/Datenmigration/API-Kompatibilität/Rollback und anschließend Load/Soak ausführen.",
+    "nextStep": "Auf demselben unveränderten Native-Kandidaten 0901cbefef9d2450e97360a8d85894ad0375cb27 Upgrade/Datenmigration/API-Kompatibilität/Rollback als eigene Evidence vorbereiten; anschließend Load/Soak und Supply-Chain-Nachweise.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -1263,19 +1262,18 @@
       "A runtime fix that changes candidate-bearing code requires a new immutable candidate before live qualification evidence can be reused."
     ],
     "lastDocumentationHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
-      "baseCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
-      "mergedCommit": "dcf6b5b8a75faf928fa12762fd70187a27259325",
-      "summary": "PR #574 dokumentiert den echten HTTP-503-Live-Befund und die gemergte Gegenmaßnahme aus PR #573. Der nächste markierte Lauf muss den neuen Dashboard-Prozess und dashboard-state-after-restore.json live nachweisen; dieser Handoff schließt kein Gate.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
+      "baseCommit": "cd0c67cd42747d94ebec00fb40c08ffea73aa477",
+      "mergedCommit": "caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
+      "summary": "PR #577 ergänzt das Native-Single-Host-Restore-Runbook und bindet es an die erfolgreiche Live-Evidence aus Lauf 46213713374. Countdown-Punkt 70 ist dokumentiert; productionReady bleibt false.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/dcf6b5b8a75faf928fa12762fd70187a27259325",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/job/141188728337",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/artifacts/15289279789",
-        "sha256:162e9439862cd4607e5c87b9d2c435a4f4c40b551f7b5ccded0b29919d66a5c0",
-        "5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4",
-        "c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46213713374/artifacts/15291006702",
+        "sha256:0e5d77d4749b4e6db10b392b2e6b054878212c34bf0dd3b892c8d76b6699c006",
+        "1bdad2a9db09373f22b0b51567e3d1f08d72ef90b5189ec5791565ab817463c",
+        "2758f8657f63c71b0cd3b57cc78c7929dcfc173ce3194d74b15393e94bf8d114"
       ]
     },
     "blockers": [
@@ -1300,7 +1298,7 @@
       "PR #524 centralisiert die Native-Profilvalidierung an der Control-API-Mutationsgrenze; die automatisierte Evidenz ersetzt keine same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak- oder Signierungsnachweise.",
       "PR #538 härtet die Native-Upgrade-/Recovery-Prozessgrenze gegen malformedes oder nicht-objektförmiges JSON; automatisierte Checks bestanden, aber real-vm/real-PITR wurden übersprungen und kein Live-Single-Host-Gate geschlossen. Der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht tragen."
     ],
-    "nextStep": "Das Restore-Runbook als separate digest-gebundene Evidence dokumentieren; danach auf demselben unveränderten Native-Kandidaten Upgrade/Datenmigration/API-Kompatibilität/Rollback und anschließend Load/Soak ausführen.",
+    "nextStep": "Auf demselben unveränderten Native-Kandidaten 0901cbefef9d2450e97360a8d85894ad0375cb27 Upgrade/Datenmigration/API-Kompatibilität/Rollback als eigene Evidence vorbereiten; anschließend Load/Soak und Supply-Chain-Nachweise.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1454,33 +1452,33 @@
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
       "summary": "Der markierte Main-Lauf auf 0901cbefef9d2450e97360a8d85894ad0375cb27 qualifizierte Dashboard/CLI nach Restore live; der nächste Handoff dokumentiert Runbook und verbleibende Gates.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "dcf6b5b8a75faf928fa12762fd70187a27259325",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
-      "documentationSummary": "PR #574 dokumentiert den Dashboard-HTTP-503 nach Restore sowie die Artefakt-, Paket- und Backup-Digests. Kein Live-Gate wird durch diese Dokumentation geschlossen.",
+      "documentationMergedCommit": "caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
+      "documentationSummary": "PR #577 dokumentiert das digest-gebundene Native-Single-Host-Restore-Runbook. Gate 70 ist dokumentiert; das getestete Paket und die Live-Evidence bleiben an sourceCommit 0901cbefef9d2450e97360a8d85894ad0375cb27 gebunden.",
       "latestHardening": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
         "mergeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
         "summary": "PR #573 behebt den Dashboard-HTTP-503 nach Restore durch Neustart und neue Authentisierung; live noch nicht qualifiziert.",
         "liveGateStatus": "pending-post-fix-live"
       },
-      "updatedAt": "2026-11-29T02:45:00Z"
+      "updatedAt": "2026-11-29T03:05:00Z"
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
-    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
     "summary": "Der unveränderte Main-Kandidat 0901cbefef9d2450e97360a8d85894ad0375cb27 ist live bis zum Dashboard-/CLI-Nachweis nach Restore qualifiziert. Restore-Runbook, Upgrade/Rollback, Load/Soak und signierte Supply-Chain-Evidenz fehlen.",
     "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
     "nextCandidateRequired": true,
-    "updatedAt": "2026-11-29T02:35:00Z",
+    "updatedAt": "2026-11-29T03:05:00Z",
     "latestHardening": {
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
       "mergeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
       "summary": "PR #573 startet den Dashboard-Prozess nach Restore neu und authentifiziert eine frische Session; Lauf 46213713374 qualifiziert diese Gegenmaßnahme live.",
       "liveGateStatus": "qualified-dashboard-after-restore"
     },
-    "documentationMergedCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
-    "documentationSummary": "Der marker PR #575 führte den erfolgreichen Dashboard-/CLI-nach-Restore-Lauf aus; Gate 69 ist live geschlossen, ohne productionReady zu setzen."
+    "documentationMergedCommit": "caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
+    "documentationSummary": "PR #577 dokumentiert das Restore-Runbook und schließt Countdown-Punkt 70; codeCommit und Live-Evidence bleiben 0901cbefef9d2450e97360a8d85894ad0375cb27."
   },
   "previousCandidates": [
     {
@@ -1629,10 +1627,9 @@
       "upgrade-and-rollback",
       "load-and-soak",
       "signed-artifacts-and-provenance",
-      "maintainer-review-and-go-no-go",
-      "restore-runbook"
+      "maintainer-review-and-go-no-go"
     ],
-    "note": "Echte Live-Evidenz auf Ubuntu 24.04.5 LTS amd64: Lauf 46213713374 erreichte stage=complete. Nach Datenverlust-Restore auf neuer Cluster-Identität, pausiertem Restore, Resume/Readiness und zwei ready Allocations wurde der neue Dashboard-Prozess frisch authentifiziert; dashboard-state-after-restore.json zeigt denselben restaurierten Cluster und beide ready Allocations. Dies schließt Gate 69 (Dashboard/CLI nach Restore), nicht das Restore-Runbook oder weitere Release-Gates.",
+    "note": "Echte Live-Evidenz auf Ubuntu 24.04.5 LTS amd64: Lauf 46213713374 erreichte stage=complete und qualifizierte Gate 69. PR #577 dokumentiert das Restore-Runbook mit denselben Evidence-Digests, Stop-Kriterien und Scope-Grenzen; weitere Release-Gates bleiben offen.",
     "lastAttempt": {
       "status": "passed",
       "sourceCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
@@ -1897,9 +1894,9 @@
     ]
   },
   "countdown": {
-    "closed": 46,
+    "closed": 47,
     "total": 100,
-    "basis": "9 Planungs-/Entscheidungspunkte plus 32 automatisierte/live vorbereitete Punkte waren zuvor geschlossen. Der markierte Main-Lauf 46213713374 bestand auf Ubuntu 24.04.5 amd64 den vollständigen Restore-Pfad und zusätzlich den Dashboard-/CLI-Nachweis nach Restore; dadurch ist ausschließlich Punkt 69 zusätzlich geschlossen. Restore-Runbook, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Maintainer-Prüfung und Go-/No-Go bleiben offen.",
+    "basis": "9 Planungs-/Entscheidungspunkte plus 33 automatisierte/live vorbereitete Punkte waren zuvor geschlossen. Punkt 69 wurde durch den echten Dashboard-/CLI-nach-Restore-Nachweis geschlossen; PR #577 dokumentiert nun das digest-gebundene Restore-Runbook und schließt Punkt 70. Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Maintainer-Prüfung und Go-/No-Go bleiben offen.",
     "closedPoints": [
       1,
       2,
@@ -1946,7 +1943,8 @@
       66,
       67,
       68,
-      69
+      69,
+      70
     ],
     "openCriticalPoints": [
       10,
