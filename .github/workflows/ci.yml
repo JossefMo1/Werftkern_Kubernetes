@@ -60,7 +60,7 @@ jobs:
           test "$gate_status" -eq 1
           python3 -c 'import json; d=json.load(open("evidence/production-blockers.json")); assert not d["productionReady"] and d["status"]=="BLOCKED"' 
           node --check internal/dashboard/assets/app.js
-          bash -n scripts/build-deb.sh tests/e2e/ubuntu-vm.sh
+          bash -n scripts/build-deb.sh tests/e2e/ubuntu-vm.sh tests/e2e/ubuntu-upgrade-rollback.sh
       - name: Check reachable Go vulnerabilities
         shell: bash
         run: |
