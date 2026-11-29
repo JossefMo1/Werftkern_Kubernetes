@@ -1,3 +1,9 @@
+## Marker-Trigger korrigiert — privilegierter Lauf noch ausstehend (2026-11-29)
+
+Der Merge von [PR #608](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/608) als [4e9cb37b](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/4e9cb37b1ec9201840e10233637ceed11e105b41) hat den privilegierten Job `real-upgrade-rollback` nicht gestartet: Der Merge-Titel enthielt den erforderlichen Marker `[run-real-upgrade-rollback]` nicht, daher wurde der Job in [Run 46253387338](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46253387338) korrekt übersprungen. Das ist kein Test- oder Gate-Nachweis; der aktuelle Kandidat bleibt unqualifiziert.
+
+Dieser Prozessfehler wird einmalig durch einen neuen Merge-Titel mit dem exakten Marker behoben. Der neue Main-Commit wird danach auf dem vorhandenen ephemeren Ubuntu-24.04-Runner geprüft. Upgrade-/Rollback-Punkte bleiben bis zu einem tatsächlich ausgeführten, unveränderten Kandidatenlauf offen; `productionReady=false`, Countdown **47/100**, die production decision remains no-go.
+
 ## Aktueller Main-Kandidat: bounded restart readiness fix — einzelner Live-Lauf ausstehend (2026-11-29)
 
 [PR #607](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/607) wurde als [4e75aa1b3299e7b06046db3476168ac72af96466](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/4e75aa1b3299e7b06046db3476168ac72af96466) gemergt. Der Native-Upgrade-/Recovery-Pfad wartet nach einem kontrollierten systemd-Neustart nun begrenzt auf die Rückkehr des mTLS-/etcd-Statusendpunkts. Ausschließlich die transienten Prozessfehler `COMMAND_FAILED:werft` und `COMMAND_TIMEOUT:werft` werden bis zu 90 Sekunden erneut geprüft; semantische oder beschädigte Antworten bleiben fail-closed. Unit-Tests decken beide Fälle ab.
