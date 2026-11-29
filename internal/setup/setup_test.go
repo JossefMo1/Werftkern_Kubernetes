@@ -39,6 +39,41 @@ func TestEnsureDataRootRejectsSymlink(t *testing.T) {
 }
 
 
+func TestEnsureDataVolumeDirectoryCreatesPrivateDirectory(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "werftkern")
+	if err := ensureDataRoot(root); err != nil {
+		t.Fatalf("create data root: %v", err)
+	}
+	if err := ensureDataVolumeDirectory(root); err != nil {
+		t.Fatalf("create volume root: %v", err)
+	}
+	info, err := os.Stat(filepath.Join(root, "volumes"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !info.IsDir() || info.Mode().Perm() != 0700 {
+		t.Fatalf("unexpected volume root: mode=%v dir=%v", info.Mode().Perm(), info.IsDir())
+	}
+}
+
+func TestEnsureDataVolumeDirectoryRejectsSymlink(t *testing.T) {
+	d := t.TempDir()
+	root := filepath.Join(d, "werftkern")
+	if err := ensureDataRoot(root); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(d, "target")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, filepath.Join(root, "volumes")); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureDataVolumeDirectory(root); err == nil || err.Error() != "DATA_DIRECTORY_INVALID" {
+		t.Fatalf("symlink accepted: %v", err)
+	}
+}
+
 func TestLocalAddressRejectsForeignAndPublic(t *testing.T) {
 	for _, s := range []string{"8.8.8.8", "169.254.169.254", "not-an-ip", "::1"} {
 		if LocalAddress(s) {
