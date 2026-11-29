@@ -98,3 +98,7 @@ Ein neuer, einmaliger Marker-Lauf ist erforderlich, weil die Evidence-Struktur g
 wurde. Alte Laufdaten werden nicht wiederverwendet; bis zum Ergebnis bleiben Countdown
 54/100 und `productionReady=false`.
 
+
+## Negativer Upgrade-Harness-Lauf (2026-11-29)
+
+Der Marker-Lauf [46256196829](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46256196829) auf Commit `8818dbad781c3d5cfa74fd1337d55ff9cd53ac54` scheiterte in der Harness-Stufe `workload`, bevor ein Upgrade-/Rollback-Schritt ausgeführt wurde. Die Schema-Erweiterung enthielt ein falsch geschlossenes Python-Heredoc (`<<'PY"`); außerdem war die Trap-Evidence bei leeren Schemafeldern nicht robust. Das Artefakt [15307558559](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46256196829/artifacts/15307558559) ist mit Digest `sha256:f9cc0e6c0ef15b17cca13b117e59b830c8008faaff92347beca4dbbb77857952` dokumentiert. Dieser negative Harness-Nachweis schließt kein Production-Gate. PR [#613](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613) korrigiert nur die Testinfrastruktur; danach ist genau ein korrigierter Marker-Lauf vorgesehen. Countdown bleibt 54/100 und `productionReady=false`.
