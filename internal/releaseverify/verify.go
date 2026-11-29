@@ -52,10 +52,15 @@ func Verify(raw, sig, key []byte, packagePath string) (Manifest, error) {
 	if m.Format != "werftkern-release/v1" || !version.MatchString(m.Version) || !version.MatchString(m.PackageVersion) || m.StateSchema != model.StateSchema || m.Architecture != "amd64" || len(m.Sources) == 0 || len(m.Sources) > 20 {
 		return m, errors.New("RELEASE_CONTRACT_UNSUPPORTED")
 	}
+	seenSources := make(map[string]struct{}, len(m.Sources))
 	for _, s := range m.Sources {
 		if !version.MatchString(s) {
 			return m, errors.New("SOURCE_VERSION_INVALID")
 		}
+		if _, exists := seenSources[s]; exists {
+			return m, errors.New("SOURCE_VERSION_DUPLICATE")
+		}
+		seenSources[s] = struct{}{}
 	}
 	f, e := safefile.OpenRead(packagePath)
 	if e != nil {

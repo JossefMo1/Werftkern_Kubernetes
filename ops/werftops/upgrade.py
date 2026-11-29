@@ -48,7 +48,14 @@ def _recovery_target(value):
         not isinstance(source, str) or not VERSION_RE.fullmatch(source) for source in sources
     ):
         raise Blocked("RECOVERY_TARGET_INVALID")
+    if len(sources) != len(set(sources)):
+        raise Blocked("RECOVERY_TARGET_INVALID")
     return value
+
+def _require_version_transition(source, target, error):
+    """Reject a journal or target that cannot represent an actual transition."""
+    if not isinstance(source, str) or not isinstance(target, str) or source == target:
+        raise Blocked(error)
 
 def _recovery_source_version(value):
     """Validate the recorded pre-update package version before recovery/finish.
@@ -118,6 +125,8 @@ def _verified_manifest(raw):
         not isinstance(source, str) or not VERSION_RE.fullmatch(source) for source in sources
     ):
         raise Blocked("RELEASE_VERIFICATION_INVALID")
+    if len(sources) != len(set(sources)):
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
     return value
 
 
@@ -133,6 +142,7 @@ def apply(package,manifest,signature,key,confirm,runner=run):
     if confirm!=m["version"]:raise Blocked("EXACT_TARGET_VERSION_CONFIRMATION_REQUIRED")
     current=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
     if current not in m["sources"]:raise Blocked("UPGRADE_SOURCE_VERSION_NOT_ALLOWED")
+    _require_version_transition(current, m["packageVersion"], "UPGRADE_TARGET_VERSION_UNCHANGED")
     package_version=runner(["dpkg-deb","-f",str(package),"Version"]).decode().strip()
     package_name=runner(["dpkg-deb","-f",str(package),"Package"]).decode().strip()
     if package_name!="werftkern" or package_version!=m["packageVersion"]:raise Blocked("PACKAGE_MANIFEST_IDENTITY_MISMATCH")
@@ -193,7 +203,10 @@ def recover(journal_path,package,manifest,signature,key,confirm,runner=run):
     _recovery_source_version(old.get("from"))
     m=verify(package,manifest,signature,key,runner)
     if m["stateSchema"]!=target["stateSchema"]:raise Blocked("STATE_SCHEMA_DOWNGRADE_FORBIDDEN")
+    _require_version_transition(old["from"], target["packageVersion"], "RECOVERY_TARGET_VERSION_UNCHANGED")
     actual=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
+    if actual not in (old["from"], target["packageVersion"]):
+        raise Blocked("RECOVERY_INSTALLED_VERSION_UNEXPECTED")
     if actual not in m["sources"]:raise Blocked("RECOVERY_SOURCE_VERSION_NOT_ALLOWED")
     if not pathlib.Path(journal_path).parent.joinpath("config.backup").is_file():raise Blocked("PREUPDATE_BACKUP_MISSING")
     with lock(ROOT/"update.lock"):
@@ -238,7 +251,8 @@ def finish(journal_path, confirm, runner=run, sleeper=time.sleep):
             raise Blocked("RECOVERY_SERVICE_LIST_INVALID")
         services = _recovery_services(j["services"])
         target=_recovery_target(j.get("recoveryTarget") or j.get("target"))
-        _recovery_source_version(j.get("from"))
+        source=_recovery_source_version(j.get("from"))
+        _require_version_transition(source, target["packageVersion"], "RECOVERY_TARGET_VERSION_UNCHANGED")
         installed=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
         if installed!=target["packageVersion"]:raise Blocked("INSTALLED_VERSION_MISMATCH")
         version=runner(["werft","version"]).decode().splitlines()

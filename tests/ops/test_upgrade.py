@@ -127,7 +127,7 @@ class Upgrades(unittest.TestCase):
    pkg=root/'repair.deb';pkg.write_bytes(b'fixture-repair-package');sha=hashlib.sha256(pkg.read_bytes()).hexdigest()
    operation='b'*32
    manifest={'format':'werftkern-release/v1','version':'0.2.0-dev.2','packageVersion':'0.2.0~dev2','packageSha256':sha,'stateSchema':2,'architecture':'amd64','sources':['0.2.1~dev1']}
-   write_json(journal,{'format':'werftkern-host-update/v1','id':operation,'clusterId':'c'*32,'from':'0.2.1~dev1','target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']},'phase':'installed','services':['werftkern-control']})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':operation,'clusterId':'c'*32,'from':'0.2.0~dev2','target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']},'phase':'installed','services':['werftkern-control']})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -312,3 +312,82 @@ class Upgrades(unittest.TestCase):
      upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
    self.assertEqual(calls,[])
    self.assertEqual(read_json(journal,private=True)['phase'],'installed')
+
+
+ def test_apply_rejects_noop_target_before_staging(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);cfg=root/'etc';cfg.mkdir()
+   pkg=root/'target.deb';pkg.write_bytes(b'fixture-package')
+   manifest={'format':'werftkern-release/v1','version':'0.2.0-dev.2',
+             'packageVersion':'0.2.0~dev2','packageSha256':hashlib.sha256(pkg.read_bytes()).hexdigest(),
+             'stateSchema':2,'architecture':'amd64','sources':['0.2.0~dev2']}
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    if args[:3]==['werft','release','verify']:return json.dumps(manifest).encode()
+    if args[0]=='dpkg-query':return b'0.2.0~dev2'
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^UPGRADE_TARGET_VERSION_UNCHANGED$'):
+     upgrade.apply(pkg,'manifest','sig','key',manifest['version'],runner)
+   self.assertFalse((root/'var').exists())
+   self.assertFalse(any(a[:3]==['werft','maintenance','on'] for a in calls))
+
+ def test_recover_rejects_unexpected_installed_version_before_mutation(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal.json';backup=root/'config.backup';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'c'*32}));(cfg/'admin.json').chmod(0o600)
+   backup.write_bytes(b'private-test-backup')
+   pkg=root/'repair.deb';pkg.write_bytes(b'fixture-repair-package')
+   manifest={'format':'werftkern-release/v1','version':'0.2.0-dev.2',
+             'packageVersion':'0.2.0~dev2','packageSha256':hashlib.sha256(pkg.read_bytes()).hexdigest(),
+             'stateSchema':2,'architecture':'amd64','sources':['0.2.9~dev9']}
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,
+                       'from':'0.2.0~dev2','phase':'installed','services':[],
+                       'target':{'format':'werftkern-release/v1','version':'0.2.1-dev.1',
+                                 'packageVersion':'0.2.1~dev1','packageSha256':'a'*64,
+                                 'stateSchema':2,'architecture':'amd64',
+                                 'sources':['0.2.0~dev2']}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    if args[:3]==['werft','release','verify']:return json.dumps(manifest).encode()
+    if args[0]=='dpkg-query':return b'0.2.9~dev9'
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root/'var'),mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^RECOVERY_INSTALLED_VERSION_UNEXPECTED$'):
+     upgrade.recover(journal,pkg,'manifest','sig','key','a'*32,runner)
+   self.assertEqual(read_json(journal,private=True)['phase'],'installed')
+   self.assertFalse(any(a[:3]==['werft','maintenance','on'] for a in calls))
+
+ def test_finish_rejects_noop_journal_transition_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal'
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,
+                       'from':'0.2.1~dev1','phase':'awaiting-runtime-qualification',
+                       'services':[],'target':{'format':'werftkern-release/v1',
+                       'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1',
+                       'packageSha256':'a'*64,'stateSchema':2,'architecture':'amd64',
+                       'sources':['0.2.0~dev2']}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^RECOVERY_TARGET_VERSION_UNCHANGED$'):
+     upgrade.finish(journal,'a'*32,runner,lambda _:None)
+   self.assertEqual(calls,[])
+
+ def test_verifier_rejects_duplicate_source_versions(self):
+  manifest={'format':'werftkern-release/v1','version':'0.2.1-dev.1',
+            'packageVersion':'0.2.1~dev1','packageSha256':'a'*64,
+            'stateSchema':2,'architecture':'amd64',
+            'sources':['0.2.0~dev2','0.2.0~dev2']}
+  calls=[]
+  def runner(args,**kw):
+   calls.append(args)
+   return json.dumps(manifest).encode()
+  with mock.patch.object(upgrade,'host_preflight',lambda:None):
+   with self.assertRaisesRegex(Blocked,'^RELEASE_VERIFICATION_INVALID$'):
+    upgrade.apply('pkg','manifest','sig','key',manifest['version'],runner)
+  self.assertEqual(len(calls),1)

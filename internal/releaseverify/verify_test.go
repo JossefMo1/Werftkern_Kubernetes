@@ -82,3 +82,26 @@ func TestVerifyRejectsOversizedPackageBeforeHashing(t *testing.T) {
 		t.Fatalf("expected bounded package rejection, got %v", err)
 	}
 }
+
+
+func TestVerifyRejectsDuplicateSourceVersions(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(pub)
+	key := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der})
+	path := filepath.Join(t.TempDir(), "pkg")
+	payload := []byte("package fixture")
+	if err := os.WriteFile(path, payload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	h := sha256.Sum256(payload)
+	m := Manifest{
+		Format: "werftkern-release/v1", Version: "0.2.1-dev.1", PackageVersion: "0.2.1~dev1",
+		PackageSHA256: hex.EncodeToString(h[:]), StateSchema: 2,
+		Sources: []string{"0.2.0~dev2", "0.2.0~dev2"}, Architecture: "amd64",
+	}
+	raw, _ := json.Marshal(m)
+	sig := ed25519.Sign(priv, raw)
+	if _, err := Verify(raw, sig, key, path); err == nil || err.Error() != "SOURCE_VERSION_DUPLICATE" {
+		t.Fatalf("expected duplicate source rejection, got %v", err)
+	}
+}
