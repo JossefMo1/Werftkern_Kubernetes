@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T00:01:26.574Z",
+  "updatedAt": "2026-11-29T00:20:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -38,21 +38,21 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Zwei echte positive Restore-Versuche scheiterten vor dem Restore-Gate: Workflow 46201693233 an einem stale etcd-Listener, Workflow 46203233307 an einem root-only /var/lib/werftkern-Parent (STORE_UNAVAILABLE). PR #559 (43dd0044498ab65320df4352f491a163961fbb78) behebt die zweite Ursache mit traversierbarer Daten-Root-Erzeugung; der nächste [run-real-vm-e2e]-Marker muss diesen Kandidaten frisch qualifizieren.",
+    "summary": "Drei echte positive Restore-Versuche scheiterten vor dem Restore-Gate: 46201693233 am stale etcd-Listener, 46203233307 am root-only Daten-Parent und 46204678619 an NODE_NOT_READY nach erfolgreichem etcd-Neustart. PR #559 behebt den Daten-Root; PR #561 ergänzt redigierte Agent-/Control-/Docker-Diagnosen für den nächsten Lauf.",
     "blockers": [
-      "Positiver Restore nach Datenverlust fehlt weiterhin: Live 46201693233 und 46203233307 scheiterten vor dem Restore.",
+      "Positiver Restore nach Datenverlust fehlt weiterhin: Live 46201693233, 46203233307 und 46204678619 scheiterten vor dem Restore.",
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
       "SBOM, signierte Artefakte, Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go fehlen.",
       "Der getestete Build ist ausdrücklich unsigned und unqualified; productionReady bleibt false."
     ],
     "successCriteria": [
-      "Jede offene Stufe wird auf exakt 0e9df26fcb96d16bb35519762cae461b8142ab62 mit gebundenem Paketdigest und maschinenlesbarer Evidence geschlossen.",
+      "Jede offene Stufe wird auf exakt demselben unveränderten Kandidaten mit übereinstimmendem sourceCommit, Paketdigest und maschinenlesbarer Evidence geschlossen.",
       "Keine Fixture- oder Parser-Evidenz ersetzt einen Live-Lauf.",
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Nach PR #559 genau einen [run-real-vm-e2e]-Marker auf dem Post-Fix-Kandidaten mergen. Bei Erfolg die neue Cluster-Identität und Restore-/Resume-Evidenz digest-gebunden dokumentieren; bei erneutem Fehler das redigierte Diagnoseartefakt auswerten. Danach Upgrade/Rollback und Load/Soak.",
+    "nextStep": "Nach PR #561 genau einen [run-real-vm-e2e]-Marker auf dem aktualisierten Kandidaten mergen. Bei erneutem Fehler die redigierten Agent-/Control-/Docker-Diagnosen auswerten; bei Erfolg neue Cluster-Identität und Restore-/Resume-Evidenz digest-gebunden dokumentieren. Danach Upgrade/Rollback und Load/Soak.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -67,7 +67,13 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/559",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/job/141160510894",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/artifacts/15286577208",
-      "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab"
+      "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/561",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/job/141165076825",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/artifacts/15287192603",
+      "sha256:a3d1b423b6b36d0a33b56c0935ea3c53a0a77783b4433ec2af918ed1052be847",
+      "sha256:e61d43b87de935c19052cb88e4fbe56dc8dbfb53a589e9f2f8b708a47ea0ba0c",
+      "sha256:99d241378158ef68ad42a9ff7246720703363ac56c9508a46ce04a73f8dbe65d"
     ]
   },
   "workstreams": [
@@ -1100,7 +1106,13 @@
         "PR #505 merged as 8c0960c5a6ce67dc38e509e191e11d8aa2d12e89. docs/STATUS.md and docs/ROADMAP.md now record PR #504's PostgreSQL Docker exec-ID validation and its exact automated CI evidence. Native/runtime test and real-etcd succeeded (https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46119034851/job/140900603836; https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46119034851/job/140900603507), Kubernetes contracts succeeded (https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46119482160), and Source/Privacy succeeded (https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46119482277). Real-vm and real-PITR were skipped; this documentation handoff closes no live Single-Host gate. productionReady remains false and the decision remains no-go.",
         "PR #511 merged as 268dee48c1d02f6a9481194ae91ba18a81438a1e. Duplicate and case-folded JSON members are rejected before schema migration decoding. Native/runtime run 46128348680 (test job 140927874322, real-etcd job 140927874140), Kubernetes run 46128348659 and Source/Privacy run 46128348685 succeeded; real-vm job 140928337734 and real-PITR job 140928338032 were skipped. No live Single-Host gate closed.",
         "PR #513 merged as f1d8bb41e4cc389b2e3fef9d194685b359fa7a95. Persisted node CPU/RAM values outside the heartbeat bounds are rejected before scheduler decisions; zero-capacity registration nodes remain valid. Native/runtime run 46132790805 (test job 140941440782, real-etcd job 140941440689), Kubernetes run 46132790971 and Source/Privacy run 46132790827 succeeded; real-vm job 140941924545 and real-PITR job 140941924730 were skipped. No live Single-Host gate closed.",
-        "PR #515 wurde als ca2c8ca8230826708f76de4e0b6f634b2ed81f7a gemergt. Der autorisierte Heartbeat- und Persistenzpfad prüft Lifecycle-Gründe jetzt zentral mit model.ValidReason auf maximal 100 Zeichen und Unicode-Steuerzeichen. Dadurch werden NUL, ESC, TAB, Newline und weitere Control Characters vor der Persistenz bzw. Dashboard-/CLI-Ausgabe fail-closed abgewiesen; Workload- und Allocation-Inventur validiert dieselbe Grenze erneut. Regressionstests decken Modell, Persistenz und Endpoint ab und prüfen, dass ein abgewiesener Heartbeat den Allocation-Zustand nicht verändert. Final bestanden: Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003 mit test https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904209 und real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904014, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476952 sowie Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476959. Real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956341132 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956340877 wurden übersprungen; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
+        "PR #515 wurde als ca2c8ca8230826708f76de4e0b6f634b2ed81f7a gemergt. Der autorisierte Heartbeat- und Persistenzpfad prüft Lifecycle-Gründe jetzt zentral mit model.ValidReason auf maximal 100 Zeichen und Unicode-Steuerzeichen. Dadurch werden NUL, ESC, TAB, Newline und weitere Control Characters vor der Persistenz bzw. Dashboard-/CLI-Ausgabe fail-closed abgewiesen; Workload- und Allocation-Inventur validiert dieselbe Grenze erneut. Regressionstests decken Modell, Persistenz und Endpoint ab und prüfen, dass ein abgewiesener Heartbeat den Allocation-Zustand nicht verändert. Final bestanden: Native/runtime https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003 mit test https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904209 und real-etcd https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140955904014, Kubernetes-Verträge https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476952 sowie Source/Privacy https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137476959. Real-vm https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956341132 und real-PITR https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46137477003/job/140956340877 wurden übersprungen; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/561",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/job/141165076825",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/artifacts/15287192603",
+        "sha256:a3d1b423b6b36d0a33b56c0935ea3c53a0a77783b4433ec2af918ed1052be847",
+        "sha256:e61d43b87de935c19052cb88e4fbe56dc8dbfb53a589e9f2f8b708a47ea0ba0c",
+        "sha256:99d241378158ef68ad42a9ff7246720703363ac56c9508a46ce04a73f8dbe65d"
       ],
       "blockers": [
         "The exact immutable candidate must be rebuilt from the current Main ref at execution time (including merged runtime hardening); the published test.17 artifact is stale.",
@@ -1124,7 +1136,7 @@
         "PR #504 changes candidate-bearing Docker readiness code; automated checks do not replace same-candidate Ubuntu installation, backup/restore, upgrade/rollback, load/soak or signed-artifact evidence.",
         "PR #515 härtet Lifecycle-Gründe gegen Steuerzeichen; die automatisierten Checks bestanden, aber der veraltete v0.2.0-dev.4-test.17-Kandidat kann diese Änderung nicht in Live-Evidenz tragen. Same-candidate Ubuntu-Installation, Backup/Restore, Upgrade/Rollback, Load/Soak und signierte Provenienz bleiben offen."
       ],
-      "nextStep": "Als nächstes positiven Datenverlust-/Restore-Lauf auf einer neuen Cluster-Identität mit Digest-Bindung vorbereiten; anschließend Upgrade/Rollback und begrenzten Load-/Soak-Test auf demselben Kandidaten durchführen.",
+      "nextStep": "Als nächstes den markierten Live-Lauf auf dem PR-561-Kandidaten ausführen, die Worker-Readiness-Diagnose auswerten und erst bei erfolgreichem Restore die neue Cluster-Identität digest-gebunden dokumentieren.",
       "lastEvidence": [
         "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
         "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -1133,7 +1145,7 @@
         "sha256:f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57",
         "sha256:74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6"
       ],
-      "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go."
+      "summary": "Drei echte positive Restore-Läufe wurden vor dem Restore-Gate gestoppt. 46201693233 scheiterte am stale etcd-Listener, 46203233307 am root-only /var/lib/werftkern-Parent und 46204678619 an NODE_NOT_READY, obwohl der neu erzeugte etcd-Store aktiv wurde. PR #559 behebt den Daten-Root; PR #561 ergänzt redigierte Agent-/Control-/Docker-Diagnosen. productionReady bleibt false und der Countdown bleibt 40/100."
     },
     {
       "id": "E2E-H01",
@@ -1443,17 +1455,36 @@
     }
   ],
   "recentAutomation": {
-    "commit": "9df90eb01eb8e41c444d342ceec4331f0fdd0a70",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/533",
-    "summary": "PR #533 wurde als 9df90eb01eb8e41c444d342ceec4331f0fdd0a70 gemergt. Der Worker-Upgrade-Pfad validiert die persistierte agent.json-Identität jetzt fail-closed (Cluster-/Node-Bindung, 32-stellige Instance-ID und kanonische private/Loopback-IPv4-Adresse), bevor Signaturprüfung, Statusabfrage, Docker-, systemd- oder dpkg-Befehle starten. Beschädigte Identitäten liefern WORKER_CONFIG_INVALID statt KeyError/AttributeError; vier gezielte Regressionstests und 112 Operations-Tests bestanden lokal. GitHub-Evidenz: Native/runtime Run 46162850002 mit Test 141033813761 und Real-etcd 141033813878 bestanden; Kubernetes-Verträge Run 46162850031 und Source/Privacy Run 46162849978 bestanden. Real-vm Job 141034601991 und Real-PITR Job 141034602064 wurden übersprungen. Dies ist automatisierte Runtime-/Security-Evidenz; kein Live-Single-Host-Production-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go.",
+    "commit": "76116d6b5c859b9cd34ddad6050676fc38ead342",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/561",
+    "summary": "PR #561 wurde als 76116d6b5c859b9cd34ddad6050676fc38ead342 gemergt. Der dritte echte Restore-Lauf 46204678619 bestätigte den traversierbaren Daten-Root und einen aktiven etcd-Leader, scheiterte aber an NODE_NOT_READY. Agent-/Control-/Docker-Diagnosen sind für den nächsten markierten Lauf erweitert; productionReady bleibt false, der Countdown bleibt 40/100.",
     "restoreFailure": {
-      "workflowRunId": 46203233307,
-      "sourceCommit": "e8d4a780908c53679bc685990b033303a7511c2f",
-      "status": "failure",
+      "status": "failed",
+      "sourceCommit": "2e8051e6dc26a43eab64d0d4d266dcc8a9ba7822",
+      "workflowRunId": 46204678619,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/job/141165076825",
       "stage": "positive-data-loss-and-restore",
-      "error": "STORE_UNAVAILABLE: root-only data parent",
-      "artifactDigest": "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab",
-      "recordedAt": "2026-11-29T00:01:26.574Z"
+      "error": "NODE_NOT_READY after the fresh etcd store became active; the restored local agent did not report readiness within the setup deadline.",
+      "artifact": {
+        "name": "actual-ubuntu-vm-evidence",
+        "id": 15287192603,
+        "digest": "sha256:a3d1b423b6b36d0a33b56c0935ea3c53a0a77783b4433ec2af918ed1052be847",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/artifacts/15287192603",
+        "packageSha256": "e61d43b87de935c19052cb88e4fbe56dc8dbfb53a589e9f2f8b708a47ea0ba0c",
+        "backupDigestSha256": "99d241378158ef68ad42a9ff7246720703363ac56c9508a46ce04a73f8dbe65d"
+      },
+      "fixMerged": {
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/559",
+        "mergeCommit": "43dd0044498ab65320df4352f491a163961fbb78",
+        "summary": "The live attempt confirmed that ensureDataRoot recreates the data root with traversable 0755; etcd became active and elected a leader."
+      },
+      "diagnosticFollowUp": {
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/561",
+        "mergeCommit": "76116d6b5c859b9cd34ddad6050676fc38ead342",
+        "summary": "The next run will include redacted agent/control journals and bounded Docker diagnostics when NODE_NOT_READY occurs."
+      },
+      "note": "Dies ist echte Live-Fehlerevidenz; der etcd-Daten-Root-Fehler ist in diesem Lauf nicht mehr aufgetreten, aber der restaurierte Worker wurde nicht bereit. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
     }
   },
   "liveQualification": {
@@ -1508,29 +1539,34 @@
       "signed-artifacts-and-provenance",
       "maintainer-review-and-go-no-go"
     ],
-    "note": "Die bisherigen beobachteten Stufen bleiben qualifiziert; zwei positive Restore-Läufe scheiterten live jeweils vor dem Restore-Gate: zuerst am etcd-Listener-Restart, danach am root-only Daten-Parent. PR #559 behebt den zweiten produktiven Fehler. Der nächste Lauf muss diesen Fix live prüfen.",
+    "note": "Die bisherigen beobachteten Stufen bleiben qualifiziert; drei positive Restore-Läufe scheiterten live jeweils vor dem Restore-Gate: zuerst am etcd-Listener-Restart, danach am root-only Daten-Parent und zuletzt an NODE_NOT_READY nach aktivem etcd. PR #559 behebt den Daten-Root; PR #561 erweitert die redigierte Diagnose. Der nächste Lauf muss die Worker-Readiness-Ursache auf demselben Kandidaten klären.",
     "lastAttempt": {
       "status": "failed",
-      "sourceCommit": "e8d4a780908c53679bc685990b033303a7511c2f",
-      "workflowRunId": 46203233307,
-      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307",
-      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/job/141160510894",
+      "sourceCommit": "2e8051e6dc26a43eab64d0d4d266dcc8a9ba7822",
+      "workflowRunId": 46204678619,
+      "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619",
+      "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/job/141165076825",
       "stage": "positive-data-loss-and-restore",
-      "error": "STORE_UNAVAILABLE because the freshly recreated /var/lib/werftkern parent remained root-only (0700), so wk-runtime could not traverse the etcd data directory",
+      "error": "NODE_NOT_READY after the fresh etcd store became active; the restored local agent did not report readiness within the setup deadline.",
       "artifact": {
         "name": "actual-ubuntu-vm-evidence",
-        "id": 15286577208,
-        "digest": "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab",
-        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/artifacts/15286577208",
-        "packageSha256": "7d0878ae9a5042b4aa396a5b3ca6dafd55e5525594ac1976a2d76b80935ed3f1",
-        "backupDigestSha256": "d86791629c963a9c817034a6734b4dff7869b65eeb15e2d4712642d37e82923c"
+        "id": 15287192603,
+        "digest": "sha256:a3d1b423b6b36d0a33b56c0935ea3c53a0a77783b4433ec2af918ed1052be847",
+        "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46204678619/artifacts/15287192603",
+        "packageSha256": "e61d43b87de935c19052cb88e4fbe56dc8dbfb53a589e9f2f8b708a47ea0ba0c",
+        "backupDigestSha256": "99d241378158ef68ad42a9ff7246720703363ac56c9508a46ce04a73f8dbe65d"
       },
       "fixMerged": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/559",
         "mergeCommit": "43dd0044498ab65320df4352f491a163961fbb78",
-        "summary": "ensureDataRoot recreates and validates /var/lib/werftkern with traversable 0755 before creating etcd/control children; symlinks and non-directories fail closed."
+        "summary": "The live attempt confirmed that ensureDataRoot recreates the data root with traversable 0755; etcd became active and elected a leader."
       },
-      "note": "Dies ist echte Live-Fehlerevidenz; kein Restore-Gate wurde geschlossen. Der Kandidat bleibt unsigned/unqualified, productionReady=false und Go/No-Go=no-go."
+      "diagnosticFollowUp": {
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/561",
+        "mergeCommit": "76116d6b5c859b9cd34ddad6050676fc38ead342",
+        "summary": "The next run will include redacted agent/control journals and bounded Docker diagnostics when NODE_NOT_READY occurs."
+      },
+      "note": "Dies ist echte Live-Fehlerevidenz; der etcd-Daten-Root-Fehler ist in diesem Lauf nicht mehr aufgetreten, aber der restaurierte Worker wurde nicht bereit. Kein positiver Restore-Gate wurde geschlossen. productionReady bleibt false und Go/No-Go bleibt no-go."
     },
     "attemptHistory": [
       {
@@ -1553,6 +1589,29 @@
           "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/557",
           "mergeCommit": "3517f0ac1db877a43eec4a0e2e2f6548cd41121f",
           "summary": "Stoppe und verifiziere den etcd-Listener nach dem Dienststopp, beseitige stale Listener-Prozesse und veröffentliche bei erneutem Setup-Fehler ein redigiertes Diagnoseartefakt."
+        },
+        "note": "Dies ist echte Live-Fehlerevidenz; kein Restore-Gate wurde geschlossen. Der Kandidat bleibt unsigned/unqualified, productionReady=false und Go/No-Go=no-go."
+      },
+      {
+        "status": "failed",
+        "sourceCommit": "e8d4a780908c53679bc685990b033303a7511c2f",
+        "workflowRunId": 46203233307,
+        "workflow": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307",
+        "realVmJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/job/141160510894",
+        "stage": "positive-data-loss-and-restore",
+        "error": "STORE_UNAVAILABLE because the freshly recreated /var/lib/werftkern parent remained root-only (0700), so wk-runtime could not traverse the etcd data directory",
+        "artifact": {
+          "name": "actual-ubuntu-vm-evidence",
+          "id": 15286577208,
+          "digest": "sha256:dacd041d279daa3ad574fabcd8beb250910e58340e4df16d22a62ce02d196aab",
+          "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46203233307/artifacts/15286577208",
+          "packageSha256": "7d0878ae9a5042b4aa396a5b3ca6dafd55e5525594ac1976a2d76b80935ed3f1",
+          "backupDigestSha256": "d86791629c963a9c817034a6734b4dff7869b65eeb15e2d4712642d37e82923c"
+        },
+        "fixMerged": {
+          "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/559",
+          "mergeCommit": "43dd0044498ab65320df4352f491a163961fbb78",
+          "summary": "ensureDataRoot recreates and validates /var/lib/werftkern with traversable 0755 before creating etcd/control children; symlinks and non-directories fail closed."
         },
         "note": "Dies ist echte Live-Fehlerevidenz; kein Restore-Gate wurde geschlossen. Der Kandidat bleibt unsigned/unqualified, productionReady=false und Go/No-Go=no-go."
       }
