@@ -1,0 +1,38 @@
+import pathlib
+import unittest
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+HARNESS = ROOT / "tests" / "e2e" / "ubuntu-upgrade-rollback.sh"
+
+
+class UpgradeRollbackContractTests(unittest.TestCase):
+    def test_workflow_preserves_baseline_without_breaking_single_package_vm_job(self):
+        workflow = WORKFLOW.read_text()
+        self.assertIn("name: upgrade-lab-baseline", workflow)
+        self.assertIn("real-upgrade-rollback:", workflow)
+        self.assertIn("run_real_upgrade_rollback", workflow)
+        self.assertIn("[run-real-upgrade-rollback]", workflow)
+        self.assertIn("actions/download-artifact", workflow)
+        self.assertIn("tests/e2e/ubuntu-upgrade-rollback.sh", workflow)
+        self.assertIn("test \"$(find \"$PWD/target-artifacts\" -name '*.deb' -type f | wc -l)\" -eq 1", workflow)
+        self.assertIn('productionReady":false', workflow)
+
+    def test_harness_binds_source_packages_and_qualifies_both_directions(self):
+        content = HARNESS.read_text()
+        self.assertIn("WERFT_CANDIDATE_COMMIT", content)
+        self.assertIn("BUILD-INFO.json", content)
+        self.assertIn("openssl genpkey -algorithm ED25519", content)
+        self.assertIn("openssl pkeyutl -sign -rawin", content)
+        self.assertIn("werft-ops upgrade apply", content)
+        self.assertIn("werft-ops upgrade rollback", content)
+        self.assertIn("werft-ops upgrade finish", content)
+        self.assertIn("completed-runtime-verified", content)
+        self.assertIn("qualification", content)
+        self.assertIn('"productionReady": False', content)
+        self.assertIn("assert_ready 2", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
