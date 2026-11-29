@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T06:56:05Z",
+  "updatedAt": "2026-11-29T08:03:02Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -38,7 +38,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Fail-closed Upgrade-Journalgrenzen validieren jetzt from-Paketversion und vollständiges Zielmanifest; offen bleiben Upgrade/Datenmigration/API-Kompatibilität/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go.",
+    "summary": "Fail-closed Upgrade-Journalgrenzen validieren jetzt from-Paketversion, vollständiges Zielmanifest und einen echten Versionsübergang; offen bleiben Upgrade/Datenmigration/API-Kompatibilität/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go-/No-Go.",
     "blockers": [
       "Upgrade, Datenmigration, API-Kompatibilität und Rollback fehlen.",
       "Load-/Soak-, Ressourcen-/Leak- und Fehlerjournal-Evidenz fehlen.",
@@ -51,7 +51,7 @@
       "Production bleibt no-go, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Auf demselben unveränderten Native-Kandidaten 0901cbefef9d2450e97360a8d85894ad0375cb27 Upgrade/Datenmigration/API-Kompatibilität/Rollback als eigene Evidence vorbereiten; die Journalgrenzen sind automatisiert verifiziert, ersetzen aber keinen Live-Lauf. Anschließend Load/Soak und Supply-Chain-Nachweise.",
+    "nextStep": "Auf demselben unveränderten Native-Kandidaten Upgrade/Datenmigration/API-Kompatibilität/Rollback als eigene Evidence vorbereiten. PR #593 schließt automatisierte No-op-/stale-journal-Grenzen, ersetzt aber keinen Live-Lauf. Anschließend Load/Soak und Supply-Chain-Nachweise.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46199046786/job/141147599319",
@@ -123,7 +123,14 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/077ffb9c273edd951755835e96255599f3fb0a65",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46235442135",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46235442121",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46235442103"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46235442103",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/593",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/ac5d937ac2cc4780bd4e24f810892b941e5f58d0",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46240451394",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46240451394/job/141275851467",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46240451394/job/141275851309",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46240451371/job/141275851226",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46240451385/job/141275851181"
     ]
   },
   "workstreams": [
@@ -1465,25 +1472,25 @@
       "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
       "documentationSummary": "PR #577 dokumentiert das digest-gebundene Native-Single-Host-Restore-Runbook. Gate 70 ist dokumentiert; das getestete Paket und die Live-Evidence bleiben an sourceCommit 0901cbefef9d2450e97360a8d85894ad0375cb27 gebunden.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/591",
-        "mergeCommit": "077ffb9c273edd951755835e96255599f3fb0a65",
-        "summary": "PR #591 erzwingt vollständige Zielmanifestfelder in recover/finish vor externer Mutation; automatisiert verifiziert, nicht live qualifiziert.",
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/593",
+        "mergeCommit": "ac5d937ac2cc4780bd4e24f810892b941e5f58d0",
+        "summary": "PR #593 erzwingt echte Paketübergänge: kein No-op-Ziel, Recovery nur mit erwarteter Journal-Quell-/Zielversion und keine doppelten Quellen im signierten Manifest; Native-/Contract-/Real-etcd-/Source-Prüfungen grün, kein Live-Upgrade-/Rollback-Gate.",
         "liveGateStatus": "pending-upgrade-rollback-live"
       },
-      "updatedAt": "2026-11-29T06:56:05Z"
+      "updatedAt": "2026-11-29T08:03:02Z"
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/577",
-    "summary": "Der unveränderte Main-Kandidat 0901cbefef9d2450e97360a8d85894ad0375cb27 ist live bis zum Dashboard-/CLI-Nachweis nach Restore qualifiziert. Restore-Runbook, Upgrade/Rollback, Load/Soak und signierte Supply-Chain-Evidenz fehlen.",
+    "summary": "Der unveränderte Main-Kandidat 0901cbefef9d2450e97360a8d85894ad0375cb27 bleibt live bis zum Dashboard-/CLI-Nachweis nach Restore qualifiziert. PR #593 härtet die automatisierten Upgrade-/Recovery-Grenzen; Restore-Runbook, Upgrade/Rollback, Load/Soak und signierte Supply-Chain-Evidenz fehlen.",
     "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
     "nextCandidateRequired": true,
-    "updatedAt": "2026-11-29T06:56:05Z",
+    "updatedAt": "2026-11-29T08:03:02Z",
     "latestHardening": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/591",
-      "mergeCommit": "077ffb9c273edd951755835e96255599f3fb0a65",
-      "summary": "PR #591 validiert Format, Digest, Architektur, State-Schema und Quellenliste des persistierten Upgrade-Zielmanifests; automatisiert verifiziert, nicht live qualifiziert.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/593",
+      "mergeCommit": "ac5d937ac2cc4780bd4e24f810892b941e5f58d0",
+      "summary": "PR #593 erzwingt echte Paketübergänge: kein No-op-Ziel, Recovery nur mit erwarteter Journal-Quell-/Zielversion und keine doppelten Quellen im signierten Manifest; Native-/Contract-/Real-etcd-/Source-Prüfungen grün, kein Live-Upgrade-/Rollback-Gate.",
       "liveGateStatus": "pending-upgrade-rollback-live"
     },
     "documentationMergedCommit": "caa1b6ad03eb274c66bc9e8f3b0defd3ed5db828",
