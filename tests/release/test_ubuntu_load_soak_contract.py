@@ -48,7 +48,12 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             '"errorLogReview"',
             'journalctl --no-pager',
             'journal_error_lines',
+            'journal_known_transient',
+            'journal_unexpected_error_lines',
             'journal_leak_markers',
+            '"knownTransientMarkers"',
+            '"unexpectedErrorLines"',
+            '"allowlistedTransient"',
             'systemctl show -p MainPID',
             'ps -p',
         ):
@@ -66,7 +71,9 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'load-soak-samples.ndjson',
             'errorLogReview',
             'errorLines',
+            'unexpectedErrorLines',
             'leakMarkers',
+            'allowlistedTransient',
             'productionReady":false',
         ):
             self.assertIn(value, workflow)
