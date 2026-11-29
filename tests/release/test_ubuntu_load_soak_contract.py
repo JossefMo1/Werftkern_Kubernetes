@@ -64,6 +64,9 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'actual-ubuntu-load-soak-evidence',
             'load-soak-result.json',
             'load-soak-samples.ndjson',
+            'errorLogReview',
+            'errorLines',
+            'leakMarkers',
             'productionReady":false',
         ):
             self.assertIn(value, workflow)
