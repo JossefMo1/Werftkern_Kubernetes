@@ -74,3 +74,6 @@ Nach dem Merge von PR #619 wird genau ein `[run-real-load-soak]`-Marker-Lauf auf
 ## Einmaliger Live-Lauf: Journal-/Leak-Review nach expliziter Allowlist
 
 Nach dem Merge von PR #621 wird genau ein neuer `[run-real-load-soak]`-Marker-Lauf auf dem unveränderten Main-Commit ausgeführt. Der Harness klassifiziert den bekannten transienten Marker `heartbeat_failed; keeping last durable desired state` separat und lehnt jeden anderen Fehler- oder Leak-Marker ab. Die Evidence muss `errorLogReview.review=passed`, `unexpectedErrorLines=0`, `leakMarkers=0`, die exakte Allowlist, passende Paket-`BUILD-INFO` und `productionReady=false` ausweisen. Dieser Lauf bleibt `unqualified-lab-mechanics-only; not production evidence`; ein Fehlschlag lässt Punkt 87 offen.
+
+
+Der einmalige Ausführungsschritt wird über einen Merge-Commit mit dem exakten Commit-Marker `[run-real-load-soak]` ausgelöst, da der Workflow nur diesen unveränderlichen Push-Marker akzeptiert. Ein übersprungener Job ist kein Live-Nachweis und schließt kein Gate.
