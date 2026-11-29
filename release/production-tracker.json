@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T02:35:00Z",
+  "updatedAt": "2026-11-29T02:45:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -1449,10 +1449,10 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
-      "codeCommit": "e6d94a67c16936e428cc42088d5b3a2cfb3b92ce",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573",
-      "summary": "PR #573 ist in main. Der nächste markierte Kandidat muss nach Identitätswechsel einen neuen Dashboard-Prozess starten, authentifizieren und den restaurierten Cluster-State mit zwei ready Allocations live nachweisen.",
+      "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+      "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
+      "summary": "Der markierte Main-Lauf auf 0901cbefef9d2450e97360a8d85894ad0375cb27 qualifizierte Dashboard/CLI nach Restore live; der nächste Handoff dokumentiert Runbook und verbleibende Gates.",
       "nextCandidateRequired": true,
       "documentationMergedCommit": "dcf6b5b8a75faf928fa12762fd70187a27259325",
       "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/574",
@@ -1463,7 +1463,7 @@
         "summary": "PR #573 behebt den Dashboard-HTTP-503 nach Restore durch Neustart und neue Authentisierung; live noch nicht qualifiziert.",
         "liveGateStatus": "pending-post-fix-live"
       },
-      "updatedAt": "2026-11-29T02:20:00Z"
+      "updatedAt": "2026-11-29T02:45:00Z"
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
