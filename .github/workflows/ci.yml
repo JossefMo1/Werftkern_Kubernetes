@@ -348,8 +348,7 @@ jobs:
           if sudo test -d /var/tmp/werftkern-upgrade-rollback; then
             sudo cp /var/tmp/werftkern-upgrade-rollback/upgrade-rollback-result.json upgrade-rollback-evidence/ 2>/dev/null || true
           fi
-          test -s upgrade-rollback-evidence/upgrade-rollback-result.json || printf '%s
-' '{"status":"missing","productionReady":false,"qualification":"no live result was produced"}' > upgrade-rollback-evidence/upgrade-rollback-result.json
+          test -s upgrade-rollback-evidence/upgrade-rollback-result.json || printf '%s\\n' '{"status":"missing","productionReady":false,"qualification":"no live result was produced"}' > upgrade-rollback-evidence/upgrade-rollback-result.json
           sudo chown -R "$(id -u):$(id -g)" upgrade-rollback-evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # verified release reference, 2026-09-27.0.2
         if: always()
