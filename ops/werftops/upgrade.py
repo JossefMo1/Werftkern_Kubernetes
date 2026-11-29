@@ -44,9 +44,11 @@ def _recovery_target(value):
     if value.get("architecture") != "amd64":
         raise Blocked("RECOVERY_TARGET_INVALID")
     sources = value.get("sources")
-    if type(sources) is not list or not 0 < len(sources) <= 20 or len(sources) != len(set(sources)) or any(
+    if type(sources) is not list or not 0 < len(sources) <= 20 or any(
         not isinstance(source, str) or not VERSION_RE.fullmatch(source) for source in sources
     ):
+        raise Blocked("RECOVERY_TARGET_INVALID")
+    if len(sources) != len(set(sources)):
         raise Blocked("RECOVERY_TARGET_INVALID")
     return value
 
@@ -119,9 +121,11 @@ def _verified_manifest(raw):
     if value.get("architecture") != "amd64":
         raise Blocked("RELEASE_VERIFICATION_INVALID")
     sources = value.get("sources")
-    if type(sources) is not list or not 0 < len(sources) <= 20 or len(sources) != len(set(sources)) or any(
+    if type(sources) is not list or not 0 < len(sources) <= 20 or any(
         not isinstance(source, str) or not VERSION_RE.fullmatch(source) for source in sources
     ):
+        raise Blocked("RELEASE_VERIFICATION_INVALID")
+    if len(sources) != len(set(sources)):
         raise Blocked("RELEASE_VERIFICATION_INVALID")
     return value
 
