@@ -50,6 +50,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'journal_error_lines',
             'journal_known_transient',
             'journal_unexpected_error_lines',
+            'journal_leak_markers',
             '"knownTransientMarkers"',
             '"unexpectedErrorLines"',
             '"allowlistedTransient"',
@@ -70,7 +71,9 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'load-soak-samples.ndjson',
             'errorLogReview',
             'errorLines',
+            'unexpectedErrorLines',
             'leakMarkers',
+            'allowlistedTransient',
             'productionReady":false',
         ):
             self.assertIn(value, workflow)
