@@ -41,6 +41,10 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('second_sha="$(sha256sum dist/werftkern_0.2.0~dev4_amd64.deb', content)
         self.assertIn('test "$first_sha" = "$second_sha"', content)
         self.assertIn('reproducible-build.json', content)
+        self.assertIn('Build and inspect upgrade-lab baseline package (not production evidence)', content)
+        self.assertIn('WERFT_RELEASE_VERSION=0.2.0-dev.3', content)
+        self.assertIn('WERFT_PACKAGE_VERSION=0.2.0~dev3', content)
+        self.assertIn('info["packageVersion"] == "0.2.0~dev3"', content)
 
     def test_test_release_rebuilds_native_package_from_same_candidate_epoch(self):
         workflow = (ROOT / ".github" / "workflows" / "test-release.yml").read_text()
