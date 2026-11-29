@@ -180,11 +180,13 @@ stage=workload
 werft demo --replicas 2 --wait
 assert_ready() {
   expected="$1"
-  werft status --json | python3 - "$expected" <<'PY'
+  status_file="$private/status.json"
+  werft status --json > "$status_file"
+  python3 - "$status_file" "$expected" <<'PY'
 import json
 import sys
-state = json.load(sys.stdin)
-expected = int(sys.argv[1])
+state = json.load(open(sys.argv[1]))
+expected = int(sys.argv[2])
 workload = state["workloads"]["demo"]
 allocations = [item for item in state["allocations"].values() if item["desired"] == "run"]
 assert workload["phase"] == "ready"
