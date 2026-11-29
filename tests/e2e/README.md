@@ -64,3 +64,8 @@ bindet Quell-Commit und `BUILD-INFO.json` des Debian-Pakets und misst echte Cont
 Ressourcen, CLI-/Health-Checks und lokale Demo-HTTP-Endpunkte. Das Ergebnis enthält immer
 `productionReady=false` und `unqualified-lab-mechanics-only; not production evidence`; erst ein
 vollständiger Live-Lauf für den unveränderten Kandidaten darf diesen Gate bewerten.
+
+
+## Einmaliger Live-Lauf: Journal-/Leak-Review
+
+Nach dem Merge von PR #619 wird genau ein `[run-real-load-soak]`-Marker-Lauf auf dem unveränderten Main-Commit ausgeführt. Der Harness prüft bounded Load-/Soak-Mechanik und eine zeitlich begrenzte systemd-Journalprüfung für Controller, Agent und etcd. Nur eine Evidence mit `errorLogReview.review=passed`, null Fehler-/Leak-Markern, passender Paket-`BUILD-INFO` und `productionReady=false` ist gültig. Dieser Lauf bleibt `unqualified-lab-mechanics-only; not production evidence`; ein Fehlschlag lässt Punkt 87 offen.
