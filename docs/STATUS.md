@@ -1,3 +1,11 @@
+## Native Single-Host Live-Handoff — Dashboard-503 nach Restore (2026-11-29)
+
+Der markierte Lauf [46212202229](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229) auf dem Kandidaten [214b2f60cdcd4ff2361711706c560039ff9cdca0](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/214b2f60cdcd4ff2361711706c560039ff9cdca0) erreichte auf Ubuntu 24.04.5 amd64 den echten Restore auf neuer Cluster-Identität, den pausierten Zustand, Resume/Readiness und zwei bereite Allocations. Danach antwortete die Dashboard-State-Anfrage mit dem vor dem Identitätswechsel gestarteten Prozess mit HTTP 503; `dashboard-state-after-restore.json` blieb leer und der Job [141188728337](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/job/141188728337) ist deshalb fehlgeschlagen.
+
+Das Evidence-Artefakt [15289279789](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46212202229/artifacts/15289279789) hat Digest `sha256:162e9439862cd4607e5c87b9d2c435a4f4c40b551f7b5ccded0b29919d66a5c0`; Paketdigest `5207f5c8e6a3dc43b6dc3ec75849b9773878bb7628ec1de8cc12ce0753abb5a4`, Backupdigest `c9519eccf44c36eddc7380c895e2bd62f3b7fdbde191849f89da78122ecbe2c5`.
+
+PR [#573](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/573) wurde als [e6d94a67c16936e428cc42088d5b3a2cfb3b92ce](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e6d94a67c16936e428cc42088d5b3a2cfb3b92ce) gemergt. Der Harness beendet den alten Dashboard-Prozess nach dem Restore, startet ihn auf einem neuen Port neu und authentifiziert eine frische lokale Session. Nur ein neuer unveränderter Live-Lauf kann Punkt 69 schließen. Countdown bleibt **45/100**, `productionReady=false`, Go/No-Go `no-go`; HA/Multi-Host und Kubernetes-Production bleiben zurückgestellt.
+
 ## Native Single-Host Handoff — Dashboard-State nach Restore (2026-11-29)
 
 PR [#571](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/571) wurde als [5dac5d22f656a1385ebe08375834f860a6e11cb2](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/5dac5d22f656a1385ebe08375834f860a6e11cb2) gemergt. Der Harness prüft jetzt nach dem erfolgreichen Restore/Resume zusätzlich den authentifizierten lokalen Dashboard-State: neue Ziel-Cluster-ID, bereites `demo`-Workload und zwei bereite Allocations; `dashboard-state-after-restore.json` wird über die nicht-geheime Allowlist veröffentlicht.
