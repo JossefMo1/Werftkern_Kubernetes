@@ -15,6 +15,14 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('SOURCE_DATE_EPOCH must be an integer Unix timestamp', content)
         self.assertIn('date -u -d "@$source_epoch"', content)
 
+    def test_upgrade_lab_version_overrides_are_paired_and_strict(self):
+        content = BUILD_SCRIPT.read_text()
+        self.assertIn('WERFT_RELEASE_VERSION and WERFT_PACKAGE_VERSION must be provided together', content)
+        self.assertIn('WERFT_RELEASE_VERSION must match <major>.<minor>.<patch>-<label>', content)
+        self.assertIn('WERFT_PACKAGE_VERSION must match <major>.<minor>.<patch>~<label>', content)
+        self.assertIn('WERFT_RELEASE_VERSION and WERFT_PACKAGE_VERSION must share the same numeric version', content)
+        self.assertIn('package_path="dist/werftkern_\\${package_version}_amd64.deb"', content)
+        self.assertIn("'packageVersion':os.environ['PACKAGE_VERSION']", content)
     def test_go_build_disables_implicit_vcs_metadata(self):
         content = BUILD_SCRIPT.read_text()
         self.assertIn('build_flags=(-trimpath -buildvcs=false)', content)
