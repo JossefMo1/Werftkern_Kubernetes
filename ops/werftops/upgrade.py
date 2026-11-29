@@ -136,6 +136,25 @@ def verify(package, manifest, signature, key, runner=run):
                   "--package", str(package)])
     return _verified_manifest(raw)
 
+def _status_after_restart(runner=run, timeout=90, sleeper=time.sleep):
+    """Wait for the local API to return after a controlled service restart.
+
+    systemd reports a process as started before the mTLS listener and its etcd
+    state are necessarily ready.  A single immediate status probe therefore
+    turns a healthy update into a false failure.  Retry only the process-level
+    readiness errors for a bounded window; malformed/semantic responses still
+    fail closed in their normal caller.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        try:
+            return runner(["werft", "status", "--json"], timeout=max(1, min(30, int(remaining))))
+        except Blocked as error:
+            if not str(error).startswith(("COMMAND_FAILED:werft", "COMMAND_TIMEOUT:werft")) or remaining <= 0:
+                raise
+            sleeper(min(1.0, remaining))
+
 def apply(package,manifest,signature,key,confirm,runner=run):
     host_preflight()
     m=verify(package,manifest,signature,key,runner)
@@ -179,7 +198,7 @@ def apply(package,manifest,signature,key,confirm,runner=run):
         state["phase"]="installed";write_json(journal,state)
         for service in active:runner(["systemctl","start",service])
         # Recovery remains frozen if verification fails. No automatic state downgrade.
-        runner(["werft","status","--json"],timeout=90)
+        _status_after_restart(runner, timeout=90)
         installed=runner(["dpkg-query","-W","-f=${Version}","werftkern"]).decode().strip()
         if installed!=m["packageVersion"]:raise Blocked("INSTALLED_VERSION_MISMATCH")
         state["phase"]="awaiting-runtime-qualification";write_json(journal,state)
@@ -221,7 +240,7 @@ def recover(journal_path,package,manifest,signature,key,confirm,runner=run):
         for service in services:runner(["systemctl","stop",service])
         runner(["dpkg","--install",str(staged)],timeout=600)
         for service in services:runner(["systemctl","start",service])
-        runner(["werft","status","--json"],timeout=90)
+        _status_after_restart(runner, timeout=90)
         old["phase"]="awaiting-runtime-qualification";old["recoveryTarget"]=m;write_json(journal_path,old)
         return old
 
@@ -359,7 +378,7 @@ def rollback(journal_path, package, manifest, signature, key, confirm, runner=ru
         runner(["dpkg", "--install", str(staged)], timeout=600)
         for service in services:
             runner(["systemctl", "start", service])
-        runner(["werft", "status", "--json"], timeout=90)
+        _status_after_restart(runner, timeout=90)
         installed = runner(["dpkg-query", "-W", "-f=" + "$" + "{Version}", "werftkern"]).decode().strip()
         if installed != m["packageVersion"]:
             raise Blocked("ROLLBACK_INSTALLED_VERSION_MISMATCH")
