@@ -1377,21 +1377,21 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
-      "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
-      "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
+      "commit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
+      "codeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
+      "summary": "PR #563 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563) wurde als 9e02aa8d8760f355abf75031a367beb99cd7aa15 in main übernommen. Der vierte echte Ubuntu-Lauf 46206142139 belegte aktives etcd und Control, scheiterte aber am Agent-Systemd-Fehler 226/NAMESPACE wegen des fehlenden /var/lib/werftkern/volumes-Pfads. Der Fix rekonstruiert den Pfad mit 0700 und fail-closed Validierung; der nächste Marker muss ihn live qualifizieren.",
       "nextCandidateRequired": true,
       "documentationMergedCommit": "7b796a8b5f7f0429055363a3bd92b0ccaf7bab8c",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/552",
-      "documentationSummary": "PR #552 dokumentierte die vorherige Live-E2E-Evidenz; dieser Tracker-Handoff wird mit PR #553 auf den aktuellen Code-Commit fortgeschrieben.",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/564",
+      "documentationSummary": "PR #564 dokumentiert den vierten Live-Fehler, bindet die Digests und fordert genau einen Post-Fix-Live-Lauf an; der Dokumentationshandoff ist noch nicht gemergt.",
       "latestHardening": {
-        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
-        "mergeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
-        "summary": "PR #553 (https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553) wurde als 0e9df26fcb96d16bb35519762cae461b8142ab62 in main übernommen. Der markierte Main-Lauf 46199046786 führte den unveränderten unsigned/unqualified Paketpfad auf Ubuntu 24.04.5 amd64 aus. Zusätzlich zu den vorherigen Stufen bestanden Dashboard-Start/Login/State-Abruf mit negativer Authorization-/Host-Prüfung, gezieltes Prozessfehler-Recovery mit Container-Ersatz und die Veröffentlichung eines SHA-256-Digests des verschlüsselten Backups. Real-vm Job 141147599319; Artifact actual-ubuntu-vm-evidence Digest sha256:ec47331ff7640689699fdc117b53171cbb1cf321fc16302226f8fef0f15b7a00; Paketdigest f534c94e57772994652a0c92587bb2c7ba408d090ca946b11c2b07213f62fc57; Backupdigest 74a51a1c892fb4f5cf0ff1bfc6d2d70124b97c2e8031e06e1debc515f3415df6. Positiver Restore auf neuer Cluster-Identität, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Nutzerfeedback und Maintainer-Go/No-Go bleiben offen; productionReady bleibt false und Go/No-Go bleibt no-go.",
-        "liveGateStatus": "partial-live-evidence-only"
+        "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/563",
+        "mergeCommit": "9e02aa8d8760f355abf75031a367beb99cd7aa15",
+        "summary": "PR #563 rekonstruiert den fehlenden /var/lib/werftkern/volumes-Pfad vor dem Service-Start und weist unsichere Pfade zurück.",
+        "liveGateStatus": "pending-post-fix-live"
       },
-      "updatedAt": "2026-11-28T23:03:00Z"
+      "updatedAt": "2026-11-29T00:52:00Z"
     },
     "commit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
     "codeCommit": "0e9df26fcb96d16bb35519762cae461b8142ab62",
