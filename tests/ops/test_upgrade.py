@@ -174,6 +174,20 @@ class Upgrades(unittest.TestCase):
      upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
    self.assertEqual(calls,[])
 
+ def test_recover_rejects_unsupported_state_schema_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal.json';cfg=root/'etc';cfg.mkdir()
+   (cfg/'admin.json').write_text(json.dumps({'clusterId':'c'*32}));(cfg/'admin.json').chmod(0o600)
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'installed','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':1}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'CONFIG',cfg),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'RECOVERY_TARGET_INVALID'):
+     upgrade.recover(journal,'pkg','manifest','sig','key','a'*32,runner)
+   self.assertEqual(calls,[])
+
  def test_finish_rejects_missing_target_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
@@ -197,6 +211,19 @@ class Upgrades(unittest.TestCase):
     raise AssertionError(args)
    with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
     with self.assertRaisesRegex(Blocked,'RECOVERY_TARGET_INVALID'):
+     upgrade.finish(journal,'a'*32,runner,lambda _:None)
+   self.assertEqual(calls,[])
+
+ def test_finish_rejects_malformed_cluster_id_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal'
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'not-a-cluster','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'RECOVERY_CLUSTER_ID_INVALID'):
      upgrade.finish(journal,'a'*32,runner,lambda _:None)
    self.assertEqual(calls,[])
 
