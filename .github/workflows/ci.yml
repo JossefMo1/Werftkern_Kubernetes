@@ -14,6 +14,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_real_upgrade_rollback:
+        description: 'Run signed same-host upgrade and rollback on a fresh Ubuntu runner'
+        required: false
+        type: boolean
+        default: false
 concurrency:
   # A delayed push check must not cancel explicitly requested VM qualification.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
