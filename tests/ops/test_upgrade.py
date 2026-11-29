@@ -191,7 +191,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_missing_target_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[]})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[]})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -204,7 +204,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_malformed_target_version_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[],'target':{'version':'not-a-version','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'not-a-version','packageVersion':'0.2.1~dev1','stateSchema':2}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -230,7 +230,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_mixed_controller_health_before_runtime_mutation(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -252,7 +252,7 @@ class Upgrades(unittest.TestCase):
  def test_finish_rejects_maintenance_owner_change_between_observations(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal';owners=iter(['b'*32,'f'*32])
-   write_json(journal,{'format':'werftkern-host-update/v1','id':'b'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'b'*32,'clusterId':'c'*32,'from':'0.2.0~dev2','phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
    calls=[]
    def runner(args,**kw):
     calls.append(args)
@@ -271,6 +271,29 @@ class Upgrades(unittest.TestCase):
    self.assertEqual(read_json(journal,private=True)['phase'],'awaiting-runtime-qualification')
    self.assertFalse(any(a[:3]==['werft','maintenance','off'] for a in calls))
 
+ def test_finish_rejects_missing_source_version_before_external_commands(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal'
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','services':[],'target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^RECOVERY_SOURCE_VERSION_INVALID  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);journal=root/'journal'
+   write_json(journal,{'format':'werftkern-host-update/v1','id':'a'*32,'clusterId':'c'*32,'phase':'awaiting-runtime-qualification','target':{'version':'0.2.1-dev.1','packageVersion':'0.2.1~dev1','stateSchema':2}})
+   calls=[]
+   def runner(args,**kw):
+    calls.append(args)
+    raise AssertionError(args)
+   with mock.patch.object(upgrade,'ROOT',root),mock.patch.object(upgrade,'host_preflight',lambda:None):
+    with self.assertRaisesRegex(Blocked,'^RECOVERY_SERVICE_LIST_INVALID$'):
+     upgrade.finish(journal,'a'*32,runner,lambda _:None)
+   self.assertEqual(calls,[])
+):
+     upgrade.finish(journal,'a'*32,runner,lambda _:None)
+   self.assertEqual(calls,[])
  def test_finish_rejects_missing_service_allowlist_before_external_commands(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);journal=root/'journal'
