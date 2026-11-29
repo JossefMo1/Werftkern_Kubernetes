@@ -32,6 +32,11 @@ class UpgradeRollbackContractTests(unittest.TestCase):
         self.assertIn("qualification", content)
         self.assertIn('"productionReady": False', content)
         self.assertIn("assert_ready 2", content)
+        self.assertIn("assert_schema", content)
+        self.assertIn("werft health --all --json --expected-version", content)
+        self.assertIn("same-schema-v2-no-migration-required", content)
+        self.assertIn("same-schema-explicit-only", content)
+        self.assertIn('"stateSchemaAfterRollback"', content)
 
 
 if __name__ == "__main__":

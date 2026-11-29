@@ -58,6 +58,8 @@ export CANDIDATE_RUN_ID="$candidate_run_id" CANDIDATE_WORKFLOW="$candidate_workf
 export BASELINE_SHA256="$baseline_sha256" TARGET_SHA256="$target_sha256"
 export JOURNAL_PATH="" OPERATION="" FORWARD_PHASE="" ROLLBACK_PHASE=""
 export BASELINE_VERSION="" TARGET_VERSION=""
+export STATE_SCHEMA_BEFORE="" STATE_SCHEMA_AFTER_UPGRADE="" STATE_SCHEMA_AFTER_ROLLBACK=""
+export MIGRATION_STATUS="" DOWNGRADE_BOUNDARY="" API_COMPATIBILITY=""
 
 result() {
   code=$?
@@ -96,6 +98,15 @@ record = {
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": False,
+    "compatibility": {
+        "apiVersion": "werftkern/v1alpha1",
+        "stateSchemaBefore": int(os.environ.get("STATE_SCHEMA_BEFORE", "0")),
+        "stateSchemaAfterUpgrade": int(os.environ.get("STATE_SCHEMA_AFTER_UPGRADE", "0")),
+        "stateSchemaAfterRollback": int(os.environ.get("STATE_SCHEMA_AFTER_ROLLBACK", "0")),
+        "migration": os.environ.get("MIGRATION_STATUS", ""),
+        "downgradeBoundary": os.environ.get("DOWNGRADE_BOUNDARY", ""),
+        "apiHealth": os.environ.get("API_COMPATIBILITY", ""),
+    },
 }
 if journal.is_file():
     try:
@@ -178,6 +189,38 @@ export BASELINE_VERSION="$baseline_version"
 werft setup --name upgrade-rollback --address 127.0.0.1
 stage=workload
 werft demo --replicas 2 --wait
+assert_schema() {
+  label="$1"
+  status_file="$private/status-$label.json"
+  werft status --json > "$status_file"
+  python3 - "$status_file" <<'PY"
+import json
+import sys
+state = json.load(open(sys.argv[1]))
+assert state["schema"] == 2
+print(state["schema"])
+PY
+}
+assert_health() {
+  expected="$1"
+  label="$2"
+  health_file="$private/health-$label.json"
+  werft health --all --json --expected-version "$expected" > "$health_file"
+  python3 - "$health_file" "$expected" <<'PY'
+import json
+import sys
+health = json.load(open(sys.argv[1]))
+expected = sys.argv[2]
+assert health["productionQualified"] is False
+controllers = health["controllers"]
+assert controllers
+assert all(item["status"] == "ready" for item in controllers)
+assert all(item["version"] == expected for item in controllers)
+assert all(item["stateSchema"] == 2 for item in controllers)
+print("passed")
+PY
+}
+
 assert_ready() {
   expected="$1"
   status_file="$private/status.json"
@@ -196,6 +239,9 @@ assert all(item["phase"] == "ready" for item in allocations)
 PY
 }
 assert_ready 2
+STATE_SCHEMA_BEFORE="$(assert_schema baseline)"
+assert_health "0.2.0-dev.3" baseline
+export STATE_SCHEMA_BEFORE API_COMPATIBILITY="passed" MIGRATION_STATUS="same-schema-v2-no-migration-required" DOWNGRADE_BOUNDARY="same-schema-explicit-only"
 
 stage=forward-upgrade
 make_envelope "$target_arg" "0.2.0-dev.4" "0.2.0~dev4" "0.2.0~dev3" "$private/target"
@@ -229,6 +275,9 @@ target_version="$(werft version | head -n 1)"
 [[ "$target_version" == "Werftkern 0.2.0-dev.4" ]]
 export TARGET_VERSION="$target_version"
 assert_ready 2
+STATE_SCHEMA_AFTER_UPGRADE="$(assert_schema upgraded)"
+assert_health "0.2.0-dev.4" upgraded
+export STATE_SCHEMA_AFTER_UPGRADE
 systemctl is-active --quiet werftkern-control.service
 systemctl is-active --quiet werftkern-agent.service
 export FORWARD_PHASE="completed-runtime-verified"
@@ -255,6 +304,9 @@ rollback_version="$(werft version | head -n 1)"
 [[ "$rollback_version" == "Werftkern 0.2.0-dev.3" ]]
 export ROLLBACK_PHASE="completed-runtime-verified"
 assert_ready 2
+STATE_SCHEMA_AFTER_ROLLBACK="$(assert_schema rolled-back)"
+assert_health "0.2.0-dev.3" rolled-back
+export STATE_SCHEMA_AFTER_ROLLBACK
 systemctl is-active --quiet werftkern-control.service
 systemctl is-active --quiet werftkern-agent.service
 stage=complete
