@@ -1,3 +1,9 @@
+## etcd-Info-Fallback: korrigierte Live-Prüfung angefordert (2026-12-01)
+
+PR #633 korrigiert die Parser-Spaltenreihenfolge zwischen dem Python-Journal-Parser und der Bash-Evidence-Bindung. Der vorherige markergebundene Lauf [46636705994](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46636705994) erkannte den exakten etcd-Text `failed to detect default host (address family not supported by protocol)` pro Dienst, schrieb den Zähler aber vertauscht als `knownInformationalMarkers=0` und `unexpectedErrorLines=1`. Das ist Harness-Evidence und kein neuer Runtime-Befund.
+
+Nach Merge dieses Markers wird genau ein weiterer Ubuntu-24.04-amd64-Lauf verlangt. Nur wenn die korrigierte JSON-Evidence `knownInformationalMarkers=1`, `unexpectedErrorLines=0`, `leakMarkers=0`, vollständige Readiness/Health/HTTP-Samples und `productionReady=false` zeigt, kann Gate 87 geschlossen werden. Unbekannte Fehler bleiben fail-closed.
+
 ## etcd-Info-Fallback klassifiziert — Live-Nachweis angefordert (2026-12-01)
 
 PR [#631](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/631) klassifiziert ausschließlich den exakt beobachteten Text `failed to detect default host (address family not supported by protocol)` als `knownInformationalMarkers`. Der etcd-3.4.30-Quellcode protokolliert diesen Fallback als Info und Werftkern verwendet explizite Loopback-Advertise-/Listen-URLs ([etcdmain.go](https://github.com/etcd-io/etcd/blob/v3.4.30/etcdmain/etcd.go), [routes_linux.go](https://github.com/etcd-io/etcd/blob/v3.4.30/pkg/netutil/routes_linux.go)). Unbekannte Fehler- und Leakmarker bleiben fail-closed. Der vorherige Befund [46634043695](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46634043695) bleibt historische negative Evidence; nach dem markergebundenen Lauf wird Gate 87 nur bei passender Evidence geschlossen. `productionReady=false`, Countdown bleibt bis dahin **63/100**.
