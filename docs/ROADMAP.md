@@ -1,3 +1,9 @@
+## Native-RC-Identität: Tag-/Commit-Bindung fail-closed (2026-12-01)
+
+PR [#649](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/649) ist als Main [9e4c9503](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9e4c95035c314df086817645c7cec4a79d4876d9) gemergt. Der neue Preflight-Contract akzeptiert nur explizite RC-Tags im Muster `vX.Y.Z-rc.N`, die exakt auf `refs/tags/<tag>` zeigen, `immutable=true` markieren und denselben Source-Commit wie das Release-Manifest verwenden. Mutable/experimentelle Tags und Manifest-Commit-Abweichungen werden getestet und blockiert.
+
+Die automatischen Main-Checks [46698599467](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599467), [46698599145](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599145) und [46698599513](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599513) sind erfolgreich. Dies ist keine Live-Qualifikation und schließt keine Signatur-, Provenienz- oder Maintainer-Gates. Countdown **64/100**, `productionReady=false`.
+
 ## Supply-Chain-Evidence: beide Rebuild-Digests gebunden (2026-12-01)
 
 PR [#646](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646) ist in Main [06e0cabb](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/06e0cabb4829cf993cc79a547085293b9a1b8dbc) gemergt. Die native CI dokumentiert nun beide deterministischen Paket-Builds; der Contract bindet `firstSha256` und `secondSha256` aneinander, an `packageSha256` und an den Source-Commit. Ein Regressionstest beweist, dass ein abweichender zweiter Digest fail-closed blockiert.
