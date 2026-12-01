@@ -53,6 +53,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'journal_leak_markers',
             'journal_redacted_errors_by_unit',
             '"knownTransientMarkers"',
+            '"knownInformationalMarkers"',
             '"unexpectedErrorLines"',
             '"allowlistedTransient"',
             'systemctl show -p MainPID',
@@ -77,6 +78,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             '"byUnit"',
             'redactedErrorMessagesByUnit',
             'allowlistedTransient',
+            'allowlistedInformational',
             'productionReady":false',
         ):
             self.assertIn(value, workflow)
