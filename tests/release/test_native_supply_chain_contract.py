@@ -69,10 +69,23 @@ class NativeSupplyChainContractTests(unittest.TestCase):
             manifest["provenance"] = dict(binding)
         manifest_path = root / "native-release-manifest.json"
         manifest_path.write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+        reproducible_path = root / "reproducible-build.json"
+        reproducible_path.write_text(
+            json.dumps(
+                {
+                    "sourceCommit": COMMIT,
+                    "sourceDateEpoch": 0,
+                    "packageSha256": package_sha,
+                    "reproducible": True,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         output = root / "contract.json"
-        return temp, package, sbom, manifest_path, output
+        return temp, package, sbom, manifest_path, reproducible_path, output
 
-    def _run(self, package, sbom, manifest, output):
+    def _run(self, package, sbom, manifest, reproducible, output):
         return subprocess.run(
             [
                 sys.executable,
@@ -85,6 +98,8 @@ class NativeSupplyChainContractTests(unittest.TestCase):
                 str(manifest),
                 "--source-commit",
                 COMMIT,
+                "--reproducible-build",
+                str(reproducible),
                 "--output",
                 str(output),
             ],
@@ -94,30 +109,43 @@ class NativeSupplyChainContractTests(unittest.TestCase):
         )
 
     def test_unsigned_manifest_is_blocked_without_production_claim(self):
-        temp, package, sbom, manifest, output = self._fixture()
+        temp, package, sbom, manifest, reproducible, output = self._fixture()
         with temp:
-            result = self._run(package, sbom, manifest, output)
+            result = self._run(package, sbom, manifest, reproducible, output)
             self.assertEqual(result.returncode, 1, result.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(report["status"], "blocked")
             self.assertIn("SIGNATURE_NOT_VERIFIED", report["blockers"])
             self.assertIn("PROVENANCE_NOT_VERIFIED", report["blockers"])
+            self.assertEqual(report["checks"]["reproducibleBuildEvidence"], "passed")
             self.assertFalse(report["productionReady"])
 
+    def test_tampered_reproducible_build_digest_is_blocked(self):
+        temp, package, sbom, manifest, reproducible, output = self._fixture()
+        with temp:
+            evidence = json.loads(reproducible.read_text(encoding="utf-8"))
+            evidence["packageSha256"] = "0" * 64
+            reproducible.write_text(json.dumps(evidence) + "\n", encoding="utf-8")
+            result = self._run(package, sbom, manifest, reproducible, output)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIn("REPRODUCIBLE_ARTIFACT_DIGEST_MISMATCH", report["blockers"])
+            self.assertEqual(report["checks"]["reproducibleBuildEvidence"], "blocked")
+
     def test_tampered_package_digest_is_blocked(self):
-        temp, package, sbom, manifest, output = self._fixture(verified=True)
+        temp, package, sbom, manifest, reproducible, output = self._fixture(verified=True)
         with temp:
             package.write_bytes(b"tampered-package-bytes")
-            result = self._run(package, sbom, manifest, output)
+            result = self._run(package, sbom, manifest, reproducible, output)
             self.assertEqual(result.returncode, 1, result.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertIn("ARTIFACT_DIGEST_MISMATCH", report["blockers"])
             self.assertIn("SIGNATURE_ARTIFACT_DIGEST_MISMATCH", report["blockers"])
 
     def test_verified_binding_is_explicit_but_never_production_ready(self):
-        temp, package, sbom, manifest, output = self._fixture(verified=True)
+        temp, package, sbom, manifest, reproducible, output = self._fixture(verified=True)
         with temp:
-            result = self._run(package, sbom, manifest, output)
+            result = self._run(package, sbom, manifest, reproducible, output)
             self.assertEqual(result.returncode, 0, result.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(report["status"], "passed")
