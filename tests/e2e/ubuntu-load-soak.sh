@@ -302,7 +302,7 @@ else
   journal_capture="failed"
 fi
 if [[ "$journal_capture" == "passed" ]]; then
-  read -r journal_lines journal_error_lines journal_known_transient journal_unexpected_error_lines journal_leak_markers journal_review_by_unit journal_redacted_errors_by_unit < <(
+  read -r journal_lines journal_error_lines journal_known_transient journal_known_informational journal_unexpected_error_lines journal_leak_markers journal_review_by_unit journal_redacted_errors_by_unit < <(
     python3 - "$journal_file" <<'PY'
 import json
 import pathlib
