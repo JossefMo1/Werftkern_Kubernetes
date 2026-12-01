@@ -1,3 +1,14 @@
+## Journal-/Leak-Review bestanden — Gate 87 geschlossen (2026-12-01)
+
+Der korrigierte markergebundene Main-Lauf [46648790536](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536) auf Ubuntu 24.04 amd64 ist abgeschlossen. Candidate-Bindung: `e9e9df3286a14b6268b994fef920cd3c5ce9365f`; Package-SHA256: `92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb`; Artifact [15489741613](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613), Digest `sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d`.
+
+- Load-/Soak: 60 Sekunden, 56/56 ready Samples, 112/112 erfolgreiche HTTP-Requests, Health-/Request-Fehler 0.
+- Ressourcen: RSS-Wachstum 7392 KiB (Grenze 16384 KiB), Spitzen-CPU 1.4 %, Leak-Check bestanden.
+- Journal: 50 Zeilen, 1 exakte etcd-Info-Meldung, `knownInformationalMarkers=1`, `unexpectedErrorLines=0`, `leakMarkers=0`, Review bestanden.
+- Die redigierte Meldung lautet exakt `failed to detect default host (address family not supported by protocol)`; sie wird nur aufgrund der dokumentierten etcd-3.4.30-Info-Fallback-Quelle allowlisted. Unbekannte Fehler bleiben fail-closed.
+
+Damit ist Countdown-Punkt 87 als unqualifizierte Labor-Evidence geschlossen; der Zähler steigt auf 64/100. `productionReady=false` bleibt unverändert, weil RC-Unveränderlichkeit, Security/Dependencies, SBOM, Signierung/Provenienz, Feedback, Maintainer-Prüfung und finaler Go/No-Go noch offen sind.
+
 ## etcd-Info-Fallback: korrigierte Live-Prüfung angefordert (2026-12-01)
 
 PR #633 korrigiert die Parser-Spaltenreihenfolge zwischen dem Python-Journal-Parser und der Bash-Evidence-Bindung. Der vorherige markergebundene Lauf [46636705994](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46636705994) erkannte den exakten etcd-Text `failed to detect default host (address family not supported by protocol)` pro Dienst, schrieb den Zähler aber vertauscht als `knownInformationalMarkers=0` und `unexpectedErrorLines=1`. Das ist Harness-Evidence und kein neuer Runtime-Befund.
