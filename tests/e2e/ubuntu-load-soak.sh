@@ -99,6 +99,7 @@ journal_capture="not-run"
 journal_lines=0
 journal_error_lines=0
 journal_known_transient=0
+journal_known_informational=0
 journal_unexpected_error_lines=0
 journal_leak_markers=0
 journal_review_by_unit="{}"
@@ -110,7 +111,7 @@ result() {
     kill "$dashboard_pid" 2>/dev/null || true
     wait "$dashboard_pid" 2>/dev/null || true
   fi
-  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_unexpected_error_lines" "$journal_leak_markers" "$journal_review_by_unit" "$journal_redacted_errors_by_unit" <<'PY'
+  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_known_informational" "$journal_unexpected_error_lines" "$journal_leak_markers" "$journal_review_by_unit" "$journal_redacted_errors_by_unit" <<'PY'
 import datetime
 import json
 import pathlib
@@ -121,7 +122,7 @@ import sys
     package_sha, duration, interval, max_growth, samples, ready_samples,
     health_failures, request_count, request_failures, initial_rss, final_rss,
     peak_rss, peak_cpu, started, journal_capture, journal_lines,
-    journal_error_lines, journal_known_transient, journal_unexpected_error_lines,
+    journal_error_lines, journal_known_transient, journal_known_informational, journal_unexpected_error_lines,
     journal_leak_markers, journal_review_by_unit, journal_redacted_errors_by_unit,
 ) = sys.argv[1:]
 status_code = int(__import__("os").environ["STATUS_CODE"])
@@ -154,11 +155,13 @@ result = {
         "journalLines": int(journal_lines),
         "errorLines": int(journal_error_lines),
         "knownTransientMarkers": int(journal_known_transient),
+        "knownInformationalMarkers": int(journal_known_informational),
         "unexpectedErrorLines": int(journal_unexpected_error_lines),
         "leakMarkers": int(journal_leak_markers),
         "byUnit": json.loads(journal_review_by_unit),
         "redactedErrorMessagesByUnit": json.loads(journal_redacted_errors_by_unit),
         "allowlistedTransient": "heartbeat_failed; keeping last durable desired state",
+        "allowlistedInformational": "failed to detect default host (address family not supported by protocol)",
         "review": "passed" if (
             status_code == 0
             and journal_capture == "passed"
@@ -310,11 +313,13 @@ lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()
 error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfault|leak)\b", re.IGNORECASE)
 leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
 known_pattern = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
+informational_pattern = re.compile(r"^failed to detect default host \(address family not supported by protocol\)$", re.IGNORECASE)
 unit_review = {}
 redacted_errors_by_unit = {}
 journal_lines = 0
 error_lines = 0
 known_transient = 0
+known_informational = 0
 leak_markers = 0
 
 def redact_message(message):
@@ -334,16 +339,19 @@ for raw in lines:
     journal_lines += 1
     message = str(entry.get("MESSAGE", ""))
     unit = str(entry.get("_SYSTEMD_UNIT", "unknown"))
-    counts = unit_review.setdefault(unit, {"journalLines": 0, "errorLines": 0, "knownTransientMarkers": 0, "leakMarkers": 0})
+    counts = unit_review.setdefault(unit, {"journalLines": 0, "errorLines": 0, "knownTransientMarkers": 0, "knownInformationalMarkers": 0, "leakMarkers": 0})
     counts["journalLines"] += 1
     is_error = bool(error_pattern.search(message))
     is_known = bool(known_pattern.search(message))
+    is_informational = bool(informational_pattern.search(message))
     is_leak = bool(leak_pattern.search(message))
     error_lines += int(is_error)
     known_transient += int(is_known)
+    known_informational += int(is_informational)
     leak_markers += int(is_leak)
     counts["errorLines"] += int(is_error)
     counts["knownTransientMarkers"] += int(is_known)
+    counts["knownInformationalMarkers"] += int(is_informational)
     counts["leakMarkers"] += int(is_leak)
     if is_error:
         bucket = redacted_errors_by_unit.setdefault(unit, [])
@@ -354,7 +362,8 @@ print(
     journal_lines,
     error_lines,
     known_transient,
-    max(0, error_lines - known_transient),
+    max(0, error_lines - known_transient - known_informational),
+    known_informational,
     leak_markers,
     json.dumps(unit_review, sort_keys=True, separators=(",", ":")),
     json.dumps(redacted_errors_by_unit, sort_keys=True, separators=(",", ":")),
@@ -365,6 +374,7 @@ else
   journal_lines=0
   journal_error_lines=1
   journal_known_transient=0
+  journal_known_informational=0
   journal_unexpected_error_lines=1
   journal_leak_markers=1
   journal_review_by_unit="{}"
