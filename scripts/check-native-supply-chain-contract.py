@@ -59,6 +59,7 @@ def main() -> int:
     parser.add_argument("--sbom", required=True, type=pathlib.Path)
     parser.add_argument("--manifest", required=True, type=pathlib.Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--reproducible-build", required=True, type=pathlib.Path)
     parser.add_argument("--output", required=True, type=pathlib.Path)
     args = parser.parse_args()
 
@@ -78,13 +79,17 @@ def main() -> int:
 
     sbom = load_json(args.sbom, blockers, "sbom")
     manifest = load_json(args.manifest, blockers, "manifest")
+    reproducible = load_json(args.reproducible_build, blockers, "reproducible_build")
     sbom_sha: str | None = None
     manifest_sha: str | None = None
+    reproducible_sha: str | None = None
     try:
         if sbom is not None:
             sbom_sha = sha256_file(args.sbom)
         if manifest is not None:
             manifest_sha = sha256_file(args.manifest)
+        if reproducible is not None:
+            reproducible_sha = sha256_file(args.reproducible_build)
     except OSError:
         blockers.append("SUPPLY_CHAIN_FILE_UNREADABLE")
 
@@ -108,6 +113,13 @@ def main() -> int:
             blockers.append("QUALIFICATION_FLAG_INVALID")
         if manifest.get("signed") is not True and manifest.get("signed") is not False:
             blockers.append("SIGNED_FLAG_INVALID")
+    if reproducible is not None:
+        if reproducible.get("sourceCommit") != commit:
+            blockers.append("REPRODUCIBLE_SOURCE_COMMIT_MISMATCH")
+        if package_sha is None or reproducible.get("packageSha256") != package_sha:
+            blockers.append("REPRODUCIBLE_ARTIFACT_DIGEST_MISMATCH")
+        if reproducible.get("reproducible") is not True:
+            blockers.append("REPRODUCIBLE_EVIDENCE_NOT_VERIFIED")
 
     artifact_ref = sha256_field(artifact.get("sha256"), "ARTIFACT", blockers)
     if package_sha is not None and artifact_ref is not None and artifact_ref != package_sha:
@@ -170,12 +182,14 @@ def main() -> int:
         "packageSha256": package_sha,
         "sbomSha256": sbom_sha,
         "manifestSha256": manifest_sha,
+        "reproducibleBuildEvidenceSha256": reproducible_sha,
         "checks": {
             "manifestSourceAndSchema": "passed" if "MANIFEST_SCHEMA_INVALID" not in blockers and "MANIFEST_SOURCE_COMMIT_MISMATCH" not in blockers else "blocked",
             "packageDigestBinding": "passed" if "ARTIFACT_DIGEST_MISMATCH" not in blockers and package_sha is not None and artifact_ref is not None else "blocked",
             "sbomDigestBinding": "passed" if "SBOM_DIGEST_MISMATCH" not in blockers and sbom_sha is not None and sbom_ref_sha is not None else "blocked",
             "sbomSourceAndPackageBinding": "passed" if not any(item.startswith("SBOM_") for item in blockers) else "blocked",
             "reproducibleBuild": "passed" if "REPRODUCIBLE_BUILD_NOT_CONFIRMED" not in blockers else "blocked",
+            "reproducibleBuildEvidence": "passed" if reproducible is not None and not any(item.startswith("REPRODUCIBLE_") for item in blockers) else "blocked",
             "signing": "passed" if not any(item.startswith("SIGNATURE_") for item in blockers) else "blocked",
             "provenance": "passed" if not any(item.startswith("PROVENANCE_") for item in blockers) else "blocked",
         },
