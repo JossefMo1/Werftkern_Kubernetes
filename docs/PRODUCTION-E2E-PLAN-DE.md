@@ -1,3 +1,7 @@
+## Journal-/Leak-Review: korrigierter Live-Nachweis
+
+Der Main-Lauf [46648790536](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536) bindet Source-Commit `e9e9df3286a14b6268b994fef920cd3c5ce9365f`, Paketdigest `92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb` und Artifact-Digest `sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d`. Auf einem frischen Ubuntu-24.04-amd64-Runner liefen 56/56 ready Samples, 112/112 HTTP-Requests ohne Health-/Request-Fehler, RSS-Wachstum 7392 KiB und Spitzen-CPU 1.4 %. Der redigierte Journal-Review zählt exakt eine bekannte etcd-Info-Fallback-Meldung (`knownInformationalMarkers=1`) und keine unerwarteten Fehler oder Leak-Marker. Gate 87 ist als unqualifizierte Labor-Evidence geschlossen; `productionReady=false` und der Go/No-Go bleibt no-go.
+
 # Produktions-E2E-Plan und Arbeitsrhythmus
 
 **Aktueller Zielumfang: Native Single-Host Production. Status: noch nicht qualifiziert.**
