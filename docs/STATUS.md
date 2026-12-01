@@ -1,3 +1,7 @@
+## Tracker handoff for corrected journal review (2026-12-01)
+
+The synchronized tracker update is [PR #634](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634), merged as `e9e9df3286a14b6268b994fef920cd3c5ce9365f`. The current Main handoff is bound to this commit and to live run [46648790536](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536); `productionReady=false`, production decision remains no-go, and the next action stays `E2E-N01-SINGLE-HOST` while points 88–100 remain open.
+
 ## Journal-/Leak-Review bestanden — Gate 87 geschlossen (2026-12-01)
 
 Der korrigierte markergebundene Main-Lauf [46648790536](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536) auf Ubuntu 24.04 amd64 ist abgeschlossen. Candidate-Bindung: `e9e9df3286a14b6268b994fef920cd3c5ce9365f`; Package-SHA256: `92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb`; Artifact [15489741613](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613), Digest `sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d`.
