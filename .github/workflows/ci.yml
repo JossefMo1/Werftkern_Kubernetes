@@ -150,6 +150,20 @@ jobs:
             --output evidence/native-release-manifest.json
           sha256sum evidence/native-release-manifest.json > evidence/native-release-manifest.sha256
           printf '%s\n' "{\"sourceCommit\":\"$GITHUB_SHA\",\"sourceDateEpoch\":$epoch,\"packageSha256\":\"$second_sha\",\"reproducible\":true}" > evidence/reproducible-build.json
+      - name: Execute native SBOM and provenance contract
+        run: |
+          set +e
+          python3 scripts/check-native-supply-chain-contract.py \
+            --package dist/werftkern_0.2.0~dev4_amd64.deb \
+            --sbom evidence/native-sbom.spdx.json \
+            --manifest evidence/native-release-manifest.json \
+            --source-commit "$GITHUB_SHA" \
+            --output evidence/native-supply-chain-contract.json
+          gate_status=$?
+          set -e
+          test "$gate_status" -eq 1
+          python3 -c 'import json; d=json.load(open("evidence/native-supply-chain-contract.json")); assert d["status"]=="blocked" and not d["productionReady"] and "SIGNATURE_NOT_VERIFIED" in d["blockers"] and "PROVENANCE_NOT_VERIFIED" in d["blockers"]'
+
       - name: Smoke-test extracted native package command wrapper
         run: |
           set -euo pipefail
