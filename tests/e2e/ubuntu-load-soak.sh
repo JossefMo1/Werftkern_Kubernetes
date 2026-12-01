@@ -318,12 +318,12 @@ known_transient = 0
 leak_markers = 0
 
 def redact_message(message):
-    value = re.sub(r"(?i)\\b(token|secret|password|authorization|cookie|key)\\s*[:=]\\s*[^ ]+", r"\\1=<redacted>", message)
-    value = re.sub(r"\\b\\d{4}-\\d{2}-\\d{2}T[^ ]+", "<timestamp>", value)
-    value = re.sub(r"\\b(?:[0-9a-f]{16,})\\b", "<hex>", value, flags=re.IGNORECASE)
-    value = re.sub(r"\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b", "<ip>", value)
+    value = re.sub(r"(?i)\b(token|secret|password|authorization|cookie|key)\s*[:=]\s*[^ ]+", r"\1=<redacted>", message)
+    value = re.sub(r"\b\d{4}-\d{2}-\d{2}T[^ ]+", "<timestamp>", value)
+    value = re.sub(r"\b(?:[0-9a-f]{16,})\b", "<hex>", value, flags=re.IGNORECASE)
+    value = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "<ip>", value)
     value = re.sub(r"/(?:[^ ]+)+", "<path>", value)
-    value = re.sub(r"\\b\\d+\\b", "<num>", value)
+    value = re.sub(r"\b\d+\b", "<num>", value)
     return " ".join(value.split())[:180]
 
 for raw in lines:
