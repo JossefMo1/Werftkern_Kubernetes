@@ -104,10 +104,10 @@ def main() -> int:
             blockers.append("MANIFEST_SOURCE_COMMIT_MISMATCH")
         if manifest.get("reproducibleBuild") is not True:
             blockers.append("REPRODUCIBLE_BUILD_NOT_CONFIRMED")
-        if manifest.get("qualified") is not False:
-            blockers.append("QUALIFICATION_FLAG_NOT_FALSE")
-        if manifest.get("signed") is not False:
-            blockers.append("SIGNED_FLAG_NOT_FALSE")
+        if manifest.get("qualified") is not True and manifest.get("qualified") is not False:
+            blockers.append("QUALIFICATION_FLAG_INVALID")
+        if manifest.get("signed") is not True and manifest.get("signed") is not False:
+            blockers.append("SIGNED_FLAG_INVALID")
 
     artifact_ref = sha256_field(artifact.get("sha256"), "ARTIFACT", blockers)
     if package_sha is not None and artifact_ref is not None and artifact_ref != package_sha:
@@ -161,6 +161,8 @@ def main() -> int:
 
     require_verified_binding(signing, "SIGNATURE")
     require_verified_binding(provenance, "PROVENANCE")
+    if isinstance(signing, dict) and signing.get("status") == "verified" and manifest.get("signed") is not True:
+        blockers.append("SIGNED_FLAG_EVIDENCE_MISMATCH")
 
     report = {
         "schema": "werftkern/native-supply-chain-contract/v1",
