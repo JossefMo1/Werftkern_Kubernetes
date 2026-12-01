@@ -22,18 +22,19 @@ class NativeSecurityGateContractTests(unittest.TestCase):
             self.assertIn(marker, text)
 
     def test_gate_executes_dependency_and_negative_authorization_checks(self):
-        text = CI.read_text(encoding="utf-8")
-        self.assertIn("scripts/check-native-security-gate.py", text)
-        self.assertIn("go mod verify", text)
-        self.assertIn("./internal/control", text)
-        self.assertIn("./internal/dashboard", text)
-        self.assertIn("./internal/engine", text)
-        self.assertIn("evidence/native-security-gate.json", text)
-        self.assertIn("evidence/go-mod-verify.txt", text)
-        self.assertIn("evidence/native-security-tests.txt", text)
+        script_text = SCRIPT.read_text(encoding="utf-8")
+        ci_text = CI.read_text(encoding="utf-8")
+        self.assertIn("scripts/check-native-security-gate.py", ci_text)
+        self.assertIn("go mod verify", script_text)
+        self.assertIn("./internal/control", script_text)
+        self.assertIn("./internal/dashboard", script_text)
+        self.assertIn("./internal/engine", script_text)
+        self.assertIn("evidence/native-security-gate.json", ci_text)
+        self.assertIn("evidence/go-mod-verify.txt", ci_text)
+        self.assertIn("evidence/native-security-tests.txt", ci_text)
         self.assertLess(
-            text.index("go run golang.org/x/vuln/cmd/govulncheck@v1.9.0"),
-            text.index("scripts/check-native-security-gate.py"),
+            ci_text.index("go run golang.org/x/vuln/cmd/govulncheck@v1.9.0"),
+            ci_text.index("scripts/check-native-security-gate.py"),
         )
 
     def test_gate_is_fail_closed_and_never_claims_production(self):
