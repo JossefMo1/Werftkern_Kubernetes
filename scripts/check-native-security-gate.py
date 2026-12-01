@@ -15,10 +15,9 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 from typing import Any
 
-COMMIT_RE = re.compile(r"[0-9a-f]{40}\\Z")
+COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
 
 SOURCE_MARKERS: dict[str, tuple[str, ...]] = {
     "internal/control/api.go": (
@@ -77,12 +76,12 @@ def source_findings(root: Path) -> list[str]:
                     findings.append(f"ADMIN_ROUTE_NOT_WRAPPED:{marker}")
             if 'm.HandleFunc("POST /v1/heartbeat", a.heartbeat)' not in text:
                 findings.append("NODE_HEARTBEAT_ROUTE_MISSING")
-    docker = (root / "internal/engine/docker.go")
+    docker = root / "internal/engine/docker.go"
     if docker.is_file():
         docker_text = docker.read_text(encoding="utf-8")
         for pattern, reason in (
-            (r'"Privileged"\\s*:\\s*true', "PRIVILEGED_CONTAINER_ENABLED"),
-            (r'NetworkMode"\\s*:\\s*"host"', "HOST_NETWORK_ENABLED"),
+            (r'"Privileged"\s*:\s*true', "PRIVILEGED_CONTAINER_ENABLED"),
+            (r'NetworkMode"\s*:\s*"host"', "HOST_NETWORK_ENABLED"),
         ):
             if re.search(pattern, docker_text):
                 findings.append(reason)
@@ -100,7 +99,7 @@ def run_command(command: list[str], output: Path, root: Path) -> dict[str, Any]:
             check=False,
         )
         combined = completed.stdout + completed.stderr
-        output.write_text(combined or "(no command output)\\n", encoding="utf-8")
+        output.write_text(combined or "(no command output)\n", encoding="utf-8")
         return {
             "status": "passed" if completed.returncode == 0 else "failed",
             "exitCode": completed.returncode,
@@ -109,7 +108,7 @@ def run_command(command: list[str], output: Path, root: Path) -> dict[str, Any]:
             "evidenceSha256": sha256(output),
         }
     except (OSError, subprocess.SubprocessError) as error:
-        output.write_text(f"{type(error).__name__}: command unavailable\\n", encoding="utf-8")
+        output.write_text(f"{type(error).__name__}: command unavailable\n", encoding="utf-8")
         return {
             "status": "failed",
             "exitCode": None,
@@ -133,7 +132,8 @@ def main() -> int:
     blockers: list[str] = []
     if not COMMIT_RE.fullmatch(args.commit):
         blockers.append("SOURCE_COMMIT_INVALID")
-    blockers.extend(source_findings(root))
+    source_issues = source_findings(root)
+    blockers.extend(source_issues)
 
     module_result = run_command(
         ["go", "mod", "verify"],
@@ -172,7 +172,7 @@ def main() -> int:
         "status": "passed" if not blockers else "blocked",
         "checks": {
             "sourcePolicy": {
-                "status": "passed" if not source_findings(root) else "failed",
+                "status": "passed" if not source_issues else "failed",
                 "markerSet": "control-admin-node-gateway-dashboard-docker-hardening",
             },
             "goModVerify": module_result,
@@ -186,7 +186,7 @@ def main() -> int:
             "productionReady=false until every release gate passes."
         ),
     }
-    output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     return 0 if not blockers else 1
 
