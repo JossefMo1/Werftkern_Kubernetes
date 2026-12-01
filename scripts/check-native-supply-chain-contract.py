@@ -83,6 +83,8 @@ def main() -> int:
     sbom_sha: str | None = None
     manifest_sha: str | None = None
     reproducible_sha: str | None = None
+    first_build_sha: str | None = None
+    second_build_sha: str | None = None
     try:
         if sbom is not None:
             sbom_sha = sha256_file(args.sbom)
@@ -116,9 +118,15 @@ def main() -> int:
     if reproducible is not None:
         if reproducible.get("sourceCommit") != commit:
             blockers.append("REPRODUCIBLE_SOURCE_COMMIT_MISMATCH")
+        first_build_sha = sha256_field(reproducible.get("firstSha256"), "REPRODUCIBLE_FIRST", blockers)
+        second_build_sha = sha256_field(reproducible.get("secondSha256"), "REPRODUCIBLE_SECOND", blockers)
+        if first_build_sha is not None and second_build_sha is not None and first_build_sha != second_build_sha:
+            blockers.append("REPRODUCIBLE_DIGESTS_MISMATCH")
         if package_sha is None or reproducible.get("packageSha256") != package_sha:
             blockers.append("REPRODUCIBLE_ARTIFACT_DIGEST_MISMATCH")
-        if reproducible.get("reproducible") is not True:
+        if package_sha is not None and (first_build_sha != package_sha or second_build_sha != package_sha):
+            blockers.append("REPRODUCIBLE_BUILD_DIGEST_MISMATCH")
+        if reproducible.get("equal") is not True or reproducible.get("reproducible") is not True:
             blockers.append("REPRODUCIBLE_EVIDENCE_NOT_VERIFIED")
 
     artifact_ref = sha256_field(artifact.get("sha256"), "ARTIFACT", blockers)
@@ -183,6 +191,8 @@ def main() -> int:
         "sbomSha256": sbom_sha,
         "manifestSha256": manifest_sha,
         "reproducibleBuildEvidenceSha256": reproducible_sha,
+        "firstBuildSha256": first_build_sha,
+        "secondBuildSha256": second_build_sha,
         "checks": {
             "manifestSourceAndSchema": "passed" if "MANIFEST_SCHEMA_INVALID" not in blockers and "MANIFEST_SOURCE_COMMIT_MISMATCH" not in blockers else "blocked",
             "packageDigestBinding": "passed" if "ARTIFACT_DIGEST_MISMATCH" not in blockers and package_sha is not None and artifact_ref is not None else "blocked",
