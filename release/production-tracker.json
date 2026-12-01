@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T16:25:00Z",
+  "updatedAt": "2026-12-01T17:05:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -39,7 +39,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 88 bleibt für denselben unveränderten RC offen. Supply-Chain-Vertrag und apt-Retry sind Preflight-/CI-Härtung; Signatur, Provenienz und SBOM auf einem unveränderten RC sind nicht nachgewiesen.",
+    "summary": "Gate 88–90 bleiben offen. PR #644 stärkt die reproduzierbare Build-Bindung als Preflight, ersetzt aber weder RC-spezifische Live-Evidence noch SBOM-, Signatur- oder Provenienz-Nachweis.",
     "blockers": [
       "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest und Checksums fehlt.",
       "SBOM, Signatur und Provenienz fehlen.",
@@ -136,7 +136,9 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/f0c4c5433ca3961f784b3df850602623f98a3adc"
     ]
   },
   "workstreams": [
@@ -2125,51 +2127,44 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
-  "codeCommit": "7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
+  "commit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
+  "codeCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
-  "summary": "Current Main documentation commit 30fd060e records code commit 7a7cde08: the fail-closed Supply-Chain-Preflight and bounded apt retry hardening are automated preflight only. Existing live Load-/Soak-/Journal-Evidence remains from unqualified lab commit e9e9df328; no evidence transfers to current Main. productionReady=false; Countdown 64/100.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
+  "summary": "Main f0c4c543 bindet die reproducible-build.json-Evidence fail-closed an Source-Commit und Paketdigest. Unsigned/untampered fixtures werden korrekt blockiert bzw. geprüft; Signatur, Provenienz und unveränderlicher RC bleiben offen. Vorherige Live-Evidence bleibt unqualifizierte Labor-Evidence. productionReady=false; Countdown 64/100.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
-    "mergeCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
-    "followUpPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641",
-    "followUpMergeCommit": "7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
-    "summary": "PR #639 ergänzt einen fail-closed Native-Supply-Chain-Contract für Paket-, SBOM-, Manifest-, Signatur- und Provenienz-Digests. PR #641 macht den apt-basierten Paket-Smoke-Test auf ephemeren Ubuntu-Runnern durch begrenzte Mirror-Retries reproduzierbarer. Beide Änderungen sind Preflight/CI-Härtung; keine Production-Gates werden dadurch geschlossen.",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
+    "mergeCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
+    "previousPullRequests": [
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641"
+    ],
+    "summary": "PR #644 bindet reproducible-build.json fail-closed an Source-Commit und Paket-SHA-256 und schreibt den Evidence-Digest in den Supply-Chain-Report. PR #639/641 bleiben als Supply-Chain-/CI-Härtung erhalten. Alles ist Preflight; keine Production-Gates werden geschlossen.",
     "liveGateStatus": "passed-automated-preflight-only-no-immutable-rc",
-    "currentMainCommit": "7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
-    "sourceHardeningCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
+    "currentMainCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
+    "sourceHardeningCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
     "automatedChecks": {
-      "supplyChainPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569053",
-      "supplyChainContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672568990",
-      "supplyChainPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569061",
-      "aptRetryPullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46676441081",
-      "aptRetryPullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46676441107",
-      "aptRetryPullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46676441398",
-      "aptRetryPostMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46674596061",
-      "aptRetryPostMergeKubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46674596003",
-      "aptRetryPostMergeSourceAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46674596250",
-      "postMergeNativeCurrentMain": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46678276710",
-      "postMergeContractsCurrentMain": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46678276732",
-      "postMergePublicationAuditCurrentMain": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46678276938"
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160989",
+      "pullRequestRealEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160989/job/142777018697",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160902",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160952"
     },
     "contract": {
       "schema": "werftkern/native-supply-chain-contract/v1",
+      "reproducibleBuildEvidence": "passed-preflight-only",
       "unsignedFixture": "blocked",
       "tamperedArtifactFixture": "blocked",
+      "tamperedReproducibleDigestFixture": "blocked",
       "verifiedBindingFixture": "passed-preflight-only",
       "productionReady": false,
       "qualification": "digest-bound-supply-chain-preflight-only; not production evidence"
-    },
-    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
-    "documentationMergedCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
-    "currentMainDocumentationCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166"
+    }
   },
   "documentationMergedCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
   "documentationSummary": "PR #642 synchronisiert Tracker und STATUS mit Main-Code 7a7cde08 sowie der Supply-Chain-Preflight-/apt-Retry-Härtung. Die Dokumentation bestätigt weiterhin Countdown 64/100 und productionReady=false.",
   "currentMainQualification": {
-    "status": "partial-lab-mechanics-with-security-and-supply-chain-preflight",
+    "status": "partial-lab-mechanics-with-reproducible-supply-chain-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "checkoutCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "liveRunId": 46648790536,
@@ -2312,11 +2307,14 @@
     },
     "supplyChainContract": {
       "status": "passed-automated-preflight-only",
-      "sourceCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
-      "followUpMainCommit": "7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
-      "followUpPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641",
-      "contractRun": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569053",
+      "sourceCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
+      "contractRuns": [
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160989",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160902",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160952"
+      ],
+      "reproducibleBuildEvidence": "sourceCommit/packageSha256/reproducible=true bound and tamper fixture blocked",
       "productionReady": false,
       "qualification": "digest-bound-supply-chain-preflight-only; not production evidence",
       "blockers": [
@@ -2326,7 +2324,8 @@
       ]
     },
     "documentationCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
-    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642"
+    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
+    "codeCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc"
   },
   "currentMainDocumentationCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166"
 }
