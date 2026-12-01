@@ -141,7 +141,6 @@ def validate(root: Path) -> list[str]:
 
     required_native_workflow_fragments = (
         'package="$GITHUB_WORKSPACE/dist/werftkern_0.2.0~dev4_amd64.deb"',
-        'sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$package"',
         "test \"$(dpkg-query -W -f='${Status}' werftkern)\" = \"install ok installed\"",
         'test "$(command -v werft-ops)" = "/usr/bin/werft-ops"',
         'test "$(command -v werft)" = "/usr/bin/werft"',
@@ -157,6 +156,15 @@ def validate(root: Path) -> list[str]:
     for fragment in required_native_workflow_fragments:
         if fragment not in native_workflow:
             problems.append(f"NATIVE_WORKFLOW_CONTRACT_MISSING:{fragment}")
+    native_install_fragments = (
+        'sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$package"',
+        'sudo env DEBIAN_FRONTEND=noninteractive apt-get "${apt_options[@]}" install -y --no-install-recommends "$package"',
+    )
+    if not any(fragment in native_workflow for fragment in native_install_fragments):
+        problems.append(
+            "NATIVE_WORKFLOW_CONTRACT_MISSING:"
+            + native_install_fragments[0]
+        )
     required_kubernetes_workflow_fragments = (
         'package="$GITHUB_WORKSPACE/dist/werftkern-kubernetes_0.1.0~dev3_all.deb"',
         'sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$package"',
