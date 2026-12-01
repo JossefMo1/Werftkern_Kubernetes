@@ -75,8 +75,11 @@ class NativeSupplyChainContractTests(unittest.TestCase):
                 {
                     "sourceCommit": COMMIT,
                     "sourceDateEpoch": 0,
+                    "firstSha256": package_sha,
+                    "secondSha256": package_sha,
                     "packageSha256": package_sha,
                     "reproducible": True,
+                    "equal": True,
                 }
             )
             + "\n",
@@ -130,6 +133,19 @@ class NativeSupplyChainContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertIn("REPRODUCIBLE_ARTIFACT_DIGEST_MISMATCH", report["blockers"])
+            self.assertEqual(report["checks"]["reproducibleBuildEvidence"], "blocked")
+
+    def test_mismatched_reproducible_build_digests_are_blocked(self):
+        temp, package, sbom, manifest, reproducible, output = self._fixture()
+        with temp:
+            evidence = json.loads(reproducible.read_text(encoding="utf-8"))
+            evidence["secondSha256"] = "0" * 64
+            reproducible.write_text(json.dumps(evidence) + "\n", encoding="utf-8")
+            result = self._run(package, sbom, manifest, reproducible, output)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIn("REPRODUCIBLE_DIGESTS_MISMATCH", report["blockers"])
+            self.assertIn("REPRODUCIBLE_BUILD_DIGEST_MISMATCH", report["blockers"])
             self.assertEqual(report["checks"]["reproducibleBuildEvidence"], "blocked")
 
     def test_tampered_package_digest_is_blocked(self):

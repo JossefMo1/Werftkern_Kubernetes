@@ -149,7 +149,7 @@ jobs:
             --source-date-epoch "$epoch" \
             --output evidence/native-release-manifest.json
           sha256sum evidence/native-release-manifest.json > evidence/native-release-manifest.sha256
-          printf '%s\n' "{\"sourceCommit\":\"$GITHUB_SHA\",\"sourceDateEpoch\":$epoch,\"packageSha256\":\"$second_sha\",\"reproducible\":true}" > evidence/reproducible-build.json
+          printf '%s\n' "{\"sourceCommit\":\"$GITHUB_SHA\",\"sourceDateEpoch\":$epoch,\"firstSha256\":\"$first_sha\",\"secondSha256\":\"$second_sha\",\"packageSha256\":\"$second_sha\",\"reproducible\":true,\"equal\":true}" > evidence/reproducible-build.json
       - name: Execute native SBOM and provenance contract
         run: |
           set +e
