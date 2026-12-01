@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T18:20:00Z",
+  "updatedAt": "2026-12-01T18:35:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -2179,8 +2179,8 @@
       "qualification": "immutable-rc-identity-preflight-only; not production evidence"
     }
   },
-  "documentationMergedCommit": "e9415266054fcd4e7a1d3c74bb36fc2f073e7ffa",
-  "documentationSummary": "PR #650 synchronisiert Tracker, STATUS und ROADMAP mit Main 9e4c9503. PR #649 ergänzt den fail-closed RC-Identitätsvertrag. Countdown bleibt 64/100 und productionReady=false.",
+  "documentationMergedCommit": "9be754336f8344d696dc543f425174ce5f5a3d26",
+  "documentationSummary": "PR #650 synchronisierte Tracker, STATUS und ROADMAP mit Main 9e4c9503; der Merge-Commit ist 9be75433. Post-Merge-Checks bestanden; Countdown bleibt 64/100 und productionReady=false.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-reproducible-supply-chain-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2343,9 +2343,9 @@
       ],
       "rcIdentity": "vX.Y.Z-rc.N/ref/sourceCommit/immutable preflight contract"
     },
-    "documentationCommit": "e9415266054fcd4e7a1d3c74bb36fc2f073e7ffa",
-    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/647",
+    "documentationCommit": "9be754336f8344d696dc543f425174ce5f5a3d26",
+    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/650",
     "codeCommit": "9e4c95035c314df086817645c7cec4a79d4876d9"
   },
-  "currentMainDocumentationCommit": "pending PR #650 merge"
+  "currentMainDocumentationCommit": "9be754336f8344d696dc543f425174ce5f5a3d26"
 }
