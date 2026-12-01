@@ -102,6 +102,7 @@ journal_known_transient=0
 journal_unexpected_error_lines=0
 journal_leak_markers=0
 journal_review_by_unit="{}"
+journal_redacted_errors_by_unit="{}"
 dashboard_pid=""
 result() {
   code=$?
@@ -109,7 +110,7 @@ result() {
     kill "$dashboard_pid" 2>/dev/null || true
     wait "$dashboard_pid" 2>/dev/null || true
   fi
-  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_unexpected_error_lines" "$journal_leak_markers" "$journal_review_by_unit" <<'PY'
+  STATUS_CODE="$code" TEST_STAGE="$stage" python3 - "$out/load-soak-result.json" "$candidate_commit" "$checkout_commit" "$candidate_run_id" "$candidate_workflow" "$package_name" "$package_sha256" "$duration" "$interval" "$max_rss_growth" "$samples" "$ready_samples" "$health_failures" "$request_count" "$request_failures" "$initial_rss" "$final_rss" "$peak_rss" "$peak_cpu" "$start" "$journal_capture" "$journal_lines" "$journal_error_lines" "$journal_known_transient" "$journal_unexpected_error_lines" "$journal_leak_markers" "$journal_review_by_unit" "$journal_redacted_errors_by_unit" <<'PY'
 import datetime
 import json
 import pathlib
@@ -121,7 +122,7 @@ import sys
     health_failures, request_count, request_failures, initial_rss, final_rss,
     peak_rss, peak_cpu, started, journal_capture, journal_lines,
     journal_error_lines, journal_known_transient, journal_unexpected_error_lines,
-    journal_leak_markers, journal_review_by_unit,
+    journal_leak_markers, journal_review_by_unit, journal_redacted_errors_by_unit,
 ) = sys.argv[1:]
 status_code = int(__import__("os").environ["STATUS_CODE"])
 rss_growth = max(0, int(final_rss) - int(initial_rss))
@@ -156,6 +157,7 @@ result = {
         "unexpectedErrorLines": int(journal_unexpected_error_lines),
         "leakMarkers": int(journal_leak_markers),
         "byUnit": json.loads(journal_review_by_unit),
+        "redactedErrorMessagesByUnit": json.loads(journal_redacted_errors_by_unit),
         "allowlistedTransient": "heartbeat_failed; keeping last durable desired state",
         "review": "passed" if (
             status_code == 0
@@ -309,10 +311,21 @@ error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfa
 leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
 known_pattern = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
 unit_review = {}
+redacted_errors_by_unit = {}
 journal_lines = 0
 error_lines = 0
 known_transient = 0
 leak_markers = 0
+
+def redact_message(message):
+    value = re.sub(r"(?i)\\b(token|secret|password|authorization|cookie|key)\\s*[:=]\\s*[^ ]+", r"\\1=<redacted>", message)
+    value = re.sub(r"\\b\\d{4}-\\d{2}-\\d{2}T[^ ]+", "<timestamp>", value)
+    value = re.sub(r"\\b(?:[0-9a-f]{16,})\\b", "<hex>", value, flags=re.IGNORECASE)
+    value = re.sub(r"\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b", "<ip>", value)
+    value = re.sub(r"/(?:[^ ]+)+", "<path>", value)
+    value = re.sub(r"\\b\\d+\\b", "<num>", value)
+    return " ".join(value.split())[:180]
+
 for raw in lines:
     try:
         entry = json.loads(raw)
@@ -332,6 +345,11 @@ for raw in lines:
     counts["errorLines"] += int(is_error)
     counts["knownTransientMarkers"] += int(is_known)
     counts["leakMarkers"] += int(is_leak)
+    if is_error:
+        bucket = redacted_errors_by_unit.setdefault(unit, [])
+        redacted = redact_message(message)
+        if redacted and redacted not in bucket and len(bucket) < 5:
+            bucket.append(redacted)
 print(
     journal_lines,
     error_lines,
@@ -339,6 +357,7 @@ print(
     max(0, error_lines - known_transient),
     leak_markers,
     json.dumps(unit_review, sort_keys=True, separators=(",", ":")),
+    json.dumps(redacted_errors_by_unit, sort_keys=True, separators=(",", ":")),
 )
 PY
   )
@@ -349,6 +368,7 @@ else
   journal_unexpected_error_lines=1
   journal_leak_markers=1
   journal_review_by_unit="{}"
+  journal_redacted_errors_by_unit="{}"
 fi
 if [[ "$journal_capture" != "passed" || "$journal_unexpected_error_lines" != 0 || "$journal_leak_markers" != 0 ]]; then
   echo "error-log/leak review failed: capture=$journal_capture lines=$journal_lines errors=$journal_error_lines knownTransient=$journal_known_transient unexpected=$journal_unexpected_error_lines leakMarkers=$journal_leak_markers" >&2
