@@ -49,6 +49,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'journalctl --no-pager',
             'journal_error_lines',
             'journal_known_transient',
+            'journal_known_informational',
             'journal_unexpected_error_lines',
             'journal_leak_markers',
             'journal_redacted_errors_by_unit',
