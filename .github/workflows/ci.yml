@@ -209,8 +209,12 @@ jobs:
           }
           trap cleanup EXIT
           disable_unavailable_optional_sources
-          sudo apt-get update
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$package"
+          # Ephemeral Ubuntu runners occasionally receive a transient 503 from the
+          # apt mirror while resolving etcd-server. Keep the installation check
+          # fail-closed, but retry the package metadata/download path explicitly.
+          apt_options=(-o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          sudo apt-get "${apt_options[@]}" update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get "${apt_options[@]}" install -y --no-install-recommends "$package"
           test "$(dpkg-query -W -f='${Status}' werftkern)" = "install ok installed"
           test "$(command -v werft-ops)" = "/usr/bin/werft-ops"
           test "$(command -v werft)" = "/usr/bin/werft"
