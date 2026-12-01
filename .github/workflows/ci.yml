@@ -73,6 +73,12 @@ jobs:
           # Fixed scanner version; Go module verification authenticates downloads.
           # This covers reachable Go code, not OS packages or managed-cluster images.
           go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./... | tee evidence/go-vulnerabilities.txt
+      - name: Execute native security and negative-authorization gate
+        run: |
+          set -euo pipefail
+          python3 scripts/check-native-security-gate.py \
+            --commit "$GITHUB_SHA" \
+            --output evidence/native-security-gate.json
       - name: Root-only physical-volume CLI integration with explicit test doubles
         run: |
           set -o pipefail
@@ -213,6 +219,9 @@ jobs:
             evidence/*.jsonl
             evidence/*.json
             evidence/*.sha256
+            evidence/go-vulnerabilities.txt
+            evidence/go-mod-verify.txt
+            evidence/native-security-tests.txt
             evidence/agent-compat/*.txt
             evidence/agent-compat/*.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
