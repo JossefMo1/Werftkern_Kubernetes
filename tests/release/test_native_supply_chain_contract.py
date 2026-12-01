@@ -58,6 +58,7 @@ class NativeSupplyChainContractTests(unittest.TestCase):
             "signed": False,
         }
         if verified:
+            manifest["signed"] = True
             binding = {
                 "status": "verified",
                 "sourceCommit": COMMIT,
