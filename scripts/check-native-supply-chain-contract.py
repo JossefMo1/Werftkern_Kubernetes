@@ -147,10 +147,20 @@ def main() -> int:
 
     signing = manifest.get("signing") if manifest else None
     provenance = manifest.get("provenance") if manifest else None
-    if not isinstance(signing, dict) or signing.get("status") != "verified":
-        blockers.append("SIGNATURE_NOT_VERIFIED")
-    if not isinstance(provenance, dict) or provenance.get("status") != "verified":
-        blockers.append("PROVENANCE_NOT_VERIFIED")
+
+    def require_verified_binding(value: Any, label: str) -> None:
+        if not isinstance(value, dict) or value.get("status") != "verified":
+            blockers.append(f"{label}_NOT_VERIFIED")
+            return
+        if value.get("sourceCommit") != commit:
+            blockers.append(f"{label}_SOURCE_COMMIT_MISMATCH")
+        if package_sha is None or value.get("artifactSha256") != package_sha:
+            blockers.append(f"{label}_ARTIFACT_DIGEST_MISMATCH")
+        if sbom_sha is None or value.get("sbomSha256") != sbom_sha:
+            blockers.append(f"{label}_SBOM_DIGEST_MISMATCH")
+
+    require_verified_binding(signing, "SIGNATURE")
+    require_verified_binding(provenance, "PROVENANCE")
 
     report = {
         "schema": "werftkern/native-supply-chain-contract/v1",
