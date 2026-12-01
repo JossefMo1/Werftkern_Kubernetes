@@ -25,7 +25,7 @@ class NativeSecurityGateContractTests(unittest.TestCase):
         script_text = SCRIPT.read_text(encoding="utf-8")
         ci_text = CI.read_text(encoding="utf-8")
         self.assertIn("scripts/check-native-security-gate.py", ci_text)
-        self.assertIn("go mod verify", script_text)
+        self.assertIn('"go", "mod", "verify"', script_text)
         self.assertIn("./internal/control", script_text)
         self.assertIn("./internal/dashboard", script_text)
         self.assertIn("./internal/engine", script_text)
