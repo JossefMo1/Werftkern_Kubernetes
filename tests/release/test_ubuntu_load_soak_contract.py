@@ -74,6 +74,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'unexpectedErrorLines',
             'leakMarkers',
             '"byUnit"',
+            'redactedErrorMessagesByUnit',
             'allowlistedTransient',
             'productionReady":false',
         ):
