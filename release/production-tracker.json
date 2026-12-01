@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T17:05:00Z",
+  "updatedAt": "2026-12-01T16:30:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -33,13 +33,13 @@
   "lastCompleted": {
     "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
-    "summary": "Der korrigierte markergebundene Lauf 46648790536 bestand Load-/Soak- und Journal-/Leak-Labormechanik. 56/56 ready Samples, 112/112 Requests, RSS-Wachstum 7392 KiB, knownInformationalMarkers=1, unexpectedErrorLines=0, leakMarkers=0; productionReady=false und die Evidence bleibt unqualifiziert."
+    "summary": "Letzter qualifizierter Labor-Lauf bleibt 46648790536 auf e9e9df3; Main 06e0cabb enthält danach ausschließlich Supply-Chain-Preflight-Härtung. productionReady=false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 88–90 bleiben offen. PR #644 stärkt die reproduzierbare Build-Bindung als Preflight, ersetzt aber weder RC-spezifische Live-Evidence noch SBOM-, Signatur- oder Provenienz-Nachweis.",
+    "summary": "Gate 88–90 bleiben offen. PR #646 ist in Main 06e0cabb gemergt und bindet beide reproduzierbaren Paket-Digests fail-closed. Die Post-Merge-Native-, Real-etcd-, Vertrags- und Source-Audits liefen erfolgreich; das ist weiterhin nur Preflight und keine RC-/Signatur-/Provenienz-Evidence.",
     "blockers": [
       "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest und Checksums fehlt.",
       "SBOM, Signatur und Provenienz fehlen.",
@@ -138,7 +138,15 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7a7cde0820bc1dd7ab6116eff0a8f4748cfa78bf",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/f0c4c5433ca3961f784b3df850602623f98a3adc"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/f0c4c5433ca3961f784b3df850602623f98a3adc",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/06e0cabb4829cf993cc79a547085293b9a1b8dbc",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291/job/142790570615",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688922559",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921367",
+      "firstSha256=secondSha256=packageSha256 bound; equal=true",
+      "productionReady=false"
     ]
   },
   "workstreams": [
@@ -2127,42 +2135,44 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
-  "codeCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
-  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
-  "summary": "Main f0c4c543 bindet die reproducible-build.json-Evidence fail-closed an Source-Commit und Paketdigest. Unsigned/untampered fixtures werden korrekt blockiert bzw. geprüft; Signatur, Provenienz und unveränderlicher RC bleiben offen. Vorherige Live-Evidence bleibt unqualifizierte Labor-Evidence. productionReady=false; Countdown 64/100.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
+  "commit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
+  "codeCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
+  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/647",
+  "summary": "Main 06e0cabb bindet die firstSha256/secondSha256-Doppel-Evidence der reproduzierbaren Builds fail-closed an den Paketdigest und Source-Commit. Post-Merge-Native-, Real-etcd-, Vertrags- und Source-Audits bestanden; Signatur, Provenienz, unveränderlicher RC, Nutzerfeedback, Maintainer-Go/No-Go bleiben offen. Countdown 64/100.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
-    "mergeCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646",
+    "mergeCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
     "previousPullRequests": [
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639"
     ],
-    "summary": "PR #644 bindet reproducible-build.json fail-closed an Source-Commit und Paket-SHA-256 und schreibt den Evidence-Digest in den Supply-Chain-Report. PR #639/641 bleiben als Supply-Chain-/CI-Härtung erhalten. Alles ist Preflight; keine Production-Gates werden geschlossen.",
+    "summary": "PR #646 bindet firstSha256, secondSha256, packageSha256, equal und sourceCommit der reproducible-build.json fail-closed an den tatsächlich gebauten Debian-Digest. Der Contract blockiert fehlende, abweichende oder manipulierte Doppel-Digests; alles bleibt Supply-Chain-Preflight.",
     "liveGateStatus": "passed-automated-preflight-only-no-immutable-rc",
-    "currentMainCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
-    "sourceHardeningCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
+    "currentMainCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
+    "sourceHardeningCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
     "automatedChecks": {
-      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160989",
-      "pullRequestRealEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160989/job/142777018697",
-      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160902",
-      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160952"
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291",
+      "postMergeRealEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291/job/142790570615",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688922559",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921367"
     },
     "contract": {
       "schema": "werftkern/native-supply-chain-contract/v1",
-      "reproducibleBuildEvidence": "passed-preflight-only",
+      "reproducibleBuildEvidence": "firstSha256/secondSha256/packageSha256/equal/sourceCommit bound",
       "unsignedFixture": "blocked",
       "tamperedArtifactFixture": "blocked",
       "tamperedReproducibleDigestFixture": "blocked",
+      "mismatchedReproducibleDigestsFixture": "blocked",
       "verifiedBindingFixture": "passed-preflight-only",
       "productionReady": false,
       "qualification": "digest-bound-supply-chain-preflight-only; not production evidence"
     }
   },
   "documentationMergedCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
-  "documentationSummary": "PR #642 synchronisiert Tracker und STATUS mit Main-Code 7a7cde08 sowie der Supply-Chain-Preflight-/apt-Retry-Härtung. Die Dokumentation bestätigt weiterhin Countdown 64/100 und productionReady=false.",
+  "documentationSummary": "PR #647 synchronisiert Tracker, STATUS und ROADMAP mit Main 06e0cabb. PR #646 ist gemergt; die doppelte reproduzierbare Digest-Bindung ist automatisiert verifiziert. Countdown bleibt 64/100 und productionReady=false.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-reproducible-supply-chain-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2307,14 +2317,15 @@
     },
     "supplyChainContract": {
       "status": "passed-automated-preflight-only",
-      "sourceCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
+      "sourceCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
+      "mergeCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646",
       "contractRuns": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160989",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160902",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46685160952"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688922559",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921367"
       ],
-      "reproducibleBuildEvidence": "sourceCommit/packageSha256/reproducible=true bound and tamper fixture blocked",
+      "reproducibleBuildEvidence": "firstSha256/secondSha256/packageSha256/equal/sourceCommit bound; mismatched double-digest fixture blocked",
       "productionReady": false,
       "qualification": "digest-bound-supply-chain-preflight-only; not production evidence",
       "blockers": [
@@ -2325,7 +2336,7 @@
     },
     "documentationCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
-    "codeCommit": "f0c4c5433ca3961f784b3df850602623f98a3adc"
+    "codeCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc"
   },
-  "currentMainDocumentationCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166"
+  "currentMainDocumentationCommit": "pending PR #647 merge"
 }
