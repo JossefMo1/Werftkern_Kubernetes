@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T14:14:57Z",
+  "updatedAt": "2026-12-01T15:06:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -39,7 +39,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 87 bleibt als unqualifizierte Journal-/Leak-Labormechanik bestanden. PR #636 ist auf Main d5253c21 integriert und der automatisierte Security-/Dependency-/Negative-Authorization-Preflight ist grün; Gate 88 bleibt dennoch offen, bis derselbe Nachweis auf einem unveränderten RC vorliegt.",
+    "summary": "Gate 88 bleibt für denselben unveränderten RC offen. PR #639 bindet Supply-Chain-Verträge nur als Preflight; Signatur, Provenienz und SBOM auf einem unveränderten RC sind nicht nachgewiesen.",
     "blockers": [
       "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest und Checksums fehlt.",
       "SBOM, Signatur und Provenienz fehlen.",
@@ -51,7 +51,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Punkt 88: dieselben Security-/Dependency-/Negative-Authorization-Checks auf einem unveränderten RC-Kandidaten reproduzierbar ausführen und als RC-Evidence binden; anschließend SBOM (89) und signierte Artefakte/Provenienz (90) erzeugen.",
+    "nextStep": "Punkt 88: Security-/Dependency-/Negative-Authorization-Evidence auf einem unveränderten RC reproduzierbar ausführen; Punkt 89: SBOM an denselben RC und Paketdigest binden; Punkt 90: signierte Artefakte und Provenienz auf demselben RC nachweisen. productionReady bleibt false.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -133,7 +133,10 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041138",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041770",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350317",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/34a0b6273e6c7c72763cf738b3ead65c99c34f54",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569053"
     ]
   },
   "workstreams": [
@@ -2122,31 +2125,40 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "d5253c21970f70631880c06469028c8832ee8cd9",
-  "codeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+  "commit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
+  "codeCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/637",
-  "summary": "Fail-closed Native-Security-/Dependency- und Negative-Authorization-Preflight auf Main d5253c21 bestanden; Gate 88 bleibt für denselben unveränderten RC offen, productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/637",
+  "summary": "PR #639 ist als fail-closed Native-Supply-Chain-Preflight auf Main 34a0b627 integriert. Paket-, SBOM- und Manifest-Digest-Bindungen sowie negative Fixtures werden geprüft; Signatur/Provenienz bleiben bewusst blockiert. Die vorherige Load-/Soak-/Journal-Evidence stammt von e9e9df3286 und ist unqualifizierte Labor-Evidence. productionReady=false; Countdown 64/100.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
-    "mergeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
-    "summary": "PR #636 ergänzt einen fail-closed Security-/Dependency-/Negative-Authorization-Contract: go mod verify, gepinnter govulncheck-Nachweis, Race-Tests für Control/Dashboard/Engine und Source-Policy-Marker. Dies ist nur automatisiertes Preflight, kein RC- oder Production-Nachweis.",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
+    "mergeCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
+    "summary": "PR #639 ergänzt einen fail-closed Native-Supply-Chain-Contract für Paket-, SBOM-, Manifest-, Signatur- und Provenienz-Digests. Der Contract prüft absichtlich nur Preflight-Bindungen; fehlende Signatur/Provenienz werden blockiert und productionReady bleibt false.",
     "liveGateStatus": "passed-automated-preflight-only-no-immutable-rc",
-    "currentMainCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
-    "sourceHardeningCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+    "currentMainCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
+    "sourceHardeningCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
     "automatedChecks": {
-      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383",
-      "nativeTest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041138",
-      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041770",
-      "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350317",
-      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450"
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569053",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672568990",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569061",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46674596061",
+      "postMergeKubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46674596003",
+      "postMergeSourceAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46674596250"
+    },
+    "contract": {
+      "schema": "werftkern/native-supply-chain-contract/v1",
+      "unsignedFixture": "blocked",
+      "tamperedArtifactFixture": "blocked",
+      "verifiedBindingFixture": "passed-preflight-only",
+      "productionReady": false,
+      "qualification": "digest-bound-supply-chain-preflight-only; not production evidence"
     }
   },
   "documentationMergedCommit": "2890de7e3fa8a59fe3fd738c453e534c2d873acd",
   "documentationSummary": "PR #637 synchronisiert Tracker und Status mit PR #636: Security-/Dependency-/Negative-Authorization-Preflight ist automatisiert grün, Gate 88 bleibt bis zur unveränderten RC-Evidence offen.",
   "currentMainQualification": {
-    "status": "partial-lab-mechanics-with-error-review-passed",
+    "status": "partial-lab-mechanics-with-security-and-supply-chain-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "checkoutCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "liveRunId": 46648790536,
@@ -2190,9 +2202,9 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false,
     "remainingGates": [
-      "Security-/Dependency-/Negative-Authorization-Checks auf unverändertem RC",
-      "SBOM",
-      "signed artifacts and provenance",
+      "Security-/Dependency-/Negative-Authorization-Evidence auf unverändertem RC",
+      "SBOM auf unverändertem RC",
+      "signierte Artefakte und Provenienz auf unverändertem RC",
       "same-commit evidence consolidation and docs",
       "maintainer review and Go/No-Go",
       "production release"
@@ -2286,6 +2298,19 @@
       "productionReady": false,
       "qualification": "security-and-negative-authorization-contract-only; not production evidence",
       "nextGate": "immutable RC-specific Security/Dependency evidence"
+    },
+    "supplyChainContract": {
+      "status": "passed-automated-preflight-only",
+      "sourceCommit": "34a0b6273e6c7c72763cf738b3ead65c99c34f54",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/639",
+      "contractRun": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46672569053",
+      "productionReady": false,
+      "qualification": "digest-bound-supply-chain-preflight-only; not production evidence",
+      "blockers": [
+        "SIGNATURE_NOT_VERIFIED",
+        "PROVENANCE_NOT_VERIFIED",
+        "immutable RC-specific live evidence missing"
+      ]
     }
   },
   "currentMainDocumentationCommit": "2890de7e3fa8a59fe3fd738c453e534c2d873acd"
