@@ -36,7 +36,7 @@
     "summary": "Der korrigierte markergebundene Lauf 46648790536 bestand Load-/Soak- und Journal-/Leak-Labormechanik. 56/56 ready Samples, 112/112 Requests, RSS-Wachstum 7392 KiB, knownInformationalMarkers=1, unexpectedErrorLines=0, leakMarkers=0; productionReady=false und die Evidence bleibt unqualifiziert."
   },
   "nextAction": {
-    "id": "RELEASE-SUPPLY-CHAIN",
+    "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
     "summary": "Gate 87 ist auf dem unveränderten Main-Kandidaten als unqualifizierte Journal-/Leak-Labormechanik bestanden. Der Kandidat bleibt ungetaggt/unsigniert; als Nächstes müssen Security/Dependencies, SBOM, Signierung/Provenienz und die unveränderliche RC-Konsolidierung folgen.",
