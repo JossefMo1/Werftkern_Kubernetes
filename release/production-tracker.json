@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T16:30:00Z",
+  "updatedAt": "2026-12-01T17:35:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -2171,8 +2171,8 @@
       "qualification": "digest-bound-supply-chain-preflight-only; not production evidence"
     }
   },
-  "documentationMergedCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
-  "documentationSummary": "PR #647 synchronisiert Tracker, STATUS und ROADMAP mit Main 06e0cabb. PR #646 ist gemergt; die doppelte reproduzierbare Digest-Bindung ist automatisiert verifiziert. Countdown bleibt 64/100 und productionReady=false.",
+  "documentationMergedCommit": "e9415266054fcd4e7a1d3c74bb36fc2f073e7ffa",
+  "documentationSummary": "PR #647 synchronisierte Tracker, STATUS und ROADMAP mit Main 06e0cabb; der Merge-Commit ist e9415266. Post-Merge-Native-, Real-etcd-, Vertrags- und Source-Audits liefen erfolgreich. Countdown bleibt 64/100 und productionReady=false.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-reproducible-supply-chain-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2334,9 +2334,9 @@
         "immutable RC-specific live evidence missing"
       ]
     },
-    "documentationCommit": "30fd060eabd6a9db7582aff3e903ff73737d2166",
-    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/642",
+    "documentationCommit": "e9415266054fcd4e7a1d3c74bb36fc2f073e7ffa",
+    "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/647",
     "codeCommit": "06e0cabb4829cf993cc79a547085293b9a1b8dbc"
   },
-  "currentMainDocumentationCommit": "pending PR #647 merge"
+  "currentMainDocumentationCommit": "e9415266054fcd4e7a1d3c74bb36fc2f073e7ffa"
 }
