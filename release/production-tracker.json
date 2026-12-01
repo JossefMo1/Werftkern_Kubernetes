@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-11-29T12:50:00Z",
+  "updatedAt": "2026-12-01T12:50:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -12,11 +12,12 @@
       "Der erste Production-Zielumfang bleibt Native Single-Host auf Ubuntu 24.04 amd64; HA, Kubernetes und Site-Recovery bleiben ausdrücklich zurückgestellt.",
       "Der exakte Main-Kandidat 14e83ed45216491f47ef72024a4d3b26ffd48448 bestand im einmaligen Ubuntu-24.04-Lauf 46259728355 die begrenzte Load-/Soak-Labormechanik: 60 Sekunden, 56/56 ready Samples, 112 erfolgreiche Requests, null Health-/Request-Fehler und 7316 KiB RSS-Wachstum. Die Evidence ist ausdrücklich unqualified-lab-mechanics-only; not production evidence.",
       "Unveränderlicher Release Candidate, reproduzierbare signierte Artefakte, explizite Fehlerjournal-/Leak-Review, SBOM/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen.",
-      "Der einmalige markergebundene Live-Lauf 46263773731 auf Main 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 lief 60 Sekunden mit 56/56 ready Samples und 112/112 erfolgreichen Requests, scheiterte aber fail-closed an einem nicht identifizierten Journal-Fehlermarker: errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1, leakMarkers=0. Punkt 87 bleibt offen; productionReady=false."
+      "Der einmalige markergebundene Live-Lauf 46263773731 auf Main 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 lief 60 Sekunden mit 56/56 ready Samples und 112/112 erfolgreichen Requests, scheiterte aber fail-closed an einem nicht identifizierten Journal-Fehlermarker: errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1, leakMarkers=0. Punkt 87 bleibt offen; productionReady=false.",
+      "Der korrigierte markergebundene Live-Lauf 46648790536 auf Main e9e9df3286a14b6268b994fef920cd3c5ce9365f bestand die begrenzte Ubuntu-24.04-amd64-Load-/Soak-Labormechanik mit 56/56 ready Samples, 112/112 erfolgreichen Requests, 7392 KiB RSS-Wachstum und 1.4 Prozent Spitzen-CPU. Der exakte etcd-Info-Fallback wurde mit knownInformationalMarkers=1, unexpectedErrorLines=0 und leakMarkers=0 geprüft; Gate 87 ist damit als unqualifizierte Labor-Evidence geschlossen.",
+      "Die Evidence bleibt ausdrücklich unqualified-lab-mechanics-only; not production evidence. Immutable RC, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen."
     ],
     "blockingGates": [
       "immutable-release-candidate-and-reproducible-artifacts",
-      "single-host-error-log-and-leak-review",
       "sbom-signing-and-provenance",
       "user-feedback-and-maintainer-approval",
       "final-go-no-go"
@@ -30,27 +31,27 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/623",
-    "summary": "Der aktuelle Main-Kandidat 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 bestand die bounded Load-/Soak-Labormechanik. Der markergebundene Journal-/Leak-Review-Lauf 46263773731 blieb jedoch fail-closed: errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1, leakMarkers=0. Die Evidence bleibt unqualified-lab-mechanics-only; not production evidence; productionReady=false."
+    "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+    "summary": "Der korrigierte markergebundene Lauf 46648790536 bestand Load-/Soak- und Journal-/Leak-Labormechanik. 56/56 ready Samples, 112/112 Requests, RSS-Wachstum 7392 KiB, knownInformationalMarkers=1, unexpectedErrorLines=0, leakMarkers=0; productionReady=false und die Evidence bleibt unqualifiziert."
   },
   "nextAction": {
-    "id": "E2E-N01-SINGLE-HOST",
+    "id": "RELEASE-SUPPLY-CHAIN",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der aktuelle Main-Kandidat 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 bestand die bounded Load-/Soak-Mechanik, aber der einmalige Journal-/Leak-Review-Lauf 46263773731 blieb wegen unexpectedErrorLines=1 fail-closed. Keine weitere Allowlist wird ohne identifizierte Fehlerursache vorgenommen.",
+    "summary": "Gate 87 ist auf dem unveränderten Main-Kandidaten als unqualifizierte Journal-/Leak-Labormechanik bestanden. Der Kandidat bleibt ungetaggt/unsigniert; als Nächstes müssen Security/Dependencies, SBOM, Signierung/Provenienz und die unveränderliche RC-Konsolidierung folgen.",
     "blockers": [
-      "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest, Checksums, SBOM, Signatur und Provenienz fehlt.",
-      "Der echte Journal-/Leak-Review-Lauf 46263773731 hat einen nicht identifizierten Fehlerzeilen-Marker gefunden (errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1, leakMarkers=0); Countdown-Punkt 87 bleibt offen.",
-      "Nutzerfeedback, Maintainer-Prüfung und finaler Go-/No-Go fehlen."
+      "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest und Checksums fehlt.",
+      "SBOM, Signatur und Provenienz fehlen.",
+      "Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go fehlen."
     ],
     "successCriteria": [
       "Jede offene Stufe wird auf exakt demselben unveränderten Kandidaten mit übereinstimmendem sourceCommit, Paketdigest und maschinenlesbarer Evidence geschlossen.",
       "Keine Fixture- oder Parser-Evidenz ersetzt einen Live-Lauf.",
-      "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go-/No-Go dokumentiert sind."
+      "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Ursache des nicht identifizierten Journal-Fehlermarkers auf einem frischen Runner analysieren oder die Review-Implementierung mit konkreter Evidenz korrigieren; Punkt 87 erst danach neu bewerten. Anschließend unveränderlichen RC, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und Go/No-Go abarbeiten.",
+    "nextStep": "Punkt 88: Security-/Dependency-Checks und negative Autorisierung gegen einen unveränderten RC-Kandidaten abschließen; anschließend SBOM (89) und signierte Artefakte/Provenienz (90) erzeugen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -101,6 +102,29 @@
       "knownTransientMarkers=0",
       "unexpectedErrorLines=1",
       "leakMarkers=0",
+      "productionReady=false",
+      "qualification=unqualified-lab-mechanics-only; not production evidence",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142648437839",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647039949",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613",
+      "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+      "sourceCommit=e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "packageSha256=92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
+      "samples=56/56 ready",
+      "requests=112/112",
+      "healthFailures=0",
+      "requestFailures=0",
+      "rssGrowthKiB=7392 <= 16384",
+      "peakServiceCpuPercent=1.4",
+      "errorLines=1",
+      "knownTransientMarkers=0",
+      "knownInformationalMarkers=1",
+      "unexpectedErrorLines=0",
+      "leakMarkers=0",
+      "review=passed",
+      "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
       "productionReady=false",
       "qualification=unqualified-lab-mechanics-only; not production evidence"
     ]
@@ -1241,14 +1265,40 @@
         "knownTransientMarkers=0",
         "unexpectedErrorLines=1",
         "leakMarkers=0",
+        "qualification=unqualified-lab-mechanics-only; not production evidence",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/631",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/633",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142648437839",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647039949",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613",
+        "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+        "sourceCommit=e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+        "packageSha256=92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
+        "samples=56/56 ready",
+        "requests=112/112",
+        "healthFailures=0",
+        "requestFailures=0",
+        "rssGrowthKiB=7392 <= 16384",
+        "peakServiceCpuPercent=1.4",
+        "errorLines=1",
+        "knownTransientMarkers=0",
+        "knownInformationalMarkers=1",
+        "unexpectedErrorLines=0",
+        "leakMarkers=0",
+        "review=passed",
+        "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
+        "productionReady=false",
         "qualification=unqualified-lab-mechanics-only; not production evidence"
       ],
       "blockers": [
-        "Bounded Load-/Soak-Mechanik ist nur unqualified lab mechanics.",
-        "Der einzige markergebundene Journal-/Leak-Review-Lauf 46263773731 meldete errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1 und leakMarkers=0; Punkt 87 bleibt offen.",
-        "Immutable RC und Supply-Chain-Nachweise bleiben offen."
+        "Bounded Load-/Soak- und Journal-/Leak-Mechanik ist nur unqualified lab mechanics.",
+        "Immutable RC und Supply-Chain-Nachweise bleiben offen.",
+        "Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen."
       ],
-      "nextStep": "Journal-Fehlerursache mit konkreter Evidence klären; keine weitere Marker-Allowlist ohne identifizierte Ursache."
+      "nextStep": "Punkt 88 auf demselben unveränderten Kandidaten mit Security-/Dependency-Evidence beginnen; anschließend SBOM und Signierung/Provenienz."
     },
     {
       "id": "E2E-R01",
@@ -1269,25 +1319,33 @@
   ],
   "reporting": {
     "lastHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
-      "mergedCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
-      "summary": "Der Marker-Merge aus PR #614 startete Lauf 46257572299 auf Ubuntu 24.04 amd64. Der Upgrade-/Rollback-Harness bestand einschließlich Same-Schema-, API-Health- und Downgrade-Grenzen-Evidence; die unqualifizierte Labor-Evidence schließt keine ProductionReady-Entscheidung.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+      "mergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "summary": "Der Marker-Merge startete Lauf 46648790536 auf Ubuntu 24.04 amd64. Load-/Soak- und Journal-/Leak-Review bestanden als unqualifizierte Labor-Evidence; Gate 87 ist geschlossen, productionReady bleibt false.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
-        "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
-        "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
-        "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
-        "same-schema-v2-no-migration-required",
-        "same-schema-explicit-only",
-        "apiVersion=werftkern/v1alpha1",
-        "stateSchemaBefore=2",
-        "stateSchemaAfterUpgrade=2",
-        "stateSchemaAfterRollback=2",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142648437839",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647039949",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613",
+        "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+        "sourceCommit=e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+        "packageSha256=92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
+        "samples=56/56 ready",
+        "requests=112/112",
+        "healthFailures=0",
+        "requestFailures=0",
+        "rssGrowthKiB=7392 <= 16384",
+        "peakServiceCpuPercent=1.4",
+        "errorLines=1",
+        "knownTransientMarkers=0",
+        "knownInformationalMarkers=1",
+        "unexpectedErrorLines=0",
+        "leakMarkers=0",
+        "review=passed",
+        "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
+        "productionReady=false",
+        "qualification=unqualified-lab-mechanics-only; not production evidence"
       ]
     },
     "rules": [
@@ -1297,27 +1355,36 @@
       "A runtime fix that changes candidate-bearing code requires a new immutable candidate before live qualification evidence can be reused."
     ],
     "lastDocumentationHandoff": {
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
-      "baseCommit": "07d82d6a19bd4af5771d28e4c63dc7bc7f84e796",
-      "mergedCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
-      "summary": "PR #614 dokumentiert den korrigierten Upgrade-Harness und den neuen Marker-Live-Lauf. Punkte 73, 74 und 79 sind für denselben unqualifizierten Laborlauf geprüft; productionReady bleibt false.",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+      "baseCommit": "6647d5f7194ec694c5553943a236b809934de61a",
+      "mergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "summary": "PR #634 dokumentiert den korrigierten etcd-Info-Counter-Lauf. Die Evidence bleibt unqualified-lab-mechanics-only; keine ProductionReady-Entscheidung.",
       "evidence": [
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/613",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141330237427",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612362",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/job/141329612538",
-        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46257572299/artifacts/15308319627",
-        "sha256:f2b5c3fbede70e88f422dde5d29b9474723436dde6a80435e25d8a60add7db83",
-        "48eaf83e69d4a38b80ec2ecc3ed93f902e1c25eb2e7904795d5697b6bb9fa7dc",
-        "6fb0bd60acfeb02c23b2f9b4ae5175856f3752be33cde3964f8c63c94768a2e9",
-        "same-schema-v2-no-migration-required",
-        "same-schema-explicit-only",
-        "apiVersion=werftkern/v1alpha1",
-        "stateSchemaBefore=2",
-        "stateSchemaAfterUpgrade=2",
-        "stateSchemaAfterRollback=2"
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/633",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142648437839",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647039949",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
+        "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613",
+        "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+        "sourceCommit=e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+        "packageSha256=92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
+        "samples=56/56 ready",
+        "requests=112/112",
+        "healthFailures=0",
+        "requestFailures=0",
+        "rssGrowthKiB=7392 <= 16384",
+        "peakServiceCpuPercent=1.4",
+        "errorLines=1",
+        "knownTransientMarkers=0",
+        "knownInformationalMarkers=1",
+        "unexpectedErrorLines=0",
+        "leakMarkers=0",
+        "review=passed",
+        "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
+        "productionReady=false",
+        "qualification=unqualified-lab-mechanics-only; not production evidence"
       ]
     },
     "blockers": [
@@ -1344,9 +1411,10 @@
       "PR #595 verbessert nur die reproduzierbare Paketvorbereitung für ein Upgrade-Lab; echte Ubuntu-Upgrade-/Rollback-Evidenz und productionReady bleiben offen.",
       "PR #597 führt nur einen ausführbaren, unqualifizierten Baseline-Paketbau aus; echte Ubuntu-Upgrade-/Datenmigrations-/Rollback-Evidenz bleibt offen.",
       "PR #598 dokumentiert nur den CI-Baseline-Bau; echte Versionsmigration, API-Kompatibilität, Upgrade und Rollback auf Ubuntu bleiben offen.",
-      "PR #614/Lauf 46257572299 belegt Same-Schema-, API-Health- und Downgrade-Grenzen nur als unqualified-lab-mechanics-only; immutable RC, Load/Soak, SBOM/Provenienz und Maintainer-Go/No-Go bleiben offen."
+      "PR #614/Lauf 46257572299 belegt Same-Schema-, API-Health- und Downgrade-Grenzen nur als unqualified-lab-mechanics-only; immutable RC, Load/Soak, SBOM/Provenienz und Maintainer-Go/No-Go bleiben offen.",
+      "Lauf 46648790536 bleibt unqualified-lab-mechanics-only; immutable RC, SBOM/Provenienz, Nutzerfeedback, Maintainer-Go/No-Go und Release fehlen."
     ],
-    "nextStep": "Den Kandidaten nicht als Production-Release ausgeben. Unveränderlichen RC mit Manifest, Checksums, SBOM, Signatur und Provenienz erzeugen; danach Load/Soak/Leak, Nutzerfeedback, Maintainer-Prüfung und Go/No-Go gegen denselben RC abschließen.",
+    "nextStep": "Punkt 88: Security-/Dependency-Checks und negative Autorisierung auf demselben unveränderten Kandidaten; danach SBOM, Signierung/Provenienz und RC-Konsolidierung.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/465",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e49ffb3910f2359c81fc0e4aef24165d6d061d88",
@@ -1495,9 +1563,9 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/614"
     ],
     "summary": "PR #598 merged; CI-Baseline-Evidence synchronisiert, keine Live-Gates geschlossen; productionReady=false, Countdown 47/100.",
-    "mainCommit": "b2983b582e43abc9a022ee8571528c6c5e9dbba1",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/547",
-    "mergedCommit": "b2983b582e43abc9a022ee8571528c6c5e9dbba1"
+    "mainCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+    "mergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f"
   },
   "candidate": {
     "tag": "v0.2.0-dev.4-test.17",
@@ -1521,13 +1589,13 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-      "codeCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/623",
-      "summary": "Der Main-Kandidat 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 bestand die bounded Load-/Soak-Mechanik, aber der einzige markergebundene Journal-/Leak-Review-Lauf 46263773731 scheiterte fail-closed mit errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1 und leakMarkers=0. Die Evidence bleibt unqualified-lab-mechanics-only; not production evidence.",
+      "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "codeCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+      "summary": "Main e9e9df3286a14b6268b994fef920cd3c5ce9365f bestand den korrigierten markergebundenen Journal-/Leak-Review-Lauf 46648790536 als unqualifizierte Labor-Evidence; Gate 87 geschlossen, productionReady=false.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/623",
+      "documentationMergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
       "documentationSummary": "PR #623 dokumentiert den markergebundenen Live-Lauf; der Lauf 46263773731 blieb wegen eines nicht identifizierten Journal-Fehlermarkers negativ und hält productionReady=false.",
       "latestHardening": {
         "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/616",
@@ -1544,17 +1612,17 @@
         }
       },
       "liveEvidence": {
-        "status": "error-review-failed",
-        "sourceCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-        "checkoutCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-        "workflowRunId": 46263773731,
-        "jobId": 141349754369,
-        "run": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731",
-        "job": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/job/141349754369",
-        "artifactId": 15311471789,
-        "artifact": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/artifacts/15311471789",
-        "artifactDigest": "sha256:9d1f891049cc969a7f0ad29e2bfa32d67c07ab3b4a42137c9d0b397fca0d43db",
-        "packageSha256": "b9e1a352d41a4fb573a563e40893ca605b2bd07db09f8885c1b2ba8fa28bf8e5",
+        "status": "passed",
+        "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+        "checkoutCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+        "workflowRunId": 46648790536,
+        "jobId": 142648437839,
+        "run": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+        "job": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142648437839",
+        "artifactId": 15489741613,
+        "artifact": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613",
+        "artifactDigest": "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+        "packageSha256": "92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
         "durationSeconds": 60,
         "intervalSeconds": 1,
         "samples": 56,
@@ -1563,32 +1631,69 @@
         "requests": 112,
         "requestFailures": 0,
         "resource": {
-          "initialRssKiB": 56812,
-          "finalRssKiB": 63456,
-          "peakRssKiB": 64084,
-          "rssGrowthKiB": 6644,
+          "initialRssKiB": 56624,
+          "finalRssKiB": 64016,
+          "peakRssKiB": 64016,
+          "rssGrowthKiB": 7392,
           "maxAllowedRssGrowthKiB": 16384,
-          "peakServiceCpuPercent": 1.5,
-          "leakCheck": "failed"
+          "peakServiceCpuPercent": 1.4,
+          "leakCheck": "passed"
         },
         "errorLogReview": {
           "capture": "passed",
-          "journalLines": 54,
+          "journalLines": 50,
           "errorLines": 1,
           "knownTransientMarkers": 0,
-          "unexpectedErrorLines": 1,
+          "knownInformationalMarkers": 1,
+          "unexpectedErrorLines": 0,
           "leakMarkers": 0,
+          "byUnit": {
+            "init.scope": {
+              "errorLines": 0,
+              "journalLines": 3,
+              "knownInformationalMarkers": 0,
+              "knownTransientMarkers": 0,
+              "leakMarkers": 0
+            },
+            "werftkern-agent.service": {
+              "errorLines": 0,
+              "journalLines": 1,
+              "knownInformationalMarkers": 0,
+              "knownTransientMarkers": 0,
+              "leakMarkers": 0
+            },
+            "werftkern-control.service": {
+              "errorLines": 0,
+              "journalLines": 1,
+              "knownInformationalMarkers": 0,
+              "knownTransientMarkers": 0,
+              "leakMarkers": 0
+            },
+            "werftkern-etcd.service": {
+              "errorLines": 1,
+              "journalLines": 45,
+              "knownInformationalMarkers": 1,
+              "knownTransientMarkers": 0,
+              "leakMarkers": 0
+            }
+          },
+          "redactedErrorMessagesByUnit": {
+            "werftkern-etcd.service": [
+              "failed to detect default host (address family not supported by protocol)"
+            ]
+          },
           "allowlistedTransient": "heartbeat_failed; keeping last durable desired state",
-          "review": "failed"
+          "allowlistedInformational": "failed to detect default host (address family not supported by protocol)",
+          "review": "passed"
         },
         "qualification": "unqualified-lab-mechanics-only; not production evidence",
         "productionReady": false,
-        "openStages": [
-          "journal error investigation and explicit leak review",
-          "immutable release candidate",
-          "SBOM/signing/provenance",
-          "maintainer review and Go/No-Go"
-        ]
+        "limits": {
+          "oneHost": true,
+          "boundedDuration": true,
+          "maxDurationSeconds": 300,
+          "maxWorkloadReplicas": 2
+        }
       },
       "sourceCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082"
     },
@@ -1597,9 +1702,9 @@
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/575",
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/617",
     "summary": "The first real upgrade/rollback attempt failed at installation due to a baseline runtime/package identity mismatch. Corrected Main candidate a8d3c3829b7a788826864c8b6ae93ead7abcc59e binds the runtime version through build flags; a fresh live marker run is pending.",
-    "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/553",
+    "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
     "nextCandidateRequired": true,
-    "updatedAt": "2026-11-29T12:05:00Z",
+    "updatedAt": "2026-12-01T12:50:00Z",
     "latestHardening": {
       "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/616",
       "mergeCommit": "7fcc44d7f6adb80bfee36f24625dab45259795ad",
@@ -1851,22 +1956,21 @@
     }
   },
   "liveQualification": {
-    "status": "passed-lab-mechanics-only",
-    "sourceCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
-    "checkoutCommit": "7cb9093fe2b7e24e3450377ee8eba5c6a9570991",
-    "workflowRunId": 46257572299,
-    "note": "Lauf 46257572299 bestand Upgrade/Finish, Rollback/Finish, Same-Schema v2, API-Health und die explizite gleiches-Schema-Downgrade-Grenze. Die Evidence ist ausdrücklich unqualified-lab-mechanics-only; kein Production-Gate für immutable RC, Load/Soak, SBOM/Provenienz oder Go/No-Go ist geschlossen.",
+    "status": "passed-lab-mechanics-only-with-journal-review",
+    "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "checkoutCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "workflowRunId": 46648790536,
+    "note": "Lauf 46648790536 bestand die bounded Load-/Soak-Mechanik und den expliziten Journal-/Leak-Review. Der etcd-Textmarker wurde nur exakt als bekannter Info-Fallback klassifiziert; unbekannte Fehler bleiben fail-closed. Die Evidence ist unqualified-lab-mechanics-only; kein Production-Gate für immutable RC, SBOM/Provenienz oder Go/No-Go ist geschlossen.",
     "openStages": [
       "immutable release candidate",
-      "load/soak",
       "SBOM/signing/provenance",
       "maintainer review and Go/No-Go"
     ]
   },
   "countdown": {
-    "closed": 63,
+    "closed": 64,
     "total": 100,
-    "basis": "63 Punkte sind als Scope-, Qualitäts-, Installations-, Docker/etcd-, Workload-, Backup/Restore-, Upgrade/Rollback- und begrenzte Load-/Soak-Labormechanik dokumentiert. Der einmalige Lauf 46259728355 auf dem unveränderten Main-Kandidaten 14e83ed45216491f47ef72024a4d3b26ffd48448 lief auf Ubuntu 24.04 amd64 60 Sekunden mit 1-Sekunden-Intervall, zwei Demo-Replikas, 56/56 ready Samples, 112 erfolgreichen Requests, null Health-/Request-Fehlern und 7316 KiB RSS-Wachstum unter dem Grenzwert. Diese Evidence ist ausdrücklich unqualified-lab-mechanics-only; not production evidence; explizite Fehlerjournal-/Leak-Review (Punkt 87), immutable RC, SBOM/Signierung/Provenienz, Feedback, Maintainer-Go/No-Go bleiben offen.",
+    "basis": "64 Punkte sind als Scope-, Qualitäts-, Installations-, Docker/etcd-, Workload-, Backup/Restore-, Upgrade/Rollback- und begrenzte Load-/Soak-Labormechanik dokumentiert. Der unveränderte Main-Kandidat e9e9df3286a14b6268b994fef920cd3c5ce9365f bestand Lauf 46648790536 auf Ubuntu 24.04 amd64: 56/56 ready Samples, 112/112 erfolgreiche Requests, null Health-/Request-Fehler, 7392 KiB RSS-Wachstum, 1.4 Prozent Spitzen-CPU sowie Journal-/Leak-Review mit knownInformationalMarkers=1, unexpectedErrorLines=0 und leakMarkers=0. Diese Evidence ist ausdrücklich unqualified-lab-mechanics-only; not production evidence. Immutable RC, SBOM/Signierung/Provenienz, Feedback, Maintainer-Go/No-Go und Veröffentlichung bleiben offen.",
     "closedPoints": [
       1,
       2,
@@ -1930,7 +2034,8 @@
       83,
       84,
       85,
-      86
+      86,
+      87
     ],
     "openCriticalPoints": [
       10,
@@ -1956,7 +2061,6 @@
       30,
       57,
       58,
-      87,
       88,
       89,
       90,
@@ -1995,7 +2099,6 @@
       30,
       57,
       58,
-      87,
       88,
       89,
       90,
@@ -2012,47 +2115,47 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "14e83ed45216491f47ef72024a4d3b26ffd48448",
-  "codeCommit": "14e83ed45216491f47ef72024a4d3b26ffd48448",
-  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/617",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/617",
-  "summary": "Bounded Load-/Soak-Labormechanik auf dem aktuellen Main-Kandidaten bestanden; productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/617",
+  "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+  "codeCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+  "summary": "Journal-/Leak-Review und bounded Load-/Soak-Labormechanik auf dem unveränderten Main-Kandidaten bestanden; productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/616",
-    "mergeCommit": "7fcc44d7f6adb80bfee36f24625dab45259795ad",
-    "summary": "PR #616 ergänzt den fail-closed bounded Load-/Soak-Harness und die CI-Verträge; der Harness bleibt ausdrücklich unqualifiziert.",
-    "liveGateStatus": "passed-lab-mechanics-only",
-    "currentMainCommit": "14e83ed45216491f47ef72024a4d3b26ffd48448",
-    "sourceHardeningCommit": "7fcc44d7f6adb80bfee36f24625dab45259795ad",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/631",
+    "mergeCommit": "dd05ca66a6a44b210241740baa00549148080445",
+    "summary": "PR #631 und PR #633 führen eine exakt begrenzte etcd-Info-Fallback-Klassifikation mit korrekter Evidence-Spaltenbindung ein; unbekannte Fehler bleiben fail-closed.",
+    "liveGateStatus": "passed-lab-mechanics-only-with-journal-review",
+    "currentMainCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "sourceHardeningCommit": "1eb5ead42ab634ba9af8760d5278642496b854d2",
     "automatedChecks": {
-      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46259084236",
-      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46259084236/job/141334373626",
-      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46259084239",
-      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46259084229"
+      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
+      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648269874",
+      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648269815"
     }
   },
-  "documentationMergedCommit": "14e83ed45216491f47ef72024a4d3b26ffd48448",
+  "documentationMergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
   "documentationSummary": "PR #617 dokumentiert den einmaligen Load-/Soak-Markerlauf und hält productionReady=false.",
   "currentMainQualification": {
-    "status": "partial-lab-mechanics-with-error-review-failed",
-    "sourceCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-    "checkoutCommit": "97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-    "liveRunId": 46263773731,
-    "liveJobId": 141349754369,
-    "artifactId": 15311471789,
-    "artifactDigest": "sha256:9d1f891049cc969a7f0ad29e2bfa32d67c07ab3b4a42137c9d0b397fca0d43db",
-    "packageSha256": "b9e1a352d41a4fb573a563e40893ca605b2bd07db09f8885c1b2ba8fa28bf8e5",
+    "status": "partial-lab-mechanics-with-error-review-passed",
+    "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "checkoutCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+    "liveRunId": 46648790536,
+    "liveJobId": 142648437839,
+    "artifactId": 15489741613,
+    "artifactDigest": "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+    "packageSha256": "92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
     "closedPoints": [
       81,
       82,
       83,
       84,
       85,
-      86
+      86,
+      87
     ],
     "openPoints": [
-      87,
       88,
       89,
       90,
@@ -2068,48 +2171,93 @@
       100
     ],
     "load": {
-      "initialRssKiB": 56812,
-      "finalRssKiB": 63456,
-      "peakRssKiB": 64084,
-      "rssGrowthKiB": 6644,
+      "initialRssKiB": 56624,
+      "finalRssKiB": 64016,
+      "peakRssKiB": 64016,
+      "rssGrowthKiB": 7392,
       "maxAllowedRssGrowthKiB": 16384,
-      "peakServiceCpuPercent": 1.5,
-      "leakCheck": "failed"
+      "peakServiceCpuPercent": 1.4,
+      "leakCheck": "passed"
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false,
     "remainingGates": [
-      "journal error investigation and explicit leak review",
-      "immutable release candidate",
-      "SBOM/signing/provenance",
-      "maintainer review and Go/No-Go"
+      "security/dependency checks",
+      "SBOM",
+      "signed artifacts and provenance",
+      "same-commit evidence consolidation and docs",
+      "maintainer review and Go/No-Go",
+      "production release"
     ],
     "errorLogReview": {
       "capture": "passed",
-      "journalLines": 54,
+      "journalLines": 50,
       "errorLines": 1,
       "knownTransientMarkers": 0,
-      "unexpectedErrorLines": 1,
+      "knownInformationalMarkers": 1,
+      "unexpectedErrorLines": 0,
       "leakMarkers": 0,
+      "byUnit": {
+        "init.scope": {
+          "errorLines": 0,
+          "journalLines": 3,
+          "knownInformationalMarkers": 0,
+          "knownTransientMarkers": 0,
+          "leakMarkers": 0
+        },
+        "werftkern-agent.service": {
+          "errorLines": 0,
+          "journalLines": 1,
+          "knownInformationalMarkers": 0,
+          "knownTransientMarkers": 0,
+          "leakMarkers": 0
+        },
+        "werftkern-control.service": {
+          "errorLines": 0,
+          "journalLines": 1,
+          "knownInformationalMarkers": 0,
+          "knownTransientMarkers": 0,
+          "leakMarkers": 0
+        },
+        "werftkern-etcd.service": {
+          "errorLines": 1,
+          "journalLines": 45,
+          "knownInformationalMarkers": 1,
+          "knownTransientMarkers": 0,
+          "leakMarkers": 0
+        }
+      },
+      "redactedErrorMessagesByUnit": {
+        "werftkern-etcd.service": [
+          "failed to detect default host (address family not supported by protocol)"
+        ]
+      },
       "allowlistedTransient": "heartbeat_failed; keeping last durable desired state",
-      "review": "failed"
+      "allowlistedInformational": "failed to detect default host (address family not supported by protocol)",
+      "review": "passed"
     },
     "evidence": [
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/job/141349754369",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/artifacts/15311471789",
-      "sha256:9d1f891049cc969a7f0ad29e2bfa32d67c07ab3b4a42137c9d0b397fca0d43db",
-      "sourceCommit=97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082",
-      "packageSha256=b9e1a352d41a4fb573a563e40893ca605b2bd07db09f8885c1b2ba8fa28bf8e5",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142648437839",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647039949",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/artifacts/15489741613",
+      "sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d",
+      "sourceCommit=e9e9df3286a14b6268b994fef920cd3c5ce9365f",
+      "packageSha256=92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb",
       "samples=56/56 ready",
       "requests=112/112",
       "healthFailures=0",
       "requestFailures=0",
-      "rssGrowthKiB=6644 <= 16384",
+      "rssGrowthKiB=7392 <= 16384",
+      "peakServiceCpuPercent=1.4",
       "errorLines=1",
       "knownTransientMarkers=0",
-      "unexpectedErrorLines=1",
+      "knownInformationalMarkers=1",
+      "unexpectedErrorLines=0",
       "leakMarkers=0",
+      "review=passed",
+      "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
       "productionReady=false",
       "qualification=unqualified-lab-mechanics-only; not production evidence"
     ]
