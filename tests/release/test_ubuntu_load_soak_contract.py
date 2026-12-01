@@ -51,6 +51,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             'journal_known_transient',
             'journal_unexpected_error_lines',
             'journal_leak_markers',
+            'journal_redacted_errors_by_unit',
             '"knownTransientMarkers"',
             '"unexpectedErrorLines"',
             '"allowlistedTransient"',
