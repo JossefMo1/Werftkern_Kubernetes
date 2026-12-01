@@ -120,6 +120,24 @@ jobs:
           PY
           mkdir -p evidence/upgrade-lab
           cp "$package" evidence/upgrade-lab/werftkern_0.2.0~dev3_amd64.deb
+          python3 - "$package" "$GITHUB_SHA" > evidence/upgrade-lab/upgrade-lab-baseline.json <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import sys
+
+          package, commit = sys.argv[1:]
+          digest = hashlib.sha256(pathlib.Path(package).read_bytes()).hexdigest()
+          print(json.dumps({
+              "schema": "werftkern/upgrade-lab-baseline/v1",
+              "role": "current-source-lab-baseline",
+              "historicalCompatibilityVerified": False,
+              "sourceCommit": commit,
+              "packageVersion": "0.2.0~dev3",
+              "packageSha256": digest,
+              "qualification": "unqualified-lab-mechanics-only; not production evidence",
+          }, sort_keys=True))
+          PY
           rm -rf build dist
       - name: Build unsigned experimental package (not a public release)
         run: |
@@ -245,8 +263,8 @@ jobs:
             evidence/agent-compat/*.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: upgrade-lab-baseline
-          path: evidence/upgrade-lab/werftkern_0.2.0~dev3_amd64.deb
+          name: upgrade-lab-current-source-baseline
+          path: evidence/upgrade-lab/
           if-no-files-found: error
   real-etcd:
     runs-on: ubuntu-24.04
@@ -360,18 +378,37 @@ jobs:
           path: target-artifacts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: upgrade-lab-baseline
+          name: upgrade-lab-current-source-baseline
           path: baseline-artifacts
       - name: Execute signed upgrade and rollback on disposable Ubuntu
         run: |
           set -euo pipefail
           baseline="$(find "$PWD/baseline-artifacts" -name '*.deb' -type f -print -quit)"
+          baseline_metadata="$(find "$PWD/baseline-artifacts" -name 'upgrade-lab-baseline.json' -type f -print -quit)"
           target="$(find "$PWD/target-artifacts" -name '*.deb' -type f -print -quit)"
-          test -n "$baseline" && test -n "$target"
+          test -n "$baseline" && test -n "$baseline_metadata" && test -n "$target"
           test "$(find "$PWD/baseline-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+          test "$(find "$PWD/baseline-artifacts" -name 'upgrade-lab-baseline.json' -type f | wc -l)" -eq 1
           test "$(find "$PWD/target-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
           test "$(dpkg-deb -f "$baseline" Version)" = "0.2.0~dev3"
           test "$(dpkg-deb -f "$target" Version)" = "0.2.0~dev4"
+          python3 - "$baseline_metadata" "$baseline" "$GITHUB_SHA" <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import sys
+
+          metadata = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          package_sha = hashlib.sha256(pathlib.Path(sys.argv[2]).read_bytes()).hexdigest()
+          candidate = sys.argv[3]
+          assert metadata["schema"] == "werftkern/upgrade-lab-baseline/v1"
+          assert metadata["role"] == "current-source-lab-baseline"
+          assert metadata["historicalCompatibilityVerified"] is False
+          assert metadata["sourceCommit"] == candidate
+          assert metadata["packageVersion"] == "0.2.0~dev3"
+          assert metadata["packageSha256"] == package_sha
+          assert metadata["qualification"] == "unqualified-lab-mechanics-only; not production evidence"
+          PY
           sudo env WERFT_DISPOSABLE_VM=1             WERFT_CANDIDATE_COMMIT="$GITHUB_SHA"             WERFT_CANDIDATE_RUN_ID="$GITHUB_RUN_ID"             WERFT_CANDIDATE_WORKFLOW="$GITHUB_WORKFLOW"             WERFT_EVIDENCE_DIR=/var/tmp/werftkern-upgrade-rollback             bash tests/e2e/ubuntu-upgrade-rollback.sh "$baseline" "$target"
       - name: Export non-secret upgrade evidence
         if: always()

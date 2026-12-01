@@ -10,7 +10,11 @@ HARNESS = ROOT / "tests" / "e2e" / "ubuntu-upgrade-rollback.sh"
 class UpgradeRollbackContractTests(unittest.TestCase):
     def test_workflow_preserves_baseline_without_breaking_single_package_vm_job(self):
         workflow = WORKFLOW.read_text()
-        self.assertIn("name: upgrade-lab-baseline", workflow)
+        self.assertIn("name: upgrade-lab-current-source-baseline", workflow)
+        self.assertIn("upgrade-lab-baseline.json", workflow)
+        self.assertIn('"historicalCompatibilityVerified"] is False', workflow)
+        self.assertIn('metadata["sourceCommit"] == candidate', workflow)
+        self.assertIn('metadata["packageSha256"] == package_sha', workflow)
         self.assertIn("real-upgrade-rollback:", workflow)
         self.assertIn("run_real_upgrade_rollback", workflow)
         self.assertIn("[run-real-upgrade-rollback]", workflow)
