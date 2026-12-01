@@ -1,3 +1,11 @@
+## Unveränderliche Native-RC-Identität als Preflight verifiziert — Gates 88–90 offen (2026-12-01)
+
+PR [#649](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/649) ist als [9e4c9503](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9e4c95035c314df086817645c7cec4a79d4876d9) in `main` gemergt. Der neue Contract verlangt für einen künftigen Release Candidate ein explizites Tag-Muster `vX.Y.Z-rc.N`, die identische Referenz `refs/tags/<tag>`, den gebundenen Source-Commit, `immutable=true` und einen SHA-256-formatierten Manifest-Artefaktdigest. Regressionen blockieren mutable/experimentelle Tags sowie Manifest-Commit-Drift.
+
+Die Post-Merge-Checks liefen erfolgreich: [Native 46698599467](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599467), [Kubernetes-Verträge 46698599145](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599145) und [Source-/Privacy-Audit 46698599513](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599513). Das ist ein Identitäts-Preflight; es wurde kein Tag erstellt, kein Artefakt signiert und keine Provenienz erzeugt.
+
+Der Countdown bleibt **64/100**, `productionReady=false`, Entscheidung `no-go`. Gates 88–90 sowie 91–100 bleiben offen. HA/Multi-Host und Kubernetes-Production bleiben Erweiterungspfade.
+
 ## Supply-Chain-Doppel-Digest fail-closed verifiziert — Gate 88–90 bleiben offen (2026-12-01)
 
 PR [#646](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646) ist als [06e0cabb](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/06e0cabb4829cf993cc79a547085293b9a1b8dbc) in `main` gemergt. Die CI schreibt jetzt `firstSha256`, `secondSha256`, `packageSha256`, `equal` und `sourceCommit` in die reproduzierbare Build-Evidence. Der Supply-Chain-Contract prüft beide Einzel-Digests, ihre Gleichheit und die Bindung an den tatsächlich gelesenen Paketdigest; fehlende, abweichende oder manipulierte Werte werden blockiert. Die Regression deckt einen absichtlich abweichenden zweiten Digest ab.
