@@ -1,3 +1,11 @@
+## Supply-Chain-Doppel-Digest fail-closed verifiziert — Gate 88–90 bleiben offen (2026-12-01)
+
+PR [#646](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646) ist als [06e0cabb](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/06e0cabb4829cf993cc79a547085293b9a1b8dbc) in `main` gemergt. Die CI schreibt jetzt `firstSha256`, `secondSha256`, `packageSha256`, `equal` und `sourceCommit` in die reproduzierbare Build-Evidence. Der Supply-Chain-Contract prüft beide Einzel-Digests, ihre Gleichheit und die Bindung an den tatsächlich gelesenen Paketdigest; fehlende, abweichende oder manipulierte Werte werden blockiert. Die Regression deckt einen absichtlich abweichenden zweiten Digest ab.
+
+Die Post-Merge-Checks liefen erfolgreich: [Native 46688921291](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291), [Real-etcd-Job 142790570615](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921291/job/142790570615), [Kubernetes-Verträge 46688922559](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688922559) und [Source-/Privacy-Audit 46688921367](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46688921367). Das ist automatisiertes Preflight, kein unveränderlicher Release-Candidate und kein Nachweis für Signierung/Provenienz.
+
+Der Countdown bleibt **64/100**, `productionReady=false`, Entscheidung `no-go`. Gates 88 (RC-spezifische Security-/Dependency-Evidence), 89 (RC-SBOM), 90 (signierte Artefakte/Provenienz) sowie 91–100 bleiben offen. HA/Multi-Host und Kubernetes-Production bleiben Erweiterungspfade.
+
 ## Security-/Dependency-/Negative-Authorization-Preflight integriert — Gate 88 bleibt offen (2026-12-01)
 
 [PR #636](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636) wurde als [d5253c21](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5253c21970f70631880c06469028c8832ee8cd9) in `main` übernommen. Der fail-closed Contract führt `go mod verify`, den gepinnten `govulncheck v1.9.0`-Nachweis, Race-Tests für `internal/control`, `internal/dashboard` und `internal/engine` sowie Source-Policy-Marker für mTLS, Admin-Routen, Dashboard- und Docker-Härtung aus.
