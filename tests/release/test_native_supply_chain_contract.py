@@ -107,9 +107,7 @@ class NativeSupplyChainContractTests(unittest.TestCase):
     def test_tampered_package_digest_is_blocked(self):
         temp, package, sbom, manifest, output = self._fixture(verified=True)
         with temp:
-            value = json.loads(manifest.read_text(encoding="utf-8"))
-            value["artifact"]["sha256"] = "0" * 64
-            manifest.write_text(json.dumps(value) + "\n", encoding="utf-8")
+            package.write_bytes(b"tampered-package-bytes")
             result = self._run(package, sbom, manifest, output)
             self.assertEqual(result.returncode, 1, result.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
