@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T14:06:28Z",
+  "updatedAt": "2026-12-01T14:14:57Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -2125,9 +2125,9 @@
   "commit": "d5253c21970f70631880c06469028c8832ee8cd9",
   "codeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/637",
   "summary": "Fail-closed Native-Security-/Dependency- und Negative-Authorization-Preflight auf Main d5253c21 bestanden; Gate 88 bleibt für denselben unveränderten RC offen, productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/637",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
     "mergeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
@@ -2143,8 +2143,8 @@
       "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450"
     }
   },
-  "documentationMergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
-  "documentationSummary": "PR #617 dokumentiert den einmaligen Load-/Soak-Markerlauf und hält productionReady=false.",
+  "documentationMergedCommit": "2890de7e3fa8a59fe3fd738c453e534c2d873acd",
+  "documentationSummary": "PR #637 synchronisiert Tracker und Status mit PR #636: Security-/Dependency-/Negative-Authorization-Preflight ist automatisiert grün, Gate 88 bleibt bis zur unveränderten RC-Evidence offen.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-error-review-passed",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2287,5 +2287,6 @@
       "qualification": "security-and-negative-authorization-contract-only; not production evidence",
       "nextGate": "immutable RC-specific Security/Dependency evidence"
     }
-  }
+  },
+  "currentMainDocumentationCommit": "2890de7e3fa8a59fe3fd738c453e534c2d873acd"
 }
