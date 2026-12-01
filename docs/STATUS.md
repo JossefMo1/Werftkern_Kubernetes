@@ -1,3 +1,11 @@
+## Security-/Dependency-/Negative-Authorization-Preflight integriert — Gate 88 bleibt offen (2026-12-01)
+
+[PR #636](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636) wurde als [d5253c21](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5253c21970f70631880c06469028c8832ee8cd9) in `main` übernommen. Der fail-closed Contract führt `go mod verify`, den gepinnten `govulncheck v1.9.0`-Nachweis, Race-Tests für `internal/control`, `internal/dashboard` und `internal/engine` sowie Source-Policy-Marker für mTLS, Admin-Routen, Dashboard- und Docker-Härtung aus.
+
+Der Post-Merge-Native-Lauf [46662350383](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383) bestand mit [Test-/Security-Job 142695041138](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041138) und [Real-etcd 142695041770](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041770); der Security-Schritt ist als automatisiertes Preflight grün. Kubernetes-Verträge [46662350317](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350317) und der Source-/Privacy-Audit [46662350450](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450) bestanden ebenfalls. Die Live-VM-, Upgrade-, Load-/Soak- und PITR-Jobs wurden in diesem Lauf übersprungen, weil kein unveränderlicher RC vorlag.
+
+Damit ist Gate 88 nicht geschlossen: Die Checks wurden noch nicht auf einem unveränderten, signierten RC mit gebundenem SBOM/Provenienz ausgeführt. Der Countdown bleibt **64/100**, `productionReady=false`, die Entscheidung bleibt `no-go`; HA/Multi-Host und Kubernetes-Production bleiben Erweiterungspfade.
+
 ## Tracker handoff for corrected journal review (2026-12-01)
 
 The synchronized tracker update is [PR #634](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634), merged as `e9e9df3286a14b6268b994fef920cd3c5ce9365f`. The current Main handoff is bound to this commit and to live run [46648790536](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536); `productionReady=false`, production decision remains no-go, and the next action stays `E2E-N01-SINGLE-HOST` while points 88–100 remain open.

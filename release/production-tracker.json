@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T12:50:00Z",
+  "updatedAt": "2026-12-01T14:06:28Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -39,7 +39,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 87 ist auf dem unveränderten Main-Kandidaten als unqualifizierte Journal-/Leak-Labormechanik bestanden. Der Kandidat bleibt ungetaggt/unsigniert; als Nächstes müssen Security/Dependencies, SBOM, Signierung/Provenienz und die unveränderliche RC-Konsolidierung folgen.",
+    "summary": "Gate 87 bleibt als unqualifizierte Journal-/Leak-Labormechanik bestanden. PR #636 ist auf Main d5253c21 integriert und der automatisierte Security-/Dependency-/Negative-Authorization-Preflight ist grün; Gate 88 bleibt dennoch offen, bis derselbe Nachweis auf einem unveränderten RC vorliegt.",
     "blockers": [
       "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest und Checksums fehlt.",
       "SBOM, Signatur und Provenienz fehlen.",
@@ -51,7 +51,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Punkt 88: Security-/Dependency-Checks und negative Autorisierung gegen einen unveränderten RC-Kandidaten abschließen; anschließend SBOM (89) und signierte Artefakte/Provenienz (90) erzeugen.",
+    "nextStep": "Punkt 88: dieselben Security-/Dependency-/Negative-Authorization-Checks auf einem unveränderten RC-Kandidaten reproduzierbar ausführen und als RC-Evidence binden; anschließend SBOM (89) und signierte Artefakte/Provenienz (90) erzeugen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -126,7 +126,14 @@
       "review=passed",
       "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
       "productionReady=false",
-      "qualification=unqualified-lab-mechanics-only; not production evidence"
+      "qualification=unqualified-lab-mechanics-only; not production evidence",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5253c21970f70631880c06469028c8832ee8cd9",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041138",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041770",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350317",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450"
     ]
   },
   "workstreams": [
@@ -2115,24 +2122,25 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
-  "codeCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
-  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+  "commit": "d5253c21970f70631880c06469028c8832ee8cd9",
+  "codeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
-  "summary": "Journal-/Leak-Review und bounded Load-/Soak-Labormechanik auf dem unveränderten Main-Kandidaten bestanden; productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
+  "summary": "Fail-closed Native-Security-/Dependency- und Negative-Authorization-Preflight auf Main d5253c21 bestanden; Gate 88 bleibt für denselben unveränderten RC offen, productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/631",
-    "mergeCommit": "dd05ca66a6a44b210241740baa00549148080445",
-    "summary": "PR #631 und PR #633 führen eine exakt begrenzte etcd-Info-Fallback-Klassifikation mit korrekter Evidence-Spaltenbindung ein; unbekannte Fehler bleiben fail-closed.",
-    "liveGateStatus": "passed-lab-mechanics-only-with-journal-review",
-    "currentMainCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
-    "sourceHardeningCommit": "1eb5ead42ab634ba9af8760d5278642496b854d2",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
+    "mergeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+    "summary": "PR #636 ergänzt einen fail-closed Security-/Dependency-/Negative-Authorization-Contract: go mod verify, gepinnter govulncheck-Nachweis, Race-Tests für Control/Dashboard/Engine und Source-Policy-Marker. Dies ist nur automatisiertes Preflight, kein RC- oder Production-Nachweis.",
+    "liveGateStatus": "passed-automated-preflight-only-no-immutable-rc",
+    "currentMainCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+    "sourceHardeningCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
     "automatedChecks": {
-      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536",
-      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536/job/142647040587",
-      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648269874",
-      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648269815"
+      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383",
+      "nativeTest": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041138",
+      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041770",
+      "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350317",
+      "publicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350450"
     }
   },
   "documentationMergedCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2182,7 +2190,7 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false,
     "remainingGates": [
-      "security/dependency checks",
+      "Security-/Dependency-/Negative-Authorization-Checks auf unverändertem RC",
       "SBOM",
       "signed artifacts and provenance",
       "same-commit evidence consolidation and docs",
@@ -2260,6 +2268,24 @@
       "allowlistedInformational=failed to detect default host (address family not supported by protocol)",
       "productionReady=false",
       "qualification=unqualified-lab-mechanics-only; not production evidence"
-    ]
+    ],
+    "securityGateContract": {
+      "status": "passed-preflight-not-release-evidence",
+      "sourceCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+      "mergeCommit": "d5253c21970f70631880c06469028c8832ee8cd9",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/636",
+      "workflowRunId": 46662350383,
+      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041138",
+      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46662350383/job/142695041770",
+      "checks": [
+        "go mod verify",
+        "pinned govulncheck v1.9.0 evidence file",
+        "race-tested internal/control, internal/dashboard and internal/engine",
+        "source policy markers for mTLS/admin routes/dashboard/Docker hardening"
+      ],
+      "productionReady": false,
+      "qualification": "security-and-negative-authorization-contract-only; not production evidence",
+      "nextGate": "immutable RC-specific Security/Dependency evidence"
+    }
   }
 }
