@@ -143,6 +143,7 @@ def main() -> int:
         "reproducibleBuild": True,
         "qualified": False,
         "signed": False,
+        "productionReady": False,
         "evidenceBoundary": (
             "Digest and source identity only. This does not claim Ubuntu VM "
             "qualification, vulnerability clearance, signing, provenance, "

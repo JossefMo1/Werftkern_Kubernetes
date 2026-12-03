@@ -24,6 +24,17 @@ class ReproducibleBuildContractTests(unittest.TestCase):
         self.assertIn('package_path="dist/werftkern_${package_version}_amd64.deb"', content)
         self.assertIn("'packageVersion':os.environ['PACKAGE_VERSION']", content)
 
+    def test_rc_version_is_derived_only_from_matching_tag_event(self):
+        content = BUILD_SCRIPT.read_text()
+        self.assertIn('WERFT_NATIVE_RC_TAG requires the matching GitHub tag event', content)
+        self.assertIn('WERFT_NATIVE_RC_TAG must resolve to the checked-out commit', content)
+        self.assertIn('Native RC builds require a clean source tree', content)
+        self.assertIn('Native RC builds require SOURCE_DATE_EPOCH from the tagged commit', content)
+        self.assertIn('release_version="${rc_core}-rc.${rc_number}"', content)
+        self.assertIn('package_version="${rc_core}~rc${rc_number}"', content)
+        self.assertIn("'releaseCandidate':candidate_tag is not None", content)
+        self.assertIn("'candidateTag':candidate_tag", content)
+
     def test_upgrade_lab_overrides_runtime_version_identity(self):
         build = BUILD_SCRIPT.read_text()
         model = (ROOT / "internal" / "model" / "model.go").read_text()

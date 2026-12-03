@@ -109,6 +109,7 @@ class NativeReleaseManifestContractTests(unittest.TestCase):
             self.assertEqual(document["sbom"]["format"], "SPDX-2.3")
             self.assertFalse(document["qualified"])
             self.assertFalse(document["signed"])
+            self.assertFalse(document["productionReady"])
 
 
 if __name__ == "__main__":

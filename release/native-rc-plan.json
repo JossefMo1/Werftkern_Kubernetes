@@ -1,0 +1,31 @@
+{
+  "schema": "werftkern/native-rc-plan/v1",
+  "status": "workflow-preparation-not-tagged",
+  "plannedTag": "v0.2.0-rc.1",
+  "sourceCommit": null,
+  "productionReady": false,
+  "scope": "native-single-host-production",
+  "target": "ubuntu-24.04-lts-amd64",
+  "releaseArtifact": "werftkern_0.2.0~rc1_amd64.deb",
+  "taggingRule": "Tag only a clean, fully green main commit after the RC workflow contract is merged.",
+  "publication": "The RC workflow uploads signed Actions artifacts and attestations only; it does not create a GitHub Release.",
+  "maintainerReview": {
+    "required": true,
+    "status": "not-requested",
+    "minimumApprovals": 1,
+    "independentFromImplementation": true,
+    "requiredEvidence": [
+      "exact candidate tag and source commit",
+      "package, SBOM, manifest and checksum digests",
+      "GitHub OIDC provenance and SBOM attestation verification",
+      "all applicable same-candidate Ubuntu live-gate reports",
+      "documented limitations and rollback procedure"
+    ]
+  },
+  "promotion": {
+    "goNoGoStatus": "no-go",
+    "releaseAllowed": false,
+    "productionReadyMayChange": false,
+    "reason": "No immutable candidate or same-candidate live qualification exists yet."
+  }
+}

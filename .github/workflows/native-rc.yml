@@ -1,0 +1,306 @@
+name: Build and attest Native release candidate
+
+# This workflow creates a reviewable RC artifact set only. It never publishes a
+# GitHub Release and never changes productionReady. Live single-host gates,
+# independent maintainer review and the final Go/No-Go remain separate steps.
+on:
+  push:
+    tags:
+      - 'v0.2.0-rc.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: werftkern-native-rc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-attest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the exact tagged candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fail closed unless this is the exact RC tag commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF_TYPE:-}" = tag
+          [[ "$GITHUB_REF_NAME" =~ ^v0\.2\.0-rc\.[1-9][0-9]*$ ]]
+          test "$GITHUB_REF" = "refs/tags/$GITHUB_REF_NAME"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+      - name: Install the pinned Go toolchain
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.4'
+          cache: false
+
+      - name: Install release-check dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3-yaml
+
+      - name: Audit source, history and scope before generating artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/check-public-source.py
+          python3 scripts/audit-git-history.py
+          python3 scripts/check-native-production-scope.py
+          python3 scripts/check-production-tracker.py
+
+      - name: Build the Native RC twice from the exact tag
+        shell: bash
+        env:
+          WERFT_NATIVE_RC_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
+          SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          first="$(find dist -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          test -s "$first"
+          first_sha="$(sha256sum "$first" | awk '{print $1}')"
+          first_name="$(basename "$first")"
+          rm -rf build dist
+
+          SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          second="$(find dist -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          test -s "$second"
+          second_sha="$(sha256sum "$second" | awk '{print $1}')"
+          test "$first_name" = "$(basename "$second")"
+          test "$first_sha" = "$second_sha"
+          test "$(dpkg-deb -f "$second" Version)" = "0.2.0~rc${GITHUB_REF_NAME##*.}"
+
+          rm -rf release-assets evidence
+          mkdir -p release-assets evidence
+          cp "$second" "release-assets/$(basename "$second")"
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg tag "$GITHUB_REF_NAME" \
+            --argjson epoch "$epoch" \
+            --arg first "$first_sha" \
+            --arg second "$second_sha" \
+            '{sourceCommit:$commit,candidateTag:$tag,sourceDateEpoch:$epoch,firstSha256:$first,secondSha256:$second,packageSha256:$second,equal:true,reproducible:true,productionReady:false}' \
+            > release-assets/reproducible-build.json
+
+      - name: Generate the digest-bound SPDX SBOM and base manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$(find release-assets -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          test -s "$package"
+          epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
+          go list -m -json all > "$RUNNER_TEMP/werftkern-go-modules.json"
+          python3 scripts/generate-native-sbom.py \
+            --package "$package" \
+            --modules "$RUNNER_TEMP/werftkern-go-modules.json" \
+            --source-commit "$GITHUB_SHA" \
+            --source-date-epoch "$epoch" \
+            --output release-assets/werftkern-native.spdx.json
+          python3 scripts/generate-native-release-manifest.py \
+            --package "$package" \
+            --sbom release-assets/werftkern-native.spdx.json \
+            --source-commit "$GITHUB_SHA" \
+            --source-date-epoch "$epoch" \
+            --output release-assets/native-release-manifest.json
+          jq -n \
+            --arg tag "$GITHUB_REF_NAME" \
+            --arg ref "$GITHUB_REF" \
+            --arg commit "$GITHUB_SHA" \
+            '{schema:"werftkern/native-candidate-identity/v1",tag:$tag,tagRef:$ref,sourceCommit:$commit,immutable:true,refType:"tag",productionReady:false,qualification:"release-candidate-not-production"}' \
+            > release-assets/native-candidate-identity.json
+
+      - name: Run release, security and privacy checks before signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          go test -race -count=1 -json ./... | tee evidence/go-test.jsonl
+          go vet ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./... | tee evidence/go-vulnerabilities.txt
+          python3 -m unittest discover -s tests/ops -q
+          PYTHONPATH=ops python3 -m unittest discover -s tests/kubernetes -q
+          python3 -m unittest discover -s tests/release -q
+          python3 -m compileall -q ops tests
+          python3 scripts/check-native-security-gate.py \
+            --root . \
+            --commit "$GITHUB_SHA" \
+            --output evidence/native-security-gate.json
+          node --check internal/dashboard/assets/app.js
+          bash -n scripts/build-deb.sh packaging/postinst packaging/prerm packaging/postrm
+
+      - name: Prepare the initial attestation subject set
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          package="$(find . -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -printf '%f\n' -quit)"
+          test -s "$package"
+          sha256sum \
+            "$package" \
+            werftkern-native.spdx.json \
+            reproducible-build.json \
+            native-candidate-identity.json \
+            > build-subjects.sha256
+
+      - name: Sign SLSA build provenance with GitHub OIDC
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-checksums: release-assets/build-subjects.sha256
+
+      - name: Sign the package-to-SBOM binding with GitHub OIDC
+        id: sbom-attestation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: release-assets/werftkern_*~rc*_amd64.deb
+          sbom-path: release-assets/werftkern-native.spdx.json
+
+      - name: Verify the signed package attestations and finalize the manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE_BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          SBOM_BUNDLE: ${{ steps.sbom-attestation.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          package="$(find release-assets -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          test -s "$package"
+          test -s "$PROVENANCE_BUNDLE"
+          test -s "$SBOM_BUNDLE"
+          signer="$GITHUB_REPOSITORY/.github/workflows/native-rc.yml"
+          gh attestation verify "$package" \
+            --repo "$GITHUB_REPOSITORY" \
+            --bundle "$PROVENANCE_BUNDLE" \
+            --format json \
+            --source-digest "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF" \
+            --signer-workflow "$signer" \
+            --deny-self-hosted-runners \
+            > evidence/provenance-verification.json
+          gh attestation verify "$package" \
+            --repo "$GITHUB_REPOSITORY" \
+            --bundle "$SBOM_BUNDLE" \
+            --predicate-type https://spdx.dev/Document/v2.3 \
+            --format json \
+            --source-digest "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF" \
+            --signer-workflow "$signer" \
+            --deny-self-hosted-runners \
+            > evidence/sbom-verification.json
+          jq -e 'length > 0 and all(.[]; .verificationResult.statement.predicateType == "https://slsa.dev/provenance/v1")' evidence/provenance-verification.json
+          jq -e 'length > 0 and all(.[]; .verificationResult.statement.predicateType == "https://spdx.dev/Document/v2.3")' evidence/sbom-verification.json
+
+          package_sha="$(sha256sum "$package" | awk '{print $1}')"
+          sbom_sha="$(sha256sum release-assets/werftkern-native.spdx.json | awk '{print $1}')"
+          jq \
+            --arg tag "$GITHUB_REF_NAME" \
+            --arg ref "$GITHUB_REF" \
+            --arg commit "$GITHUB_SHA" \
+            --arg packageSha "$package_sha" \
+            --arg sbomSha "$sbom_sha" \
+            '.candidateTag=$tag | .candidateRef=$ref | .signed=true | .qualified=false | .productionReady=false | .signing={status:"verified",provider:"github-artifact-attestations",predicateType:"https://spdx.dev/Document/v2.3",sourceCommit:$commit,artifactSha256:$packageSha,sbomSha256:$sbomSha} | .provenance={status:"verified",provider:"github-artifact-attestations",predicateType:"https://slsa.dev/provenance/v1",sourceCommit:$commit,artifactSha256:$packageSha,sbomSha256:$sbomSha}' \
+            release-assets/native-release-manifest.json \
+            > "$RUNNER_TEMP/native-release-manifest.json"
+          mv "$RUNNER_TEMP/native-release-manifest.json" release-assets/native-release-manifest.json
+
+      - name: Validate final identity and supply-chain contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$(find release-assets -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          python3 scripts/check-native-rc-identity-contract.py \
+            --identity release-assets/native-candidate-identity.json \
+            --manifest release-assets/native-release-manifest.json \
+            --source-commit "$GITHUB_SHA" \
+            --output evidence/native-rc-identity-contract.json
+          python3 scripts/check-native-supply-chain-contract.py \
+            --package "$package" \
+            --sbom release-assets/werftkern-native.spdx.json \
+            --manifest release-assets/native-release-manifest.json \
+            --source-commit "$GITHUB_SHA" \
+            --reproducible-build release-assets/reproducible-build.json \
+            --output evidence/native-supply-chain-contract.json
+          jq -e '.status == "passed" and .productionReady == false' evidence/native-rc-identity-contract.json
+          jq -e '.status == "passed" and .productionReady == false' evidence/native-supply-chain-contract.json
+          cp evidence/native-security-gate.json release-assets/
+          cp evidence/native-rc-identity-contract.json release-assets/
+          cp evidence/native-supply-chain-contract.json release-assets/
+          cp evidence/provenance-verification.json release-assets/
+          cp evidence/sbom-verification.json release-assets/
+          (
+            cd release-assets
+            find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\0' \
+              | sort -z \
+              | xargs -0 sha256sum > SHA256SUMS
+            sha256sum --check SHA256SUMS
+          )
+
+      - name: Sign the complete RC manifest and evidence set
+        id: release-attestation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-checksums: release-assets/SHA256SUMS
+
+      - name: Verify final manifest signature and retain bundles
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE_BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          SBOM_BUNDLE: ${{ steps.sbom-attestation.outputs.bundle-path }}
+          RELEASE_BUNDLE: ${{ steps.release-attestation.outputs.bundle-path }}
+          PROVENANCE_ID: ${{ steps.provenance.outputs.attestation-id }}
+          PROVENANCE_URL: ${{ steps.provenance.outputs.attestation-url }}
+          SBOM_ID: ${{ steps.sbom-attestation.outputs.attestation-id }}
+          SBOM_URL: ${{ steps.sbom-attestation.outputs.attestation-url }}
+          RELEASE_ID: ${{ steps.release-attestation.outputs.attestation-id }}
+          RELEASE_URL: ${{ steps.release-attestation.outputs.attestation-url }}
+        run: |
+          set -euo pipefail
+          signer="$GITHUB_REPOSITORY/.github/workflows/native-rc.yml"
+          gh attestation verify release-assets/native-release-manifest.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --bundle "$RELEASE_BUNDLE" \
+            --format json \
+            --source-digest "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF" \
+            --signer-workflow "$signer" \
+            --deny-self-hosted-runners \
+            > release-assets/final-manifest-verification.json
+          jq -e 'length > 0' release-assets/final-manifest-verification.json
+          mkdir -p release-assets/attestations
+          cp "$PROVENANCE_BUNDLE" release-assets/attestations/build-provenance.sigstore.json
+          cp "$SBOM_BUNDLE" release-assets/attestations/sbom.sigstore.json
+          cp "$RELEASE_BUNDLE" release-assets/attestations/release-set.sigstore.json
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg tag "$GITHUB_REF_NAME" \
+            --arg ref "$GITHUB_REF" \
+            --arg provenanceId "$PROVENANCE_ID" \
+            --arg provenanceUrl "$PROVENANCE_URL" \
+            --arg sbomId "$SBOM_ID" \
+            --arg sbomUrl "$SBOM_URL" \
+            --arg releaseId "$RELEASE_ID" \
+            --arg releaseUrl "$RELEASE_URL" \
+            '{schema:"werftkern/native-attestation-summary/v1",sourceCommit:$commit,candidateTag:$tag,candidateRef:$ref,productionReady:false,provenance:{id:$provenanceId,url:$provenanceUrl},sbom:{id:$sbomId,url:$sbomUrl},releaseSet:{id:$releaseId,url:$releaseUrl}}' \
+            > release-assets/attestation-summary.json
+          sha256sum release-assets/attestations/*.json release-assets/attestation-summary.json \
+            > release-assets/ATTESTATION_SHA256SUMS
+
+      - name: Upload the signed RC evidence without publishing a release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: werftkern-native-rc-${{ github.ref_name }}-${{ github.sha }}
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 30
