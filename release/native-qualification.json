@@ -1,0 +1,36 @@
+{
+  "schema": "werftkern/native-qualification/v1",
+  "scope": "native-single-host-production",
+  "nativeScopeFile": "release/native-production-scope.json",
+  "sourceCommit": null,
+  "exactCandidateRequired": true,
+  "productionReady": false,
+  "qualificationStatus": "not-qualified",
+  "gates": {
+    "unit-race": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "static-analysis": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "source-audit": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "supported-toolchain-security": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "ubuntu-install-e2e": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "real-engine-etcd": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "single-host-restart-and-workload-recovery": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "single-host-backup-restore": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "single-host-upgrade-rollback": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "single-host-load-soak": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "negative-authorization-and-secure-defaults": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "signed-artifacts-and-provenance": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "maintainer-approval": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null}
+  },
+  "crossPathGates": {
+    "reproducible-clean-build": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "artifact-commit-digest-identity": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "unit-race-contract-integration-package-source-vulnerability": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "sbom-dependency-supply-chain": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "signed-artifacts-and-provenance": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "install-uninstall-reinstall": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "operator-runbooks": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "published-rc-and-user-feedback": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null},
+    "final-go-no-go": {"status": "not-run", "sourceCommit": null, "executedAt": null, "evidence": null, "sha256": null}
+  },
+  "notice": "This manifest is an explicit Native release contract. Not-run gates are blockers; the former full-masterplan manifest remains a future-scope reference and cannot qualify this release."
+}
