@@ -2,12 +2,39 @@ package control_test
 
 import (
 	"context"
+	"errors"
 	"github.com/JossefMo1/Werftkern_Kubernetes/internal/apiclient"
 	"github.com/JossefMo1/Werftkern_Kubernetes/internal/control"
 	"github.com/JossefMo1/Werftkern_Kubernetes/internal/model"
+	"github.com/JossefMo1/Werftkern_Kubernetes/internal/testutil"
 	"strings"
 	"testing"
 )
+
+type readCountingStore struct{ reads int }
+
+func (s *readCountingStore) Read(context.Context) (*model.State, int64, error) {
+	s.reads++
+	return nil, 0, errors.New("UNEXPECTED_STORE_READ")
+}
+
+func (s *readCountingStore) Update(context.Context, func(*model.State) error) (*model.State, int64, error) {
+	return nil, 0, errors.New("UNEXPECTED_STORE_UPDATE")
+}
+
+func TestVolumeAPIRejectsMissingNodeIdentityBeforeStateRead(t *testing.T) {
+	cluster := model.ID()
+	state := &readCountingStore{}
+	api := &control.API{Store: state, ClusterID: cluster}
+	tls := testutil.NewTLS(t, cluster, api.Handler())
+	client := &apiclient.Client{HTTP: tls.Client(t, "unrecognized"), Base: tls.Server.URL, ClusterID: cluster}
+	if err := client.Call(context.Background(), "GET", "/v1/allocations/"+model.ID()+"/volumes", nil, nil, ""); err == nil || !strings.Contains(err.Error(), "NODE_IDENTITY_REQUIRED") {
+		t.Fatalf("missing node identity was not rejected before state access: %v", err)
+	}
+	if state.reads != 0 {
+		t.Fatalf("unauthenticated volume request touched persistent state %d time(s)", state.reads)
+	}
+}
 
 func TestVolumeAPIEnrollmentOwnershipReleaseAndRevocation(t *testing.T) {
 	h := makeHarness(t)
