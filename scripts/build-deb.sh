@@ -78,8 +78,8 @@ Priority: optional
 Architecture: amd64
 Maintainer: Werftkern Development
 Depends: ca-certificates, adduser, systemd, openssh-client, docker.io | docker-ce, etcd-server (>= 3.4), python3
-Description: Experimental standalone Werftkern container orchestrator
- Native scheduler, etcd persistence, mTLS, node agent and local dashboard.
+Description: Native single-host Werftkern container orchestrator (qualification pending)
+ Native controller, local worker, etcd persistence, mTLS and local dashboard.
  Target: Ubuntu 24.04 LTS amd64. Not production-qualified; no Kubernetes API.
 CONTROL
 for doc in LICENSE THIRD_PARTY_NOTICES.md third_party/go.LICENSE README.md SECURITY.md NOTICE.md docs/*.md; do
@@ -87,7 +87,7 @@ for doc in LICENSE THIRD_PARTY_NOTICES.md third_party/go.LICENSE README.md SECUR
 done
 COMPILER="$compiler" COMMIT="$commit" DIRTY="$dirty" BUILDTIME="$time" RELEASE_VERSION="$release_version" PACKAGE_VERSION="$package_version" python3 - <<'PY'
 import json, os, pathlib
-pathlib.Path('build/BUILD-INFO.json').write_text(json.dumps({'version':os.environ['RELEASE_VERSION'],'packageVersion':os.environ['PACKAGE_VERSION'],'commit':os.environ['COMMIT'],'sourceDirty':os.environ['DIRTY']=='true','builtAt':os.environ['BUILDTIME'],'compiler':os.environ['COMPILER'],'target':'linux/amd64','qualified':False,'signed':False,'externalGoModules':[],'ubuntuVMEndToEnd':'not-run-in-authoring-environment','runtimeAdapter':'docker-engine-http','controlPlane':'single-or-three-controller-etcd-unqualified','stateSchema':2,'archiveFormat':'WERFTVOL1','upgradeFromDev1':'explicit-offline-schema-migration-required','upgradeFromDev2':'same-schema-coordinated-offline-uniform-version-required','upgradeFromDev3':'bounded-signed-worker-waves-after-all-controllers-target-unqualified','workerBinaryCompatibility':'actual-dev3-and-dev4-agent-processes-with-Docker-etcd-fixtures','databaseHAAdapter':'native-Patroni-profile-not-live-qualified','pitrAdapter':'pgBackRest-no-real-WAL-proof','leafRenewal':'offline-issuer-combined-PEM-live-reload-local-TLS-tested'},indent=2)+'\n')
+pathlib.Path('build/BUILD-INFO.json').write_text(json.dumps({'version':os.environ['RELEASE_VERSION'],'packageVersion':os.environ['PACKAGE_VERSION'],'commit':os.environ['COMMIT'],'sourceDirty':os.environ['DIRTY']=='true','builtAt':os.environ['BUILDTIME'],'compiler':os.environ['COMPILER'],'target':'linux/amd64','qualified':False,'signed':False,'externalGoModules':[],'ubuntuVMEndToEnd':'not-run-in-authoring-environment','runtimeAdapter':'docker-engine-http','controlPlane':'single-controller-local-worker-etcd','productionScope':'native-single-host-production','productionReady':False,'stateSchema':2,'archiveFormat':'WERFTVOL1','upgradeFromDev1':'explicit-offline-schema-migration-required','upgradeFromDev2':'same-schema-coordinated-offline-uniform-version-required','upgradeFromDev3':'bounded-signed-worker-waves-after-all-controllers-target-unqualified','workerBinaryCompatibility':'actual-dev3-and-dev4-agent-processes-with-Docker-etcd-fixtures','databaseHAAdapter':'native-Patroni-profile-not-live-qualified','pitrAdapter':'pgBackRest-no-real-WAL-proof','leafRenewal':'offline-issuer-combined-PEM-live-reload-local-TLS-tested'},indent=2)+'\n')
 PY
 install -m 0644 build/BUILD-INFO.json "$stage/usr/share/werftkern/"
 # Normalize every package input timestamp and pass the same epoch to dpkg.  A

@@ -28,5 +28,5 @@ if [ "$1" = configure ]; then
   install -d -m 0755 /var/lib/werftkern
   install -d -m 0700 /var/lib/werftkern/volumes
   if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
-  printf '\nWerftkern experimental alpha installed.\nStart explicitly with: sudo werft setup\nThis local build is unsigned and not production-qualified.\n'
+  printf '\nWerftkern native single-host package installed.\nTarget: Ubuntu 24.04 LTS amd64, one controller and one local worker.\nStart explicitly with: sudo werft setup\nThis package is unsigned and not production-qualified; do not use it as production evidence.\n'
 fi
