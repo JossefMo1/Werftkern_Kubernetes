@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-01T18:35:00Z",
+  "updatedAt": "2026-12-03T21:35:27Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -39,7 +39,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 88–90 bleiben offen. PR #649 ist in Main 9e4c9503 gemergt und prüft jetzt fail-closed die Identität eines expliziten Native-RC-Tags sowie die Bindung an Source-Commit und Manifest. Post-Merge-Checks bleiben Preflight; es gibt weiterhin keinen unveränderlichen RC, keine Signatur und keine Provenienz.",
+    "summary": "Gate 88–90 bleiben offen. PR #649 ist in Main 99f2ee81 gemergt und prüft jetzt fail-closed die Identität eines expliziten Native-RC-Tags sowie die Bindung an Source-Commit und Manifest. Post-Merge-Checks bleiben Preflight; es gibt weiterhin keinen unveränderlichen RC, keine Signatur und keine Provenienz.",
     "blockers": [
       "Der Kandidat ist ungetaggt, unsigniert und nicht unveränderlich; ein Release-Candidate-Build mit Manifest und Checksums fehlt.",
       "SBOM, Signatur und Provenienz fehlen.",
@@ -154,6 +154,23 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46698599513",
       "candidate identity fixture passed-preflight-only; mutable/experimental and manifest-commit mismatch fixtures blocked",
       "productionReady=false"
+    ],
+    "lastTechnicalMerges": [
+      {
+        "pullRequest": 653,
+        "mergeCommit": "4a6ca785488186bed74d9079e5e7cd835fffc961",
+        "summary": "Native Qualification Checker auf aktualisiertem Main; Pflichtprüfungen erfolgreich."
+      },
+      {
+        "pullRequest": 654,
+        "mergeCommit": "13f0bc81d7d2f16772f13470c14045970e1e7bfd",
+        "summary": "mTLS-Authentisierung vor Volume-State-Lesezugriff; Regression erfolgreich."
+      },
+      {
+        "pullRequest": 655,
+        "mergeCommit": "99f2ee813adfe3ac4192c083b4d781b1288e9714",
+        "summary": "Native-Paket-Metadaten, Dateirechte und Layout-Contract; Pflichtprüfungen erfolgreich."
+      }
     ]
   },
   "workstreams": [
@@ -2143,7 +2160,7 @@
   },
   "nextCandidateRequired": true,
   "commit": "9e4c95035c314df086817645c7cec4a79d4876d9",
-  "codeCommit": "9e4c95035c314df086817645c7cec4a79d4876d9",
+  "codeCommit": "99f2ee813adfe3ac4192c083b4d781b1288e9714",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/649",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/650",
   "summary": "Main 9e4c9503 ergänzt einen fail-closed Vertrag für unveränderliche Native-RC-Identität: vX.Y.Z-rc.N, refs/tags-Bindung, Source-Commit und Manifest-Digestform. Post-Merge-Checks bestanden; unveränderlicher RC, Signatur, Provenienz, Feedback und Go/No-Go bleiben offen. Countdown 64/100.",
@@ -2347,5 +2364,5 @@
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/650",
     "codeCommit": "9e4c95035c314df086817645c7cec4a79d4876d9"
   },
-  "currentMainDocumentationCommit": "9be754336f8344d696dc543f425174ce5f5a3d26"
+  "currentMainDocumentationCommit": "99f2ee813adfe3ac4192c083b4d781b1288e9714"
 }
