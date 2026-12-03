@@ -88,6 +88,38 @@ Freigabe: Installation, Backup/Restore, Upgrade/Rollback, Load/Soak, Signatur,
 Provenienz und Maintainer-Go/No-Go müssen weiterhin für denselben unveränderten
 Kandidaten nachgewiesen werden.
 
+## Native Release Candidate v0.2.0-rc.1
+
+Der erste geplante Native-Kandidat ist `v0.2.0-rc.1`. Der Tag darf erst auf
+einen sauberen, vollständig grünen `main`-Commit gesetzt werden, nachdem der
+RC-Workflow und seine Verträge gemergt sind. Ein Branch- oder manueller
+Workflow-Dispatch ist absichtlich nicht zulässig. Der Tag-Build leitet die
+Runtime-Version `0.2.0-rc.1` und das Debian-Paket
+`werftkern_0.2.0~rc1_amd64.deb` ausschließlich aus dem passenden Tag-Event ab.
+
+`.github/workflows/native-rc.yml` baut das Native-Paket zweimal, vergleicht die
+SHA-256-Digests, führt Race-, Static-, Source-/Privacy-, Vulnerability-,
+Package- und Contract-Prüfungen aus und erzeugt eine digestgebundene SPDX-SBOM.
+Erst nach diesen Prüfungen erstellt der Workflow mit kurzlebiger GitHub-OIDC-
+Identität signierte SLSA-Provenienz-, SBOM- und vollständige Release-Set-
+Attestierungen. Die Bundles werden im Actions-Artefakt aufbewahrt und im selben
+Lauf mit `gh attestation verify` gegen Repository, Workflow, Tag-Ref und
+Source-Commit geprüft. Es werden keine dauerhaften Signierschlüssel benötigt.
+
+Der Workflow veröffentlicht bewusst **kein** GitHub Release. Erfolgreicher
+Build und gültige Attestierungen schließen lediglich die RC-/Supply-Chain-
+Vorbereitung. Die Ubuntu-24.04-Live-Gates müssen anschließend auf genau diesem
+Tag, Commit und Paketdigest laufen. `qualified=false` und
+`productionReady=false` bleiben unverändert.
+
+Die Maintainer-Prüfung benötigt mindestens eine Zustimmung, die unabhängig von
+der Implementierung erfolgt. Vorzulegen sind Tag/Commit, alle Paket-/SBOM-/
+Manifest-/Checksum-Digests, die verifizierten Attestierungen, sämtliche
+anwendbaren Single-Host-Liveberichte, dokumentierte Einschränkungen und der
+Rollback-Pfad. Ohne diese Prüfung, Nutzerfeedback und dokumentiertes Go bleibt
+die Entscheidung No-Go. Der maschinenlesbare Vorbereitungsstand steht in
+`release/native-rc-plan.json`.
+
 ## Go module identity
 
 For commits after the issue #6 module migration, the canonical Go module and

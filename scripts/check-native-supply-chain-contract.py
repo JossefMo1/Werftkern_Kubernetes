@@ -111,8 +111,10 @@ def main() -> int:
             blockers.append("MANIFEST_SOURCE_COMMIT_MISMATCH")
         if manifest.get("reproducibleBuild") is not True:
             blockers.append("REPRODUCIBLE_BUILD_NOT_CONFIRMED")
-        if manifest.get("qualified") is not True and manifest.get("qualified") is not False:
-            blockers.append("QUALIFICATION_FLAG_INVALID")
+        if manifest.get("qualified") is not False:
+            blockers.append("QUALIFICATION_MUST_REMAIN_FALSE")
+        if manifest.get("productionReady") is not False:
+            blockers.append("PRODUCTION_READY_MUST_REMAIN_FALSE")
         if manifest.get("signed") is not True and manifest.get("signed") is not False:
             blockers.append("SIGNED_FLAG_INVALID")
     if reproducible is not None:

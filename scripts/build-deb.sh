@@ -2,15 +2,53 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Paired version overrides are intentionally limited to upgrade-lab package generation.
-# They make a baseline/target package reproducible without changing the default
-# experimental dev.4 artifact. They must never be used as production evidence.
-release_version="${WERFT_RELEASE_VERSION:-0.2.0-dev.4}"
-package_version="${WERFT_PACKAGE_VERSION:-0.2.0~dev4}"
-if [[ -n "${WERFT_RELEASE_VERSION+x}" || -n "${WERFT_PACKAGE_VERSION+x}" ]]; then
+# The separate RC mode derives both versions from an exact Git tag event and refuses
+# mutable branches, dirty trees, mismatched refs and user-supplied version overrides.
+release_version="0.2.0-dev.4"
+package_version="0.2.0~dev4"
+candidate_tag=""
+if [[ -n "${WERFT_NATIVE_RC_TAG:-}" ]]; then
+  [[ -z "${WERFT_RELEASE_VERSION+x}" && -z "${WERFT_PACKAGE_VERSION+x}" ]] || {
+    echo 'WERFT_NATIVE_RC_TAG cannot be combined with version overrides' >&2
+    exit 2
+  }
+  [[ "$WERFT_NATIVE_RC_TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-rc\.([1-9][0-9]*)$ ]] || {
+    echo 'WERFT_NATIVE_RC_TAG must match v<major>.<minor>.<patch>-rc.<positive-number>' >&2
+    exit 2
+  }
+  rc_core="${BASH_REMATCH[1]}"
+  rc_number="${BASH_REMATCH[2]}"
+  [[ "${GITHUB_REF_TYPE:-}" == tag \
+    && "${GITHUB_REF_NAME:-}" == "$WERFT_NATIVE_RC_TAG" \
+    && "${GITHUB_REF:-}" == "refs/tags/$WERFT_NATIVE_RC_TAG" ]] || {
+    echo 'WERFT_NATIVE_RC_TAG requires the matching GitHub tag event' >&2
+    exit 2
+  }
+  tag_commit="$(git rev-parse "$WERFT_NATIVE_RC_TAG^{commit}" 2>/dev/null || true)"
+  head_commit="$(git rev-parse HEAD 2>/dev/null || true)"
+  [[ "$tag_commit" =~ ^[0-9a-f]{40}$ && "$tag_commit" == "$head_commit" ]] || {
+    echo 'WERFT_NATIVE_RC_TAG must resolve to the checked-out commit' >&2
+    exit 2
+  }
+  expected_epoch="$(git show -s --format=%ct "$head_commit" 2>/dev/null || true)"
+  [[ "${SOURCE_DATE_EPOCH:-}" =~ ^[0-9]+$ && "$SOURCE_DATE_EPOCH" == "$expected_epoch" ]] || {
+    echo 'Native RC builds require SOURCE_DATE_EPOCH from the tagged commit' >&2
+    exit 2
+  }
+  [[ -z "$(git status --porcelain 2>/dev/null || true)" ]] || {
+    echo 'Native RC builds require a clean source tree' >&2
+    exit 2
+  }
+  candidate_tag="$WERFT_NATIVE_RC_TAG"
+  release_version="${rc_core}-rc.${rc_number}"
+  package_version="${rc_core}~rc${rc_number}"
+elif [[ -n "${WERFT_RELEASE_VERSION+x}" || -n "${WERFT_PACKAGE_VERSION+x}" ]]; then
   [[ -n "${WERFT_RELEASE_VERSION:-}" && -n "${WERFT_PACKAGE_VERSION:-}" ]] || {
     echo 'WERFT_RELEASE_VERSION and WERFT_PACKAGE_VERSION must be provided together' >&2
     exit 2
   }
+  release_version="$WERFT_RELEASE_VERSION"
+  package_version="$WERFT_PACKAGE_VERSION"
 fi
 if [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9][a-z0-9.+-]*$ ]]; then
   echo 'WERFT_RELEASE_VERSION must match <major>.<minor>.<patch>-<label>' >&2
@@ -85,9 +123,10 @@ CONTROL
 for doc in LICENSE THIRD_PARTY_NOTICES.md third_party/go.LICENSE README.md SECURITY.md NOTICE.md docs/*.md; do
   [[ ! -f "$doc" ]] || install -D -m 0644 "$doc" "$stage/usr/share/doc/werftkern/$doc"
 done
-COMPILER="$compiler" COMMIT="$commit" DIRTY="$dirty" BUILDTIME="$time" RELEASE_VERSION="$release_version" PACKAGE_VERSION="$package_version" python3 - <<'PY'
+COMPILER="$compiler" COMMIT="$commit" DIRTY="$dirty" BUILDTIME="$time" RELEASE_VERSION="$release_version" PACKAGE_VERSION="$package_version" CANDIDATE_TAG="$candidate_tag" python3 - <<'PY'
 import json, os, pathlib
-pathlib.Path('build/BUILD-INFO.json').write_text(json.dumps({'version':os.environ['RELEASE_VERSION'],'packageVersion':os.environ['PACKAGE_VERSION'],'commit':os.environ['COMMIT'],'sourceDirty':os.environ['DIRTY']=='true','builtAt':os.environ['BUILDTIME'],'compiler':os.environ['COMPILER'],'target':'linux/amd64','qualified':False,'signed':False,'externalGoModules':[],'ubuntuVMEndToEnd':'not-run-in-authoring-environment','runtimeAdapter':'docker-engine-http','controlPlane':'single-controller-local-worker-etcd','productionScope':'native-single-host-production','productionReady':False,'stateSchema':2,'archiveFormat':'WERFTVOL1','upgradeFromDev1':'explicit-offline-schema-migration-required','upgradeFromDev2':'same-schema-coordinated-offline-uniform-version-required','upgradeFromDev3':'bounded-signed-worker-waves-after-all-controllers-target-unqualified','workerBinaryCompatibility':'actual-dev3-and-dev4-agent-processes-with-Docker-etcd-fixtures','databaseHAAdapter':'native-Patroni-profile-not-live-qualified','pitrAdapter':'pgBackRest-no-real-WAL-proof','leafRenewal':'offline-issuer-combined-PEM-live-reload-local-TLS-tested'},indent=2)+'\n')
+candidate_tag = os.environ['CANDIDATE_TAG'] or None
+pathlib.Path('build/BUILD-INFO.json').write_text(json.dumps({'version':os.environ['RELEASE_VERSION'],'packageVersion':os.environ['PACKAGE_VERSION'],'commit':os.environ['COMMIT'],'sourceDirty':os.environ['DIRTY']=='true','builtAt':os.environ['BUILDTIME'],'compiler':os.environ['COMPILER'],'target':'linux/amd64','releaseCandidate':candidate_tag is not None,'candidateTag':candidate_tag,'qualified':False,'signed':False,'externalGoModules':[],'ubuntuVMEndToEnd':'not-run-in-authoring-environment','runtimeAdapter':'docker-engine-http','controlPlane':'single-controller-local-worker-etcd','productionScope':'native-single-host-production','productionReady':False,'stateSchema':2,'archiveFormat':'WERFTVOL1','upgradeFromDev1':'explicit-offline-schema-migration-required','upgradeFromDev2':'same-schema-coordinated-offline-uniform-version-required','upgradeFromDev3':'bounded-signed-worker-waves-after-all-controllers-target-unqualified','workerBinaryCompatibility':'actual-dev3-and-dev4-agent-processes-with-Docker-etcd-fixtures','databaseHAAdapter':'native-Patroni-profile-not-live-qualified','pitrAdapter':'pgBackRest-no-real-WAL-proof','leafRenewal':'offline-issuer-combined-PEM-live-reload-local-TLS-tested'},indent=2)+'\n')
 PY
 install -m 0644 build/BUILD-INFO.json "$stage/usr/share/werftkern/"
 # Normalize every package input timestamp and pass the same epoch to dpkg.  A

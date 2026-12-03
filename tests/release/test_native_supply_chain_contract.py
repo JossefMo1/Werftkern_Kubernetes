@@ -56,6 +56,7 @@ class NativeSupplyChainContractTests(unittest.TestCase):
             "reproducibleBuild": True,
             "qualified": False,
             "signed": False,
+            "productionReady": False,
         }
         if verified:
             manifest["signed"] = True

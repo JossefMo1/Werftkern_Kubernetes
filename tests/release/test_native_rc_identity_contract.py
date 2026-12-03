@@ -38,14 +38,17 @@ class NativeRcIdentityContractTests(unittest.TestCase):
                 {
                     "schema": "werftkern/native-release-manifest/v1",
                     "sourceCommit": COMMIT,
+                    "candidateTag": TAG,
+                    "candidateRef": f"refs/tags/{TAG}",
                     "artifact": {
                         "name": "werftkern",
-                        "version": "0.2.0",
+                        "version": "0.2.0~rc1",
                         "sha256": "b" * 64,
                     },
                     "reproducibleBuild": True,
                     "qualified": False,
                     "signed": False,
+                    "productionReady": False,
                 }
             )
             + "\n",
@@ -109,6 +112,19 @@ class NativeRcIdentityContractTests(unittest.TestCase):
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertIn("MANIFEST_SOURCE_COMMIT_MISMATCH", report["blockers"])
             self.assertEqual(report["checks"]["manifestSourceCommit"], "blocked")
+
+    def test_manifest_tag_and_package_version_must_match_rc_identity(self):
+        temp, identity, manifest, output = self._fixture()
+        with temp:
+            value = json.loads(manifest.read_text(encoding="utf-8"))
+            value["candidateTag"] = "v0.2.0-rc.2"
+            value["artifact"]["version"] = "0.2.0~dev4"
+            manifest.write_text(json.dumps(value) + "\n", encoding="utf-8")
+            result = self._run(identity, manifest, output)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIn("MANIFEST_CANDIDATE_TAG_MISMATCH", report["blockers"])
+            self.assertIn("MANIFEST_RC_VERSION_MISMATCH", report["blockers"])
 
 
 if __name__ == "__main__":
