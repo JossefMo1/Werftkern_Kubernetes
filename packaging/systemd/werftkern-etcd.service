@@ -1,5 +1,5 @@
 [Unit]
-Description=Werftkern dedicated state store (experimental)
+Description=Werftkern native single-host state store (qualification pending)
 After=network.target
 ConditionPathExists=/etc/werftkern/control.json
 

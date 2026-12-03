@@ -1,5 +1,5 @@
 [Unit]
-Description=Werftkern node agent (experimental)
+Description=Werftkern native single-host worker agent (qualification pending)
 Wants=network-online.target docker.service
 After=network-online.target docker.service
 ConditionPathExists=/etc/werftkern/agent.json

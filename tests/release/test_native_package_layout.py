@@ -41,6 +41,27 @@ class NativePackageLayoutTests(unittest.TestCase):
         self.assertIn("/usr/bin/werft --help", content)
         self.assertIn("/usr/bin/werft-ops --help", content)
 
+    def test_native_package_messages_match_current_scope(self):
+        postinst = POSTINST.read_text().lower()
+        self.assertIn('native single-host package installed', postinst)
+        self.assertIn('not production-qualified', postinst)
+        self.assertNotIn('experimental alpha installed', postinst)
+        for name in ('werftkern-control.service', 'werftkern-agent.service', 'werftkern-etcd.service'):
+            description = next(line for line in (pathlib.Path(__file__).parents[2] / 'packaging' / 'systemd' / name).read_text().splitlines() if line.startswith('Description=')).lower()
+            self.assertIn('native single-host', description)
+            self.assertIn('qualification pending', description)
+
+    def test_debian_control_description_matches_native_scope(self):
+        content = (pathlib.Path(__file__).parents[2] / "scripts" / "build-deb.sh").read_text()
+        self.assertIn("Description: Native single-host Werftkern container orchestrator (qualification pending)", content)
+        self.assertIn("Native controller, local worker, etcd persistence, mTLS and local dashboard.", content)
+        self.assertNotIn("Description: Experimental standalone Werftkern container orchestrator", content)
+
+    def test_debian_maintainer_scripts_are_executable(self):
+        for script in (POSTINST, PRERM, POSTRM):
+            with self.subTest(script=script.name):
+                self.assertTrue(script.stat().st_mode & stat.S_IXUSR, f"{script} must be executable")
+
     def test_prerm_stops_and_disables_every_native_service(self):
         content = PRERM.read_text()
         self.assertIn("systemctl stop", content)

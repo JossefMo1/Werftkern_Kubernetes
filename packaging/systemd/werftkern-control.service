@@ -1,5 +1,5 @@
 [Unit]
-Description=Werftkern control plane (experimental)
+Description=Werftkern native single-host control plane (qualification pending)
 Wants=network-online.target werftkern-etcd.service
 After=network-online.target werftkern-etcd.service
 ConditionPathExists=/etc/werftkern/control.json
