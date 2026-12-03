@@ -54,6 +54,14 @@ func (a *API) createVolume(w http.ResponseWriter, r *http.Request) {
 }
 func (a *API) allocationVolumes(w http.ResponseWriter, r *http.Request) {
 	identity := a.identity(r)
+	// Reject unauthenticated requests before touching persistent state.  Besides
+	// keeping this endpoint consistent with allocationSecrets, this prevents a
+	// caller without a node certificate from learning whether the control-plane
+	// store is currently available (or making it do work during an outage).
+	if !strings.HasPrefix(identity, "node:") {
+		failure(w, 403, "NODE_IDENTITY_REQUIRED")
+		return
+	}
 	s, _, e := a.Store.Read(r.Context())
 	if e != nil {
 		failError(w, e)
@@ -61,7 +69,7 @@ func (a *API) allocationVolumes(w http.ResponseWriter, r *http.Request) {
 	}
 	al := s.Allocations[r.PathValue("id")]
 	id := strings.TrimPrefix(identity, "node:")
-	if !strings.HasPrefix(identity, "node:") || al == nil || al.NodeID != id || al.Desired != "run" || s.Nodes[id] == nil || s.Nodes[id].Revoked {
+	if al == nil || al.NodeID != id || al.Desired != "run" || s.Nodes[id] == nil || s.Nodes[id].Revoked {
 		failure(w, 403, "ALLOCATION_SCOPE_DENIED")
 		return
 	}
