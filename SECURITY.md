@@ -41,7 +41,10 @@ responsible coordination. A unit test, scanner or mutable JSON checklist is not 
 Before production: current compiler/dependency review, real container/etcd/Ubuntu tests,
 certificate lifecycle, API/node isolation, backup/restore, network policy, failure/soak testing,
 independent assessment, protected CI approvals and signed release provenance.
-See `release/qualification.json` and `docs/STATUS.md` for missing evidence.
+See `release/native-qualification.json` and `docs/STATUS.md` for missing
+Native single-host evidence. `release/qualification.json` remains the separate
+full-masterplan reference for future HA/Kubernetes work and is not a first-
+release blocker.
 
 ## Werftkern additions (0.2.0-dev.2)
 

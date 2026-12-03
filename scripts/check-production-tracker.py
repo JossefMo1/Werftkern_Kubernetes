@@ -64,7 +64,7 @@ def validate(tracker: dict) -> list[str]:
     expected_sources = {
         "nativeProductionScope": "release/native-production-scope.json",
         "productionScope": "release/production-scope.json",
-        "nativeQualification": "release/qualification.json",
+        "nativeQualification": "release/native-qualification.json",
         "kubernetesReadiness": "release/kubernetes-readiness.json",
         "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md",
     }

@@ -39,8 +39,11 @@ Historie vor dem ersten PUBLIC-Schritt neu aufzubauen.
 - `.github/workflows/publication-audit.yml` prüft Quellbaum und
   erreichbare Git-Historie mit readonly Checkout. Die bestehenden
   CI-Workflows prüfen Entwicklungs- und Kontrakttests.
-- Die Release-Qualifikation in `release/qualification.json` bleibt
-  absichtlich **BLOCKED**. JSON-Felder allein sind keine Freigabe.
+- Die Native-Release-Qualifikation in `release/native-qualification.json`
+  bleibt absichtlich **BLOCKED**. JSON-Felder allein sind keine Freigabe.
+  `release/qualification.json` bleibt als separater Full-Masterplan-
+  Erweiterungspfad erhalten und blockiert den ersten Native-Single-Host-
+  Release nicht.
 - Branchschutz, Pull-Request-Reviews, Dependabot, Secret Scanning, Push
   Protection und Private Vulnerability Reporting sind nach der Public-
   Umstellung live verifiziert; ein unabhängiger Reviewer für die geschützte
