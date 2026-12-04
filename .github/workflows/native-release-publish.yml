@@ -145,13 +145,28 @@ jobs:
           test "${#assets[@]}" -gt 0
           gh release upload "$CANDIDATE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
 
-      - name: Verify every uploaded asset is present and non-empty
+      - name: Verify every uploaded asset is present, non-empty and digest-matched
         shell: bash
         run: |
           set -euo pipefail
           assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CANDIDATE_TAG/assets?per_page=100")"
-          while IFS= read -r name; do
-            test -n "$name"
-            jq -e --arg name "$name" 'any(.[]; .name == $name and (.size | tonumber) > 0)' <<<"$assets" >/dev/null
-          done < <(find release-assets -type f -printf '%f\n' | sort -u)
-          printf '%s\n' "Assets uploaded for $CANDIDATE_TAG. productionReady remains false; no live gate was closed."
+          declare -A expected_digest=()
+          declare -A seen_name=()
+          mapfile -d '' files < <(find release-assets -type f -print0 | sort -z)
+          test "${#files[@]}" -gt 0
+          for file in "${files[@]}"; do
+            name="$(basename "$file")"
+            if [[ -n "${seen_name[$name]+x}" ]]; then
+              echo "duplicate release asset basename: $name" >&2
+              exit 1
+            fi
+            seen_name["$name"]=1
+            expected_digest["$name"]="sha256:$(sha256sum "$file" | awk '{print $1}')"
+          done
+          test "$(jq 'length' <<<"$assets")" -eq "${#expected_digest[@]}"
+          for name in "${!expected_digest[@]}"; do
+            jq -e --arg name "$name" --arg digest "${expected_digest[$name]}" '
+              any(.[]; .name == $name and (.size | tonumber) > 0 and (.digest // "") == $digest)
+            ' <<<"$assets" >/dev/null
+          done
+          printf '%s\n' "Assets uploaded for $CANDIDATE_TAG with exact SHA-256 digests. productionReady remains false; no live gate was closed."
