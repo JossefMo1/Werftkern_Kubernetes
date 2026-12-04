@@ -1,3 +1,38 @@
+# Aktueller Produktionsstand — 2026-12-04
+
+> Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
+
+## Roadmap-/Release-Stand
+
+### Scope und Entscheidung
+
+Der erste Production-Zielumfang bleibt Ubuntu 24.04 LTS amd64 auf **einem Host** mit einem Controller, lokalem Worker, Docker Engine, etcd, mTLS, CLI und lokalem Dashboard. HA/Multi-Host, Quorum-/Partitionstoleranz, produktiver Kubernetes-/k0s-Lifecycle, Cloud-/Site-Recovery, Datenbank-HA, GPU, Air-Gap und hostile Multi-Tenancy bleiben Erweiterungspfade außerhalb dieses Releases. Die Entscheidung ist **no-go**; `productionReady=false`.
+
+## Release Candidate v0.2.0-rc.1
+
+- Tag: [`v0.2.0-rc.1`](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.1), exakt auf [`db27ffd49965aea952e13826e0899960b4a5898a`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a).
+- Der GitHub-Release ist ein Pre-Release; die Release-Metadaten melden derzeit `immutable=false` und **keine Assets**. Deshalb ist die RC-Unveränderlichkeits-/Artefaktprüfung nicht geschlossen.
+- Taggebundener Build: [Workflow 47334875813](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813), Evidence-Digest `sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`.
+- Paket `werftkern_0.2.0~rc1_amd64.deb`, SHA-256 `82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`.
+- Der taggebundene Native-Lauf [47334875776](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776) bestand die damals ausgeführten Jobs; PITR wurde übersprungen. Diese Daten werden nicht als vollständiger Production-Nachweis ausgegeben.
+
+## Aktueller Main-Harness (nicht RC-Evidence)
+
+- Funktionaler Main-Commit: [`08ad4c81139e6dca1fb9d142b23f0979c201ce16`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/08ad4c81139e6dca1fb9d142b23f0979c201ce16).
+- Tracker-Synchronisierung auf Main: [`f86312388c521e5e16e0f2569ee00ff479870dba`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/f86312388c521e5e16e0f2569ee00ff479870dba).
+- Main-Lauf [47377220899](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47377220899), Ubuntu-VM-Job [145196789394](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47377220899/job/145196789394).
+- Main-Artefakt [15861493211](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47377220899/artifacts/15861493211), Digest `sha256:4a2753003136f30d1a2fd52e99222e1ea7b829b5832cb78fd0ea3fab5722f98b`; Paket `werftkern_0.2.0~dev4_amd64.deb`, SHA-256 `a2c928afb5909a8b59f71b2b30e13b70751ed9112174e5f2ba0efd9599645394`.
+- Negativtest: ungültiges Image-Referenz-Manifest wurde mit Exit-Code 1 und Marker `IMAGE_DIGEST_REQUIRED` abgewiesen; `stateUnchanged=true`.
+- Fehlerjournal: 113 Zeilen, 5 Fehlerzeilen, 2 informative, 3 erwartete, 0 unerwartete Marker, 0 Leaks; Review bestanden.
+- Diese Main-Evidence ist ausdrücklich `unqualified-lab-mechanics-only; not production evidence` und **requalifiziert den RC1 nicht**. Main-Pakete und Main-Artefakte dürfen nicht als RC-Artefakte ausgegeben werden.
+
+## Tracker und offene Gates
+
+Der Tracker steht auf **84/100** geschlossenen Punkten. Offen sind `10, 11, 12, 13, 57, 58, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100`. Besonders offen bleiben die unveränderte RC-Evidence-Konsolidierung, Paket-/Artefaktabgleich, Einschränkungs- und Troubleshooting-Dokumentation, Maintainer-Feedback, Go/No-Go und die Veröffentlichung. Issue [#16](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/16) und die PRs [#676](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/676) bis [#680](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/680) enthalten die zugehörigen Handoffs.
+
+Die historische Kompatibilitätsbasis in Issue [#8](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/8) bleibt ohne owner-authorisierten, digestgebundenen dev.3-Nachweis unverifiziert. Die gewünschte Branch-Protection aus Issue [#7](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/7) bleibt wegen fehlender GitHub-Administration offen. Es werden keine weiteren Tag-/Dispatch-Versuche wiederholt, solange die dafür nötige Autorisierung bzw. Release-Immutability nicht nachgewiesen ist.
+
+
 ## RC1-Evidence-Handoff und unveränderliche Release-Grenze (2026-12-04)
 
 Der erste Native-Kandidat ist als **v0.2.0-rc.1** auf
