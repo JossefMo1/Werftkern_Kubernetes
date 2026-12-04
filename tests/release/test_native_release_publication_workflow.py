@@ -33,7 +33,13 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("= 0", self.text)
         self.assertIn("gh release upload", self.text)
         self.assertNotIn("--clobber", self.text)
-        self.assertIn("Verify every uploaded asset is present and non-empty", self.text)
+        self.assertIn("Verify every uploaded asset is present, non-empty and digest-matched", self.text)
+
+    def test_uploaded_assets_require_exact_sha256_digests(self):
+        self.assertIn("declare -A expected_digest", self.text)
+        self.assertIn("sha256:$(sha256sum", self.text)
+        self.assertIn("test \"$(jq 'length' <<<\"$assets\")\"", self.text)
+        self.assertIn("(.digest // \"\") == $digest", self.text)
 
     def test_receipt_never_claims_production(self):
         self.assertIn('"assetsUploaded": False', self.text)
