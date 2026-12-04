@@ -84,6 +84,24 @@ assert len({x["id"] for x in a})==n
 ' "$expected"
 }
 assert_state 2
+cluster="$(werft status --json | python3 -c 'import sys,json;print(json.load(sys.stdin)["clusterId"])')"
+filter="org.werftkern.runtime.cluster=$cluster"
+probe() {
+ while IFS= read -r endpoint; do curl --fail --silent --show-error --noproxy '*' "$endpoint/healthz" >/dev/null; done < <(werft endpoints demo)
+}
+probe
+# Containers are real, constrained and running, not mocked agents.
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-before.txt"
+[[ "$(wc -l < "$out/container-ids-before.txt")" == 2 ]]
+mapfile -t ids < "$out/container-ids-before.txt"
+docker inspect "${ids[@]}" | python3 -c '
+import json,sys
+for c in json.load(sys.stdin):
+ h=c["HostConfig"]
+ assert c["State"]["Running"] and c["Config"]["User"]=="65532:65532"
+ assert h["ReadonlyRootfs"] and not h["Privileged"] and "ALL" in h["CapDrop"]
+ assert not h.get("Binds") and h["Memory"]==32*1024*1024
+'
 stage=invalid-state-rejection
 werft status --json > "$private/invalid-before-state.json"
 python3 - "$private/invalid-before.json" "$private/invalid-before-state.json" <<'PY'
@@ -91,17 +109,6 @@ import json
 import pathlib
 import sys
 state = json.loads(pathlib.Path(sys.argv[2]).read_text())
-workload = state["workloads"]["demo"]
-pathlib.Path(sys.argv[1]).write_text(json.dumps({
-    "generation": workload["generation"],
-    "phase": workload["phase"],
-    "spec": workload["spec"],
-}, sort_keys=True, separators=(",", ":")) + "\\n")
-PY'
-import json
-import pathlib
-import sys
-state = json.load(sys.stdin)
 workload = state["workloads"]["demo"]
 pathlib.Path(sys.argv[1]).write_text(json.dumps({
     "generation": workload["generation"],
@@ -134,17 +141,6 @@ import json
 import pathlib
 import sys
 state = json.loads(pathlib.Path(sys.argv[2]).read_text())
-workload = state["workloads"]["demo"]
-pathlib.Path(sys.argv[1]).write_text(json.dumps({
-    "generation": workload["generation"],
-    "phase": workload["phase"],
-    "spec": workload["spec"],
-}, sort_keys=True, separators=(",", ":")) + "\\n")
-PY'
-import json
-import pathlib
-import sys
-state = json.load(sys.stdin)
 workload = state["workloads"]["demo"]
 pathlib.Path(sys.argv[1]).write_text(json.dumps({
     "generation": workload["generation"],
@@ -223,25 +219,6 @@ pathlib.Path(output).write_text(json.dumps({
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
 }, indent=2) + "\n")
 PY
-stage=service-restart
-cluster="$(werft status --json | python3 -c 'import sys,json;print(json.load(sys.stdin)["clusterId"])')"
-filter="org.werftkern.runtime.cluster=$cluster"
-probe() {
- while IFS= read -r endpoint; do curl --fail --silent --show-error --noproxy '*' "$endpoint/healthz" >/dev/null; done < <(werft endpoints demo)
-}
-probe
-# Containers are real, constrained and running, not mocked agents.
-docker ps -q --filter "label=$filter" | sort > "$out/container-ids-before.txt"
-[[ "$(wc -l < "$out/container-ids-before.txt")" == 2 ]]
-mapfile -t ids < "$out/container-ids-before.txt"
-docker inspect "${ids[@]}" | python3 -c '
-import json,sys
-for c in json.load(sys.stdin):
- h=c["HostConfig"]
- assert c["State"]["Running"] and c["Config"]["User"]=="65532:65532"
- assert h["ReadonlyRootfs"] and not h["Privileged"] and "ALL" in h["CapDrop"]
- assert not h.get("Binds") and h["Memory"]==32*1024*1024
-'
 stage=service-restart
 systemctl restart werftkern-control.service werftkern-agent.service
 sleep 8
