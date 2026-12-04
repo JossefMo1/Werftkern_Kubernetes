@@ -80,7 +80,10 @@ type Docker struct {
 }
 
 func NewDocker(socket, cluster string) *Docker {
-	tr := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+	// Docker API traffic is bound to the local Unix socket. Never inherit
+	// HTTP(S)_PROXY from the host environment: proxying this client could
+	// redirect privileged control-plane requests away from the socket.
+	tr := &http.Transport{Proxy: nil, DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "unix", socket)
 	}, MaxIdleConnsPerHost: 8, ResponseHeaderTimeout: 15 * time.Second}
 	return &Docker{Client: &http.Client{Transport: tr, Timeout: 4 * time.Minute}, ClusterID: cluster, SecretRoot: DefaultSecretRoot, RequireSecretTmpfs: true}

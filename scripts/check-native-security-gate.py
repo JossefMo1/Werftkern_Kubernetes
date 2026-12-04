@@ -41,7 +41,10 @@ SOURCE_MARKERS: dict[str, tuple[str, ...]] = {
         '"SecurityOpt": []string{"no-new-privileges:true"}',
         '"Privileged": false',
         '"PidsLimit": 256',
-        "Proxy: nil",
+        # Keep the proxy exclusion tied to the constructor transport. A
+        # readiness client may also use Proxy: nil, but that alone does not
+        # protect privileged Docker API requests.
+        "tr := &http.Transport{Proxy: nil, DialContext: func",
     ),
     # The control-plane TLS listener is a production trust boundary. Keep the
     # protocol floor, mandatory client verification and session-ticket policy
@@ -202,4 +205,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -49,6 +49,18 @@ func dockerTest(t *testing.T) *dockerFixture {
 	f.d.RequireSecretTmpfs = false
 	return f
 }
+
+func TestNewDockerDisablesEnvironmentProxy(t *testing.T) {
+	d := NewDocker("/run/docker.sock", strings.Repeat("a", 32))
+	transport, ok := d.Client.Transport.(*http.Transport)
+	if !ok {
+		t.Fatalf("unexpected Docker transport type %T", d.Client.Transport)
+	}
+	if transport.Proxy != nil {
+		t.Fatal("Docker API transport must not honor HTTP(S)_PROXY")
+	}
+}
+
 func (f *dockerFixture) serve(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if r.URL.Path == "/version" {
