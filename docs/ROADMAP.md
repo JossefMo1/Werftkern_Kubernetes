@@ -1401,3 +1401,11 @@ Der veröffentlichte `v0.2.0-dev.4-test.17`-Kandidat bleibt veraltet, nicht unve
 
 PR [#667](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667) wurde als [c3ad3e62](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/c3ad3e623edb314cd6d17ae65d65443bd072b58c) gemergt. Der Control-Plane-mTLS-Client akzeptiert keine ambienten HTTP(S)-Proxy-Variablen mehr; der Security-Contract enthält den exakten Transportmarker und einen Regressionstest. Alle PR-/Post-Merge-Pflichtprüfungen sind erfolgreich. Die Änderung ist nicht RC-Evidence: `v0.2.0-rc.1` muss weiterhin extern auf dem unveränderten Kandidaten `db27ffd49965aea952e13826e0899960b4a5898a` erstellt werden. Danach müssen die taggebundenen Artefakt-, SBOM-, Provenienz- und Ubuntu-Live-Gates ausgewertet werden; `productionReady=false`, HA/Multi-Host/Kubernetes-Production bleiben zurückgestellt.
 
+## Release-Evidence-Konsolidierung — abgeschlossenes Tooling (PR #694)
+
+PR [#694](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/694), Merge \
+[4bce48b2d6f032e601980e74910958017e601615](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/4bce48b2d6f032e601980e74910958017e601615), liefert den nächsten P0-Handoff für Punkte 91–95: \
+`check-native-rc-evidence-consolidation.py` prüft fail-closed die Same-Commit-Bindung von RC-Identität, Paket-/Workflow-Digests, Live-Qualification und drei Betriebsdokumenten. Der CI-Schritt schreibt eine nicht produktionsfreigebende Evidence-Datei und erlaubt nur Exit 0/1; \
+`productionReady` bleibt zwingend `false`.
+
+Nächster Release-Schritt ist kein Parser-Refresh, sondern die echte Qualifikation desselben unveränderten Kandidaten: Native-Qualification-Manifest, unveränderliche GitHub-Release-Metadaten/Assets, Maintainer-Feedback und Go/No-Go müssen nachgewiesen werden. Alte Kandidaten oder Main-Läufe dürfen nicht übernommen werden.

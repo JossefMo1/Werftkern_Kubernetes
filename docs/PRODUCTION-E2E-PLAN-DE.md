@@ -216,3 +216,18 @@ Diese Evidence ist ausschließlich `unqualified-lab-mechanics-only; not producti
 Nach PR [#623](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/623) wurde der Merge-Commit [97a5d2b0](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082) mit dem exakten `[run-real-load-soak]`-Marker ausgeführt. Der Live-Lauf [46263773731](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731) auf Ubuntu 24.04 amd64 erreichte 56/56 ready Samples, 112 erfolgreiche Requests, null Health-/Request-Fehler und 6.644 KiB RSS-Wachstum bei 16.384 KiB Grenzwert. Die explizite Journalprüfung meldete `errorLines=1`, `knownTransientMarkers=0`, `unexpectedErrorLines=1`, `leakMarkers=0`; deshalb blieb `errorLogReview.review=failed`. Der einzelne Marker ist nicht identifiziert und wird nicht weiter allowlisted. Das Artefakt [15311471789](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46263773731/artifacts/15311471789) hat Digest `sha256:9d1f891049cc969a7f0ad29e2bfa32d67c07ab3b4a42137c9d0b397fca0d43db`. Punkt 87 bleibt offen; der Countdown bleibt **63/100**, die Evidence ist `unqualified-lab-mechanics-only; not production evidence`, und `productionReady=false`.
 
 Nächster Schritt ist die Ursachenanalyse dieses unbekannten Journal-Markers auf einem frischen Runner. Ein neuer Review-Lauf darf erst nach konkreter Ursachen-Evidence oder einer korrigierten, fail-closed Implementierung stattfinden; Fixtures, Rohlogs oder eine unbelegte Allowlist schließen das Gate nicht.
+
+## Same-Commit-Evidence-Konsolidierung (PR #694)
+
+Der Checker \
+`scripts/check-native-rc-evidence-consolidation.py` ist in CI eingebunden. Er erhält den expliziten RC-Tag und die explizite RC-Source-SHA aus dem Tracker und prüft:
+
+- RC-Tag, `refs/tags` und Source-SHA;
+- Paket-SHA-256 sowie RC-/VM-/Upgrade-/Load-Artefaktdigests;
+- `release/native-qualification.json` gegen exakt denselben Source-Commit;
+- `docs/STATUS.md`, `docs/ROADMAP.md` und dieses Runbook gegen Tag, Source-SHA, Paketdigest und `productionReady=false`;
+- dass die Punkte 91–95 offen bleiben und die Entscheidung `no-go` bleibt.
+
+Der aktuelle Bericht ist erwartungsgemäß blockiert: \
+`v0.2.0-rc.1` zeigt auf \
+`db27ffd49965aea952e13826e0899960b4a5898a`, aber die Qualification-Datei ist noch nicht auf diesen RC gebunden; die GitHub-Pre-Release ist nicht unveränderlich und hat keine Assets. Die Prüfung ist nur Konsolidierungstooling und schließt kein Live-Gate. Eine spätere erfolgreiche Konsolidierung darf nur mit einem unveränderten RC und echten taggebundenen Nachweisen erfolgen.
