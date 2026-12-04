@@ -16,6 +16,14 @@ Der erste Production-Zielumfang bleibt Ubuntu 24.04 LTS amd64 auf **einem Host**
 - Paket `werftkern_0.2.0~rc1_amd64.deb`, SHA-256 `82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`.
 - Der taggebundene Native-Lauf [47334875776](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776) bestand die damals ausgeführten Jobs; PITR wurde übersprungen. Diese Daten werden nicht als vollständiger Production-Nachweis ausgegeben.
 
+## Manuelle RC-Asset-Publikation (2026-12-04)
+
+Der gemergte Workflow [`native-release-publish.yml`](https://github.com/JossefMo1/Werftkern_Kubernetes/blob/1b323b1ef60b430e97627335cd191a441896d279/.github/workflows/native-release-publish.yml) ist ausschließlich manuell und append-only. Er akzeptiert nur ein bereits vorhandenes `v0.2.0-rc.N`-Pre-Release mit leerer Asset-Liste, prüft den exakten Tag-Commit, lädt ausschließlich den erfolgreichen passenden [`native-rc.yml`](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/workflows/native-rc.yml)-Lauf herunter und verifiziert Identitäts-, Supply-Chain-, `SHA256SUMS`- und Attestierungsnachweise.
+
+Die Assets werden ohne `--clobber` hochgeladen und anschließend auf Vollständigkeit geprüft. Der Receipt `native-release-publication.json` bleibt ausdrücklich `assetsUploaded=false`, `productionReady=false` und `release-asset-publication-only; not production evidence`, bis der autorisierte Workflow tatsächlich ausgeführt wurde. Der aktuelle Main-Stand [`1b323b1`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/1b323b1ef60b430e97627335cd191a441896d279) ändert keine RC-Evidence.
+
+Der Workflow wurde in diesem Lauf nicht dispatcht. Für `v0.2.0-rc.1` bleiben daher `immutable=false` und **keine Assets** der belegte GitHub-Stand; Countdown und `productionReady=false` bleiben unverändert. Es wird kein weiterer Tag-/Dispatch-Versuch wiederholt.
+
 ## Aktueller Main-Harness (nicht RC-Evidence)
 
 - Funktionaler Main-Commit: [`08ad4c81139e6dca1fb9d142b23f0979c201ce16`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/08ad4c81139e6dca1fb9d142b23f0979c201ce16).
@@ -47,7 +55,7 @@ bestand die verfügbaren Ubuntu-24.04-, Docker-/etcd-, Workload-, Neustart-,
 Backup/Restore-, Upgrade/Rollback- und begrenzten Load-/Soak-Mechaniken.
 
 RC-Paket-SHA-256:
-`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746).
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`.
 RC-Evidence-Artefakt-Digest:
 `sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`.
 Die Evidence ist ausdrücklich **unqualified-lab-mechanics-only**; `productionReady=false`.

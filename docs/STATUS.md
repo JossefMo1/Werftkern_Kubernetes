@@ -14,6 +14,14 @@ Der erste Production-Zielumfang bleibt Ubuntu 24.04 LTS amd64 auf **einem Host**
 - Paket `werftkern_0.2.0~rc1_amd64.deb`, SHA-256 `82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`.
 - Der taggebundene Native-Lauf [47334875776](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776) bestand die damals ausgeführten Jobs; PITR wurde übersprungen. Diese Daten werden nicht als vollständiger Production-Nachweis ausgegeben.
 
+## Manuelle RC-Asset-Publikation (2026-12-04)
+
+Der gemergte Workflow [`native-release-publish.yml`](https://github.com/JossefMo1/Werftkern_Kubernetes/blob/1b323b1ef60b430e97627335cd191a441896d279/.github/workflows/native-release-publish.yml) ist ausschließlich manuell und append-only. Er akzeptiert nur ein bereits vorhandenes `v0.2.0-rc.N`-Pre-Release mit leerer Asset-Liste, prüft den exakten Tag-Commit, lädt ausschließlich den erfolgreichen passenden [`native-rc.yml`](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/workflows/native-rc.yml)-Lauf herunter und verifiziert Identitäts-, Supply-Chain-, `SHA256SUMS`- und Attestierungsnachweise.
+
+Die Assets werden ohne `--clobber` hochgeladen und anschließend auf Vollständigkeit geprüft. Der Receipt `native-release-publication.json` bleibt ausdrücklich `assetsUploaded=false`, `productionReady=false` und `release-asset-publication-only; not production evidence`, bis der autorisierte Workflow tatsächlich ausgeführt wurde. Der aktuelle Main-Stand [`1b323b1`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/1b323b1ef60b430e97627335cd191a441896d279) ändert keine RC-Evidence.
+
+Der Workflow wurde in diesem Lauf nicht dispatcht. Für `v0.2.0-rc.1` bleiben daher `immutable=false` und **keine Assets** der belegte GitHub-Stand; Countdown und `productionReady=false` bleiben unverändert. Es wird kein weiterer Tag-/Dispatch-Versuch wiederholt.
+
 ## Aktueller Main-Harness (nicht RC-Evidence)
 
 - Funktionaler Main-Commit: [`08ad4c81139e6dca1fb9d142b23f0979c201ce16`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/08ad4c81139e6dca1fb9d142b23f0979c201ce16).
@@ -33,7 +41,7 @@ Die historische Kompatibilitätsbasis in Issue [#8](https://github.com/JossefMo1
 
 ## Kanonischer v0.2.0-rc.1-Nachweis (2026-12-04)
 
-Der unveränderliche Native-Release-Candidate ist **v0.2.0-rc.1** auf
+Der kanonische Native-Release-Candidate ist **v0.2.0-rc.1** auf
 [db27ffd49965aea952e13826e0899960b4a5898a](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a).
 Der Tag und die GitHub-Pre-Release sind vorhanden:
 [Release v0.2.0-rc.1](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.1).
@@ -42,7 +50,7 @@ Die taggebundene Build-/Supply-Chain-Prüfung
 ([Workflow 47334875813](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813))
 lief auf genau diesem Tag erfolgreich. Sie erzeugte zwei identische Paket-Builds
 (Paket-SHA-256
-`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746)),
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`,
 SPDX-SBOM, Release-Manifest sowie verifizierte GitHub-OIDC-Signaturen für
 Provenienz, SBOM und den Evidence-Satz. Das signierte RC-Evidence-Artefakt
 hat den Digest

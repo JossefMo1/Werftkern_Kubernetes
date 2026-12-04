@@ -33,6 +33,12 @@ Der Tracker steht auf **84/100** geschlossenen Punkten. Offen sind `10, 11, 12, 
 Die historische Kompatibilitätsbasis in Issue [#8](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/8) bleibt ohne owner-authorisierten, digestgebundenen dev.3-Nachweis unverifiziert. Die gewünschte Branch-Protection aus Issue [#7](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/7) bleibt wegen fehlender GitHub-Administration offen. Es werden keine weiteren Tag-/Dispatch-Versuche wiederholt, solange die dafür nötige Autorisierung bzw. Release-Immutability nicht nachgewiesen ist.
 
 
+## Manuelle RC-Asset-Publikation (2026-12-04)
+
+Der gemergte Workflow [`native-release-publish.yml`](https://github.com/JossefMo1/Werftkern_Kubernetes/blob/1b323b1ef60b430e97627335cd191a441896d279/.github/workflows/native-release-publish.yml) ist ausschließlich manuell und append-only. Er akzeptiert nur ein bestehendes `v0.2.0-rc.N`-Pre-Release mit leerer Asset-Liste, prüft den exakten Tag-Commit, lädt nur den erfolgreichen passenden [`native-rc.yml`](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/workflows/native-rc.yml)-Lauf herunter und verifiziert Identitäts-, Supply-Chain-, `SHA256SUMS`- und Attestierungsnachweise.
+
+Die Assets werden ohne `--clobber` hochgeladen und nach dem Upload auf Vollständigkeit geprüft. Der Receipt `native-release-publication.json` behauptet ausdrücklich weder unveränderliche Release-Metadaten noch Live-Gates, Maintainer-Freigabe oder Go/No-Go; `productionReady` bleibt `false`. Der Workflow wurde in diesem Lauf nicht dispatcht, daher bleiben für `v0.2.0-rc.1` `immutable=false` und **keine Assets** der belegte GitHub-Stand. Countdown und No-Go bleiben unverändert; ein weiterer Tag-/Dispatch-Versuch wird nicht wiederholt.
+
 ## RC1-E2E-Handoff (2026-12-04)
 
 Der verbindliche Native-Single-Host-Kandidat ist
