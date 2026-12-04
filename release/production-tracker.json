@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T23:05:00Z",
+  "updatedAt": "2026-12-04T23:10:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2258,7 +2258,7 @@
   "codeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/681",
-  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main da1db8c8 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false.",
+  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 47765379 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false.",
   "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/696",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667",
@@ -2300,8 +2300,8 @@
     },
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665"
   },
-  "documentationMergedCommit": "12ceb321bde61db20ec45403289870cf153580d6",
-  "documentationSummary": "PR #670 und PR #672 synchronisieren STATUS, ROADMAP, Ubuntu-Installations-, E2E- und Testrelease-Dokumentation. Die GitHub-Pre-Release v0.2.0-rc.1 hat keine Release-Assets und meldet immutable=false; nur die tag-/commit-/digestgebundene Workflow-Evidence ist verwertbar. RC bleibt db27ffd49965aea952e13826e0899960b4a5898a, Main ist f5f6115fdcde1bcbb2787234770b72f121b1c223. productionReady=false, Countdown 84/100.",
+  "documentationMergedCommit": "4776537919f44fc8d974e246ace42825a168db65",
+  "documentationSummary": "PR #670 und PR #672 synchronisieren STATUS, ROADMAP, Ubuntu-Installations-, E2E- und Testrelease-Dokumentation. Die GitHub-Pre-Release v0.2.0-rc.1 hat keine Release-Assets und meldet immutable=false; nur die tag-/commit-/digestgebundene Workflow-Evidence ist verwertbar. RC bleibt db27ffd49965aea952e13826e0899960b4a5898a, Main ist 4776537919f44fc8d974e246ace42825a168db65. productionReady=false, Countdown 84/100. PR #697 dokumentiert zusätzlich die Docker-Digest-Identitätshärtung und den exakten Main-Stand.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-immutable-rc",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
@@ -2413,8 +2413,8 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "577d7fe85ec4457f1c28418ec3491ad1a1ef2a21",
-  "currentMainCommit": "da1db8c8fbddc63c5293415dfe2819320c188cf0",
+  "currentMainDocumentationCommit": "4776537919f44fc8d974e246ace42825a168db65",
+  "currentMainCommit": "4776537919f44fc8d974e246ace42825a168db65",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2649,7 +2649,7 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/692",
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/697",
   "latestToolingFix": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
     "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
