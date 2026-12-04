@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T18:06:45.661Z",
+  "updatedAt": "2026-12-04T19:00:27.958Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2438,6 +2438,11 @@
       "pullRequest": 679,
       "mergeCommit": "08ad4c81139e6dca1fb9d142b23f0979c201ce16",
       "summary": "Allowlist akzeptiert optionalen Doppelpunkt in der beobachteten gRPC-Dialing-Meldung; Main-Live-Harness besteht, RC bleibt unverändert."
+    },
+    {
+      "pullRequest": 684,
+      "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
+      "summary": "Security-Gate-Tooling akzeptiert explizite externe Evidence-Pfade ohne Path.relative_to-Traceback; 4 Regressionstests bestanden. PR-Native, Kubernetes, Source/Privacy und Real-etcd erfolgreich; kein RC-/Production-Gate geschlossen."
     }
   ],
   "releaseCandidate": {
@@ -2599,5 +2604,18 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/681"
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/681",
+  "latestToolingFix": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
+    "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
+    "qualification": "tooling-reliability-only; not production evidence",
+    "productionReady": false,
+    "automatedChecks": {
+      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47403078517",
+      "kubernetes": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47403078569",
+      "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47403078485",
+      "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47403078517"
+    },
+    "note": "Privilegierte VM-, Upgrade-, Load-/Soak- und PITR-Jobs im PR-Kontext wurden planmäßig übersprungen; keine RC-Evidence."
+  }
 }
