@@ -4,6 +4,10 @@
 
 ## Roadmap-/Release-Stand
 
+## Runtime-/Security-Härtung nach PR #696
+
+[PR #696](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/696) ist als [`da1db8c8fbddc63c5293415dfe2819320c188cf0`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/da1db8c8fbddc63c5293415dfe2819320c188cf0) gemergt. Digest-gepinnte Docker-Images werden vor der Container-Erstellung gegen die vom Daemon gemeldete Identität geprüft; Abweichungen werden fail-closed abgewiesen. Native-, Kubernetes/Contracts- und Source/Privacy-Post-Merge-Prüfungen waren erfolgreich. Die Änderung ist für künftige Kandidaten bestimmt, ändert weder RC1 noch die Production-Gates; Countdown **84/100**, `productionReady=false`, **no-go**.
+
 ### Scope und Entscheidung
 
 Der erste Production-Zielumfang bleibt Ubuntu 24.04 LTS amd64 auf **einem Host** mit einem Controller, lokalem Worker, Docker Engine, etcd, mTLS, CLI und lokalem Dashboard. HA/Multi-Host, Quorum-/Partitionstoleranz, produktiver Kubernetes-/k0s-Lifecycle, Cloud-/Site-Recovery, Datenbank-HA, GPU, Air-Gap und hostile Multi-Tenancy bleiben Erweiterungspfade außerhalb dieses Releases. Die Entscheidung ist **no-go**; `productionReady=false`.
