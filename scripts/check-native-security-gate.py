@@ -43,6 +43,15 @@ SOURCE_MARKERS: dict[str, tuple[str, ...]] = {
         '"PidsLimit": 256',
         "Proxy: nil",
     ),
+    # The control-plane TLS listener is a production trust boundary. Keep the
+    # protocol floor, mandatory client verification and session-ticket policy
+    # in the executable source contract so a permissive refactor cannot pass
+    # the negative-authorization gate unnoticed.
+    "internal/pki/pki.go": (
+        "MinVersion: tls.VersionTLS13",
+        "ClientAuth: tls.RequireAndVerifyClientCert",
+        "SessionTicketsDisabled: true",
+    ),
 }
 
 ADMIN_ROUTE_MARKERS: tuple[str, ...] = (
@@ -193,3 +202,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
