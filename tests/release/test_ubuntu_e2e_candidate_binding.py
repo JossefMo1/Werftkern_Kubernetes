@@ -52,6 +52,26 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
             self.assertIn(value, self.script)
 
 
+    def test_script_rejects_invalid_state_without_mutation_and_reviews_journal(self):
+        for value in (
+            "stage=invalid-state-rejection",
+            "IMAGE_DIGEST_REQUIRED",
+            "invalid-state-rejection.json",
+            "stateUnchanged",
+            "stage=error-journal",
+            "error-journal-review.json",
+            "unexpectedErrorLines",
+            "leakMarkers",
+        ):
+            self.assertIn(value, self.script)
+
+    def test_workflow_exports_negative_state_and_journal_evidence(self):
+        workflow = self.workflow
+        self.assertIn(
+            "invalid-state-rejection.json error-journal-review.json",
+            workflow,
+        )
+
     def test_script_treats_omitted_false_paused_as_false(self):
         self.assertIn('s.get("paused", False)', self.script)
         self.assertNotIn('s["paused"]', self.script)
