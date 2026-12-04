@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T18:02:46.345Z",
+  "updatedAt": "2026-12-04T18:06:45.661Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2599,7 +2599,5 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "currentMainHead": "12ceb321bde61db20ec45403289870cf153580d6",
-  "currentMainHeadNote": "Documentation-only merge PR #681; functional Main harness remains bound to currentMainCommit 08ad4c81139e6dca1fb9d142b23f0979c201ce16.",
   "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/681"
 }
