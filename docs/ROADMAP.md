@@ -1,3 +1,32 @@
+## RC1-Evidence-Handoff und unveränderliche Release-Grenze (2026-12-04)
+
+Der erste Native-Kandidat ist als **v0.2.0-rc.1** auf
+[db27ffd49965aea952e13826e0899960b4a5898a](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a)
+eingefroren und als [GitHub-Pre-Release](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.1)
+veröffentlicht. Der taggebundene RC-Lauf
+([47334875813](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813))
+bestand reproduzierbaren Doppel-Build, Paket-/Manifestbindung, SPDX-SBOM und
+verifizierte OIDC-Provenienz/Signaturen. Der Native-Lauf
+([47334875776](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776))
+bestand die verfügbaren Ubuntu-24.04-, Docker-/etcd-, Workload-, Neustart-,
+Backup/Restore-, Upgrade/Rollback- und begrenzten Load-/Soak-Mechaniken.
+
+RC-Paket-SHA-256:
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746).
+RC-Evidence-Artefakt-Digest:
+`sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`.
+Die Evidence ist ausdrücklich **unqualified-lab-mechanics-only**; `productionReady=false`.
+Der PITR-Schritt wurde übersprungen und ist kein Nachweis. Die aktuelle Main-Linie
+liegt mit `ea3be7c1709f78396075814d5abd60b78b0804ad` nach dem RC-Freeze und
+wird nicht rückwirkend dem RC zugerechnet.
+
+Countdown: **84/100**. Offen: Maintainer-Definition/Feedback (`10, 96–98`),
+RC-Identität/Tag-Handoff-Dokumentation (`11–13`), negative Zustands-/Journal-
+Reviews (`57–58`), Evidence-Konsolidierung/Dokumentation (`91–95`) und
+Veröffentlichungsentscheidung (`99–100`). Der nächste sinnvolle Schritt ist
+eine unabhängige Maintainer-Prüfung desselben RC; kein neues Runtime-Artefakt
+und keine Änderung am RC-Tag.
+
 ## Docker-API-Transport gegen Umgebungsproxy gehärtet (2026-12-04)
 
 PR [#664](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/664) ist als Main [bc3d967d](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4) gemergt. Der privilegierte Docker-API-Client setzt im Unix-Socket-Transport jetzt explizit Proxy: nil; ein Regressionstest verhindert, dass HTTP(S)_PROXY die Control-Plane-Aufrufe umleitet. Der native Security-Source-Contract bindet die Constructor-Stelle fail-closed. Die PR-Checks [Native 47319822956](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319822956), [Kubernetes 47319823089](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319823089) und [Source/Privacy 47319822975](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319822975) sowie die Post-Merge-Checks [Native 47320325392](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325392), [Kubernetes 47320325428](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325428) und [Source/Privacy 47320325390](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325390) bestanden.

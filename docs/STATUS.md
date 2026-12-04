@@ -1,3 +1,45 @@
+## Kanonischer v0.2.0-rc.1-Nachweis (2026-12-04)
+
+Der unveränderliche Native-Release-Candidate ist **v0.2.0-rc.1** auf
+[db27ffd49965aea952e13826e0899960b4a5898a](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a).
+Der Tag und die GitHub-Pre-Release sind vorhanden:
+[Release v0.2.0-rc.1](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.1).
+
+Die taggebundene Build-/Supply-Chain-Prüfung
+([Workflow 47334875813](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813))
+lief auf genau diesem Tag erfolgreich. Sie erzeugte zwei identische Paket-Builds
+(Paket-SHA-256
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746)),
+SPDX-SBOM, Release-Manifest sowie verifizierte GitHub-OIDC-Signaturen für
+Provenienz, SBOM und den Evidence-Satz. Das signierte RC-Evidence-Artefakt
+hat den Digest
+`sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`.
+
+Der taggebundene Native-Lauf
+([Workflow 47334875776](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776))
+bestand die automatisierten, real-etcd-, Ubuntu-24.04-VM-, Upgrade/Rollback-
+und begrenzten Load-/Soak-Jobs. Die zugehörigen Evidence-Digests sind:
+VM `sha256:44a022a8e9ce092611b805d9e82401800075ce53436bc9c6db1a945db31938d3`,
+Upgrade/Rollback `sha256:dff3975214e4c5db3928c114ed8fb936d3706acecaf1ae95200b1631b0a14b17`
+und Load/Soak
+`sha256:6122d8004864fb55fb96de0aa1939836c10e39c825981e9b1efa7cc39e29f728`.
+Der PITR-Job wurde übersprungen; daraus wird kein PITR-Nachweis abgeleitet.
+
+Diese Nachweise sind **unqualified-lab-mechanics-only** und keine Production-
+Freigabe. `productionReady=false` und die Entscheidung bleibt `no-go`.
+Der aktuelle Main-Commit ist
+[ea3be7c1709f78396075814d5abd60b78b0804ad](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/ea3be7c1709f78396075814d5abd60b78b0804ad);
+er liegt nach dem eingefrorenen RC und darf nicht als RC-Artefakt ausgegeben
+werden. Die nachfolgenden Main-Änderungen sind Dokumentations-/Tracker-Synchronisierung
+sowie nachgelagerte Härtung und werden separat geprüft.
+
+Der Tracker dokumentiert **84/100** geschlossene Punkte. Offen bleiben
+`10, 11, 12, 13, 57, 58, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100`.
+Die Punkte 91–95 werden erst nach Maintainer-validierter Evidence-Konsolidierung
+als geschlossen bewertet. HA/Multi-Host, Quorum-/Partitionstoleranz,
+Kubernetes-Production, Cloud-/Site-Recovery, Datenbank-HA, GPU, Air-Gap und
+hostile Multi-Tenancy bleiben außerhalb des ersten Native-Single-Host-Scopes.
+
 ## Aktueller Main-Stand nach Docker-Transport-Härtung (2026-12-04)
 
 PR [#664](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/664) wurde als [bc3d967d](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4) gemergt. Der Docker-API-Transport ist für privilegierte Unix-Socket-Aufrufe mit Proxy: nil gegen Host-Umgebungsproxy isoliert; der Regressionstest und alle verpflichtenden PR-/Post-Merge-Checks bestanden. Das ist eine Security-/Runtime-Härtung nach dem RC-Freeze, keine RC- oder Production-Evidence.

@@ -1,3 +1,25 @@
+## RC1-Hinweis: unveränderlicher Kandidat, keine Produktionsfreigabe (2026-12-04)
+
+Für die Single-Host-Releaseprüfung ist der Kandidat
+`v0.2.0-rc.1` auf dem Commit
+`db27ffd49965aea952e13826e0899960b4a5898a` eingefroren:
+[GitHub-Pre-Release](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.1)
+und [taggebundener Native-Lauf](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776).
+Der signierte Build-/SBOM-/Provenienzsatz liegt als
+[Actions-Artefakt](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813/artifacts/15840764228);
+der Paketdigest lautet
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`.
+
+Die Live-Ergebnisse bestätigen die vorgesehenen Labor-Mechaniken auf Ubuntu
+24.04 amd64, Docker Engine und etcd. Sie sind ausdrücklich kein freigegebener
+Produktionsinstaller: `productionReady=false`, keine Supportzusage, keine
+HA-/Multi-Host-/Kubernetes-Production-Qualifikation. Der PITR-Job wurde
+übersprungen. Installationen aus dieser Anleitung sind auf frische, entbehrliche
+Testhosts zu begrenzen; das vorhandene dev4-Beispiel weiter unten bleibt ein
+historischer Laborpfad und darf nicht als RC- oder Produktionsartefakt bezeichnet
+werden. Für einen Production-Release fehlen weiterhin Maintainer-Feedback,
+Go/No-Go und die offenen Trackerpunkte.
+
 # Ubuntuinstallation — Werftkern 0.2.0-dev.4
 
 Zielprofil: frische Ubuntu24.04-LTS-amd64-VM, systemd, cgroupv2. Nicht real in dieser
