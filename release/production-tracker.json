@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T12:47:00Z",
+  "updatedAt": "2026-12-04T14:02:54Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -23,7 +23,8 @@
       "Der taggebundene RC-Lauf 47334875813 erzeugte reproducible Debian-Artefakte, SPDX-SBOM sowie GitHub-OIDC-Provenienz-, SBOM- und Release-Set-Attestierungen. Das RC-Artefakt 15840764228 hat den Digest sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63; das gebaute Debian-Paket ist durch 82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 gebunden.",
       "Der taggebundene Native-Lauf 47334875776 bestand die tatsächlichen Ubuntu-24.04-amd64-VM-, etcd-, Upgrade/Rollback- und Load/Soak-Jobs. Die Evidenz ist weiterhin unqualified-lab-mechanics-only; kein Production-Ready-Urteil.",
       "Backup/Restore-Evidence zeigt neue Cluster-Identität, pausierten Restore, Resume/Readiness, Dashboard-State nach Restore und zwei ready Allocations. HA/Multi-Host/Kubernetes-Production bleiben außerhalb dieses Releases.",
-      "Maintainer-Review, Nutzerfeedback, finale Evidenzkonsolidierung, Go/No-Go und Veröffentlichung fehlen weiterhin."
+      "Maintainer-Review, Nutzerfeedback, finale Evidenzkonsolidierung, Go/No-Go und Veröffentlichung fehlen weiterhin.",
+      "PR #670 wurde als Merge 755f754a9226e9a159ebd22e973e796e5a6a1a61 übernommen und synchronisiert STATUS, ROADMAP, Ubuntu-Installation sowie den E2E-Plan mit den tatsächlichen RC1-Digests und den offenen Gates. Diese Dokumentation ist kein Production-Gate; productionReady=false."
     ],
     "blockingGates": [
       "same-commit evidence consolidation and installation/troubleshooting documentation",
@@ -2230,9 +2231,9 @@
   "commit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "codeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665",
-  "summary": "Der unveränderte RC v0.2.0-rc.1 zeigt auf db27ffd49965aea952e13826e0899960b4a5898a. Taggebundener RC-Build 47334875813 und Native-Live-Lauf 47334875776 sind erfolgreich; RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63, Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746. Countdown 84/100, productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/669",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/670",
+  "summary": "Der unveränderte RC v0.2.0-rc.1 zeigt auf db27ffd49965aea952e13826e0899960b4a5898a. Taggebundener RC-Build 47334875813 und Native-Live-Lauf 47334875776 sind erfolgreich; RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63, Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746. PR #670 synchronisiert die aktuelle Dokumentation auf Main 755f754a9226e9a159ebd22e973e796e5a6a1a61. Countdown 84/100, productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/670",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667",
     "mergeCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
@@ -2273,8 +2274,8 @@
     },
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665"
   },
-  "documentationMergedCommit": "8ddcb3e21bfade18685f1be392f98af5492bd0f1",
-  "documentationSummary": "Tracker-Synchronisierung nach dem erfolgreichen RC-Tag-Lauf; unveränderter Kandidat und alle Ausschlüsse dokumentiert, productionReady=false.",
+  "documentationMergedCommit": "755f754a9226e9a159ebd22e973e796e5a6a1a61",
+  "documentationSummary": "PR #670 aktualisiert STATUS, ROADMAP, Ubuntu-Installations- und E2E-Dokumentation auf den tatsächlich veröffentlichten RC v0.2.0-rc.1. Der RC bleibt unverändert auf db27ffd49965aea952e13826e0899960b4a5898a; Main ist danach 755f754a9226e9a159ebd22e973e796e5a6a1a61. productionReady=false, Countdown 84/100.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-immutable-rc",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
@@ -2386,8 +2387,8 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "d25bd9a595e772297e7ad607636f39226d4fa1c6",
-  "currentMainCommit": "d25bd9a595e772297e7ad607636f39226d4fa1c6",
+  "currentMainDocumentationCommit": "755f754a9226e9a159ebd22e973e796e5a6a1a61",
+  "currentMainCommit": "755f754a9226e9a159ebd22e973e796e5a6a1a61",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
