@@ -80,7 +80,10 @@ type Docker struct {
 }
 
 func NewDocker(socket, cluster string) *Docker {
-	tr := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+	// Docker API traffic is bound to the local Unix socket. Never inherit
+	// HTTP(S)_PROXY from the host environment: proxying this client could
+	// redirect privileged control-plane requests away from the socket.
+	tr := &http.Transport{Proxy: nil, DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "unix", socket)
 	}, MaxIdleConnsPerHost: 8, ResponseHeaderTimeout: 15 * time.Second}
 	return &Docker{Client: &http.Client{Transport: tr, Timeout: 4 * time.Minute}, ClusterID: cluster, SecretRoot: DefaultSecretRoot, RequireSecretTmpfs: true}
@@ -515,67 +518,3 @@ func (d *Docker) Owned(ctx context.Context) ([]string, error) {
 	ids := []string{}
 	for _, c := range out {
 		id := c.Labels[allocationLabel]
-		if c.Labels[clusterLabel] == d.ClusterID && model.ValidID(id) {
-			ids = append(ids, id)
-		}
-	}
-	return ids, nil
-}
-func (d *Docker) Load(ctx context.Context, path string) error {
-	v, e := d.version(ctx)
-	if e != nil {
-		return e
-	}
-	f, e := safefile.OpenRead(path)
-	if e != nil {
-		return e
-	}
-	defer f.Close()
-	r, e := http.NewRequestWithContext(ctx, "POST", "http://docker"+v+"/images/load?quiet=true", f)
-	if e != nil {
-		return e
-	}
-	r.Header.Set("Content-Type", "application/x-tar")
-	resp, e := d.Client.Do(r)
-	if e != nil {
-		return errors.New("DEMO_IMAGE_LOAD_FAILED")
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return errors.New("DEMO_IMAGE_LOAD_FAILED")
-	}
-	raw, e := readBounded(resp.Body, 1<<20)
-	if e != nil || consumeJSONStream(raw) != nil {
-		return errors.New("DEMO_IMAGE_LOAD_FAILED")
-	}
-	return nil
-}
-func (d *Docker) Logs(ctx context.Context, id string) ([]byte, error) {
-	if !model.ValidID(id) {
-		return nil, errors.New("ALLOCATION_ID_INVALID")
-	}
-	c, _, e := d.inspect(ctx, id)
-	if e != nil {
-		return nil, e
-	}
-	if !d.owned(c, id) {
-		return nil, errors.New("CONTAINER_OWNERSHIP_CONFLICT")
-	}
-	v, e := d.version(ctx)
-	if e != nil {
-		return nil, e
-	}
-	r, e := d.raw(ctx, "GET", v+"/containers/"+d.name(id)+"/logs?stdout=true&stderr=true&tail=100", nil)
-	if e != nil {
-		return nil, e
-	}
-	defer r.Body.Close()
-	if r.StatusCode != 200 {
-		return nil, errors.New("LOG_READ_FAILED")
-	}
-	data, e := readBounded(r.Body, 65536)
-	if e != nil {
-		return nil, errors.New("LOG_READ_FAILED")
-	}
-	return data, nil
-}
