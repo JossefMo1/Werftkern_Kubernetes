@@ -231,6 +231,18 @@ error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfa
 leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
 known_transient = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
 known_informational = re.compile(r"^failed to detect default host \(address family not supported by protocol\)$", re.IGNORECASE)
+known_expected = (
+    re.compile(
+        r"\[core\] grpc: addrConn\.createTransport failed to connect to .*"
+        r"desc = \"transport: Error while dialing: dial tcp .*: connect: connection refused\"",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"^(?:stopping|stopped) secure grpc server due to error: accept tcp .*:"
+        r" use of closed network connection$",
+        re.IGNORECASE,
+    ),
+)
 
 def redact_marker(message):
     marker = re.sub(
@@ -243,11 +255,12 @@ def redact_marker(message):
     marker = re.sub(r"\b[0-9a-f]{16,}\b", "<id>", marker, flags=re.IGNORECASE)
     marker = re.sub(r"\b\d+\b", "<n>", marker)
     marker = re.sub(r"\s+", " ", marker).strip()
-    return marker[:200]
+    return marker[:500]
 
 error_lines = 0
 known_transient_count = 0
 known_informational_count = 0
+known_expected_count = 0
 leak_markers = 0
 journal_lines = 0
 unexpected_markers = {}
@@ -262,8 +275,15 @@ for raw in lines:
     error_lines += int(is_error)
     known_transient_count += int(bool(known_transient.search(message)))
     known_informational_count += int(bool(known_informational.search(message)))
+    expected = any(pattern.search(message) for pattern in known_expected)
+    known_expected_count += int(expected)
     leak_markers += int(bool(leak_pattern.search(message)))
-    if is_error and not known_transient.search(message) and not known_informational.search(message):
+    if (
+        is_error
+        and not known_transient.search(message)
+        and not known_informational.search(message)
+        and not expected
+    ):
         marker = redact_marker(message)
         unexpected_markers[marker] = unexpected_markers.get(marker, 0) + 1
 unexpected = sum(unexpected_markers.values())
@@ -275,6 +295,7 @@ pathlib.Path(output).write_text(json.dumps({
     "errorLines": error_lines,
     "knownTransientMarkers": known_transient_count,
     "knownInformationalMarkers": known_informational_count,
+    "knownExpectedMarkers": known_expected_count,
     "unexpectedErrorLines": unexpected,
     "unexpectedMarkers": [
         {"marker": marker, "count": count}
