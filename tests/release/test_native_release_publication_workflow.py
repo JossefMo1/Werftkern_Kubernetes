@@ -37,8 +37,8 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
 
     def test_uploaded_assets_require_exact_sha256_digests(self):
         self.assertIn("declare -A expected_digest", self.text)
-        self.assertIn("sha256:\\$(sha256sum", self.text)
-        self.assertIn("test \$(jq 'length' <<<\"$assets\")", self.text)
+        self.assertIn("sha256:$(sha256sum", self.text)
+        self.assertIn("test \"$(jq 'length' <<<\"$assets\")\"", self.text)
         self.assertIn("(.digest // \"\") == $digest", self.text)
 
     def test_receipt_never_claims_production(self):
