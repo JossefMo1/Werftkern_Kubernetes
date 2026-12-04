@@ -25,6 +25,8 @@ class UpgradeRollbackContractTests(unittest.TestCase):
         self.assertIn("actions/download-artifact", workflow)
         self.assertIn("tests/e2e/ubuntu-upgrade-rollback.sh", workflow)
         self.assertIn("test \"$(find \"$PWD/target-artifacts\" -name '*.deb' -type f | wc -l)\" -eq 1", workflow)
+        self.assertIn("name: native-rc-package", workflow)
+        self.assertIn("target_release_version=\"0.2.0-rc.${GITHUB_REF_NAME##*.}\"", workflow)
         self.assertIn('productionReady":false', workflow)
 
     def test_harness_binds_source_packages_and_qualifies_both_directions(self):
@@ -45,6 +47,10 @@ class UpgradeRollbackContractTests(unittest.TestCase):
         self.assertIn("same-schema-v2-no-migration-required", content)
         self.assertIn("same-schema-explicit-only", content)
         self.assertIn('"stateSchemaAfterRollback"', content)
+        self.assertIn('WERFT_TARGET_RELEASE_VERSION', content)
+        self.assertIn('WERFT_TARGET_PACKAGE_VERSION', content)
+        self.assertIn('target_release_version', content)
+        self.assertIn('target_package_version', content)
         self.assertIn("python3 - \"$status_file\" <<'PY'", content)
         self.assertNotIn('<<\'PY"', content)
 

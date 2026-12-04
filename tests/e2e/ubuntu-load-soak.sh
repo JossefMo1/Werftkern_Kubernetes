@@ -65,6 +65,7 @@ trap - EXIT
 duration="${WERFT_LOAD_SOAK_SECONDS:-60}"
 interval="${WERFT_LOAD_SOAK_INTERVAL:-1}"
 max_rss_growth="${WERFT_MAX_RSS_GROWTH_KIB:-16384}"
+expected_runtime_version="${WERFT_EXPECTED_RUNTIME_VERSION:-0.2.0-dev.4}"
 [[ "$duration" =~ ^[1-9][0-9]*$ && "$duration" -le 300 ]] || {
   echo 'WERFT_LOAD_SOAK_SECONDS must be an integer from 1 to 300' >&2
   exit 66
@@ -75,6 +76,10 @@ max_rss_growth="${WERFT_MAX_RSS_GROWTH_KIB:-16384}"
 }
 [[ "$max_rss_growth" =~ ^[0-9]+$ && "$max_rss_growth" -le 131072 ]] || {
   echo 'WERFT_MAX_RSS_GROWTH_KIB must be an integer from 0 to 131072' >&2
+  exit 66
+}
+[[ "$expected_runtime_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9][a-z0-9.+-]*$ ]] || {
+  echo 'WERFT_EXPECTED_RUNTIME_VERSION must be a release version' >&2
   exit 66
 }
 
@@ -209,7 +214,7 @@ werft demo --replicas 2 --wait
 cluster="$(werft status --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["clusterId"])')"
 filter="org.werftkern.runtime.cluster=$cluster"
 werft status --json > "$private/status-warmup.json"
-werft health --all --json --expected-version 0.2.0-dev.4 > "$private/health-warmup.json"
+werft health --all --json --expected-version "$expected_runtime_version" > "$private/health-warmup.json"
 
 sample_resources() {
   local total_cpu=0
@@ -256,7 +261,7 @@ PY
       ready_samples=$((ready_samples + 1))
     fi
   fi
-  if ! werft health --all --json --expected-version 0.2.0-dev.4 > "$private/health-$samples.json" 2> "$private/health-$samples.err"; then
+  if ! werft health --all --json --expected-version "$expected_runtime_version" > "$private/health-$samples.json" 2> "$private/health-$samples.err"; then
     health_failures=$((health_failures + 1))
   fi
   mapfile -t endpoints < <(werft endpoints demo 2> "$private/endpoints-$samples.err" || true)
