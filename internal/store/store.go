@@ -68,6 +68,7 @@ func b64(b []byte) string { return base64.StdEncoding.EncodeToString(b) }
 func (e *Etcd) readRaw(ctx context.Context) ([]byte, int64, error) {
 	var out struct {
 		Kvs []struct {
+			Key         string `json:"key"`
 			Value       string `json:"value"`
 			ModRevision string `json:"mod_revision"`
 		} `json:"kvs"`
@@ -77,6 +78,9 @@ func (e *Etcd) readRaw(ctx context.Context) ([]byte, int64, error) {
 	}
 	if len(out.Kvs) != 1 {
 		return nil, 0, ErrUninitialized
+	}
+	if out.Kvs[0].Key != b64([]byte(e.Key)) {
+		return nil, 0, errors.New("STORE_KEY_MISMATCH")
 	}
 	b, err := base64.StdEncoding.DecodeString(out.Kvs[0].Value)
 	if err != nil {
@@ -131,8 +135,8 @@ func (e *Etcd) cas(ctx context.Context, s *model.State, revision int64) (bool, i
 		return false, 0, err
 	}
 	r, err := strconv.ParseInt(out.Header.Revision, 10, 64)
-	if err != nil {
-		return false, 0, err
+	if err != nil || r < 1 {
+		return false, 0, errors.New("STORE_REVISION_INVALID")
 	}
 	return out.Succeeded, r, nil
 }
