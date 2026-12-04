@@ -1,0 +1,157 @@
+name: Publish verified Native RC assets
+
+# This workflow is deliberately manual and append-only. It publishes only the
+# already signed artifacts produced by native-rc.yml for an existing prerelease.
+# It never creates tags, overwrites assets, or changes productionReady.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing Native RC tag, for example v0.2.0-rc.2"
+        required: true
+        type: string
+      acknowledge:
+        description: "Type PUBLISH_RC_ASSETS_ONLY to confirm non-production asset publication"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: werftkern-native-release-publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: inputs.acknowledge == 'PUBLISH_RC_ASSETS_ONLY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check out the exact candidate tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and validate the immutable RC identity
+        id: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]
+          test "$(git rev-parse --verify "refs/tags/$CANDIDATE_TAG^{commit}")" = "$(git rev-parse HEAD)"
+          test "$(git status --porcelain)" = ""
+          printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Install release-check dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3-yaml
+
+      - name: Locate the successful signed RC workflow artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="${{ steps.candidate.outputs.sha }}"
+          run_id="$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow native-rc.yml \
+            --limit 100 \
+            --json databaseId,headSha,headBranch,status,conclusion \
+            | jq -r --arg sha "$sha" --arg tag "$CANDIDATE_TAG" '
+                [ .[]
+                  | select(.headSha == $sha)
+                  | select(.headBranch == $tag)
+                  | select(.status == "completed" and .conclusion == "success")
+                ][0].databaseId // empty')"
+          test -n "$run_id"
+          rm -rf release-assets
+          mkdir -p release-assets
+          gh run download "$run_id" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "werftkern-native-rc-${CANDIDATE_TAG}-${sha}" \
+            --dir release-assets
+          test -s release-assets/native-candidate-identity.json
+          test -s release-assets/native-release-manifest.json
+          test -s release-assets/reproducible-build.json
+          test -s release-assets/SHA256SUMS
+          printf '%s\n' "$run_id" > release-assets/native-rc-workflow-run.txt
+
+      - name: Verify the exact tag, package digest, SBOM and attestations
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="${{ steps.candidate.outputs.sha }}"
+          package="$(find release-assets -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          sbom="release-assets/werftkern-native.spdx.json"
+          manifest="release-assets/native-release-manifest.json"
+          reproducible="release-assets/reproducible-build.json"
+          test -s "$package"
+          test -s "$sbom"
+          python3 scripts/check-native-rc-identity-contract.py \
+            --identity release-assets/native-candidate-identity.json \
+            --manifest "$manifest" \
+            --source-commit "$sha" \
+            --output release-assets/native-rc-identity-contract.json
+          python3 scripts/check-native-supply-chain-contract.py \
+            --package "$package" \
+            --sbom "$sbom" \
+            --manifest "$manifest" \
+            --source-commit "$sha" \
+            --reproducible-build "$reproducible" \
+            --output release-assets/native-supply-chain-contract.json
+          (
+            cd release-assets
+            sha256sum --check SHA256SUMS
+          )
+          test -s release-assets/attestations/build-provenance.sigstore.json
+          test -s release-assets/attestations/sbom.sigstore.json
+          test -s release-assets/attestations/release-set.sigstore.json
+          test -s release-assets/final-manifest-verification.json
+
+      - name: Require an empty existing prerelease and record the publication boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CANDIDATE_TAG")"
+          test "$(jq -r '.draft' <<<"$release")" = false
+          test "$(jq -r '.prerelease' <<<"$release")" = true
+          test "$(jq '.assets | length' <<<"$release")" = 0
+          python3 - "$CANDIDATE_TAG" "${{ steps.candidate.outputs.sha }}" > release-assets/native-release-publication.json <<'PY'
+          import json
+          import sys
+
+          tag, commit = sys.argv[1:]
+          print(json.dumps({
+              "schema": "werftkern/native-release-publication/v1",
+              "candidateTag": tag,
+              "sourceCommit": commit,
+              "assetsUploaded": False,
+              "productionReady": False,
+              "qualification": "release-asset-publication-only; not production evidence",
+              "boundary": "This receipt does not prove immutable release metadata, live gates, maintainer approval, or Go/No-Go.",
+          }, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload verified RC assets without overwrite
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' assets < <(find release-assets -type f -print0 | sort -z)
+          test "${#assets[@]}" -gt 0
+          gh release upload "$CANDIDATE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
+
+      - name: Verify every uploaded asset is present and non-empty
+        shell: bash
+        run: |
+          set -euo pipefail
+          assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CANDIDATE_TAG/assets?per_page=100")"
+          while IFS= read -r name; do
+            test -n "$name"
+            jq -e --arg name "$name" 'any(.[]; .name == $name and (.size | tonumber) > 0)' <<<"$assets" >/dev/null
+          done < <(find release-assets -type f -printf '%f\n' | sort -u)
+          printf '%s\n' "Assets uploaded for $CANDIDATE_TAG. productionReady remains false; no live gate was closed."
