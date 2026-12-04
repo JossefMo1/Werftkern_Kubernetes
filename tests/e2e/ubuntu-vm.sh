@@ -234,7 +234,7 @@ known_informational = re.compile(r"^failed to detect default host \(address fami
 known_expected = (
     re.compile(
         r"\[core\] grpc: addrConn\.createTransport failed to connect to .*"
-        r"desc = \"transport: Error while dialing: dial tcp .*: connect: connection refused\"",
+        r"desc = \"transport: Error while dialing:? ?dial tcp .*: connect: connection refused\"",
         re.IGNORECASE,
     ),
     re.compile(
