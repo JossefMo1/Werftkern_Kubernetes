@@ -231,11 +231,26 @@ error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfa
 leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
 known_transient = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
 known_informational = re.compile(r"^failed to detect default host \(address family not supported by protocol\)$", re.IGNORECASE)
+
+def redact_marker(message):
+    marker = re.sub(
+        r"(?i)\b(authorization|token|password|secret|credential)\b\s*[:=]\s*\S+",
+        r"\1=<redacted>",
+        message,
+    )
+    marker = re.sub(r"https?://\S+", "<url>", marker)
+    marker = re.sub(r"/[^\s]+", "<path>", marker)
+    marker = re.sub(r"\b[0-9a-f]{16,}\b", "<id>", marker, flags=re.IGNORECASE)
+    marker = re.sub(r"\b\d+\b", "<n>", marker)
+    marker = re.sub(r"\s+", " ", marker).strip()
+    return marker[:200]
+
 error_lines = 0
 known_transient_count = 0
 known_informational_count = 0
 leak_markers = 0
 journal_lines = 0
+unexpected_markers = {}
 for raw in lines:
     try:
         entry = json.loads(raw)
@@ -248,9 +263,11 @@ for raw in lines:
     known_transient_count += int(bool(known_transient.search(message)))
     known_informational_count += int(bool(known_informational.search(message)))
     leak_markers += int(bool(leak_pattern.search(message)))
-unexpected = max(0, error_lines - known_transient_count - known_informational_count)
-assert leak_markers == 0
-assert unexpected == 0
+    if is_error and not known_transient.search(message) and not known_informational.search(message):
+        marker = redact_marker(message)
+        unexpected_markers[marker] = unexpected_markers.get(marker, 0) + 1
+unexpected = sum(unexpected_markers.values())
+review = "passed" if unexpected == 0 and leak_markers == 0 else "failed"
 pathlib.Path(output).write_text(json.dumps({
     "suite": "real-ubuntu-single-host-error-journal",
     "capture": "passed",
@@ -259,11 +276,16 @@ pathlib.Path(output).write_text(json.dumps({
     "knownTransientMarkers": known_transient_count,
     "knownInformationalMarkers": known_informational_count,
     "unexpectedErrorLines": unexpected,
+    "unexpectedMarkers": [
+        {"marker": marker, "count": count}
+        for marker, count in sorted(unexpected_markers.items())
+    ],
     "leakMarkers": leak_markers,
-    "review": "passed",
+    "review": review,
     "productionReady": False,
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
 }, indent=2) + "\n")
+assert review == "passed", f"unexpected journal markers: {unexpected_markers}"
 PY
 stage=dashboard
 werft dashboard --listen 127.0.0.1:8787 > "$private/dashboard.log" 2>&1 &
