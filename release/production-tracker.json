@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T11:06:23Z",
+  "updatedAt": "2026-12-04T12:00:17.423Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -18,7 +18,8 @@
       "Main 04f962e8 enthält jetzt den taggebundenen Native-RC-Workflow für reproduzierbaren Paketbau, SPDX-SBOM und GitHub-OIDC-Attestierungen. Da v0.2.0-rc.1 noch nicht existiert und der Workflow noch nicht auf einem Tag gelaufen ist, schließt diese Pipeline-Vorbereitung kein RC- oder Production-Gate.",
       "Der einmalige autorisierte Versuch, v0.2.0-rc.1 exakt auf Main 9659f0c9 zu taggen, scheiterte an fehlenden GitHub-Anmeldedaten der verfügbaren Schreibverbindung. Es wurde kein Tag und kein Ersatz-Branch erstellt; dieser Berechtigungsversuch wird nicht wiederholt.",
       "PR #660 korrigiert die RC-Live-Gates: Bei einem positiven v0.2.0-rc.N-Tag verwenden real-vm, Upgrade/Rollback und Load/Soak ausschließlich das im selben Tag-Lauf gebaute native-rc-package und prüfen Tag, Debian-Version, BUILD-INFO und Quell-Commit. Die PR-Checks 47294032349, 47294032153 und 47294032218 bestanden; kein Production-Gate wurde geschlossen.",
-      "PR #661 synchronisierte Tracker und Status auf den Merge-Commit db27ffd4. Die PR-Checks 47295705407, 47295705245 und 47295705222 bestanden; privilegierte Live-Jobs wurden planmäßig übersprungen."
+      "PR #661 synchronisierte Tracker und Status auf den Merge-Commit db27ffd4. Die PR-Checks 47295705407, 47295705245 und 47295705222 bestanden; privilegierte Live-Jobs wurden planmäßig übersprungen.",
+      "PR #667 (Merge c3ad3e623edb314cd6d17ae65d65443bd072b58c) deaktiviert die ambienten HTTP(S)_PROXY-Einstellungen für privilegierte mTLS-Control-Plane-Aufrufe; Native-, Kubernetes- und Source/Privacy-PR-/Post-Merge-Checks (47329145634, 47329145288, 47329145725, 47329583590, 47329583615, 47329583572) bestanden. Dies ist Security-/Runtime-Preflight und schließt kein RC- oder Production-Gate."
     ],
     "blockingGates": [
       "immutable-release-candidate-and-reproducible-artifacts",
@@ -43,13 +44,13 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 88–90 bleiben offen. Der tatsächliche Main-Stand ist 8ddcb3e2; PR #664 (bc3d967d) pinnt den privilegierten Docker-API-Transport fail-closed auf den lokalen Unix-Socket, PR #665 synchronisiert die Dokumentation. Diese Änderungen sind nicht RC-Evidence. Der unveränderte RC-Kandidat bleibt db27ffd4, v0.2.0-rc.1 existiert weiterhin nicht.",
+    "summary": "Gate 88–90 bleiben offen. Der tatsächliche Main-Stand ist c3ad3e62; PR #667 isoliert den mTLS-Control-Plane-Client vom ambienten HTTP(S)_PROXY und ist als Security-/Runtime-Preflight geprüft. Diese Änderung ist nicht RC-Evidence. Der unveränderte RC-Kandidat bleibt db27ffd4, v0.2.0-rc.1 existiert weiterhin nicht.",
     "blockers": [
       "Der geplante Kandidat v0.2.0-rc.1 ist noch nicht getaggt; deshalb fehlen der tatsächliche Release-Candidate-Build, Manifest und Checksums.",
       "Tag-Erstellung wurde einmalig versucht und von der verfügbaren Schreibverbindung wegen fehlender GitHub-Anmeldedaten abgelehnt; kein Tag und kein Ersatz-Branch wurde angelegt.",
       "Der Workflow ist vorhanden, aber RC-spezifische SBOM-, Signatur- und Provenienz-Evidence fehlt bis zu einem erfolgreichen Tag-Lauf.",
       "Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go fehlen.",
-      "PR #664 ist nach dem RC-Freeze auf Main gemergt; seine Security-Härtung darf nicht rückwirkend als RC-Evidence gezählt werden."
+      "PR #667 ist nach dem RC-Freeze auf Main gemergt; die Control-Plane-Proxy-Härtung darf nicht rückwirkend als RC-Evidence gezählt werden."
     ],
     "successCriteria": [
       "Jede offene Stufe wird auf exakt demselben unveränderten Kandidaten mit übereinstimmendem sourceCommit, Paketdigest und maschinenlesbarer Evidence geschlossen.",
@@ -2230,12 +2231,13 @@
   "codeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665",
-  "summary": "Main 8ddcb3e2 enthält den Dokumentations-/Tracker-Sync aus PR #665 sowie die vorherige Security-Härtung aus PR #664 (bc3d967d). Der eingefrorene RC-Kandidat bleibt db27ffd4; PR-/Post-Merge-Checks sind erfolgreich, v0.2.0-rc.1 existiert nicht, Countdown 64/100 und productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665",
+  "summary": "Main c3ad3e62 enthält PR #667 zur Isolierung des mTLS-Control-Plane-Clients von ambienten HTTP(S)_PROXY-Einstellungen; PR- und Post-Merge-Checks bestanden. Der eingefrorene RC-Kandidat bleibt db27ffd4; v0.2.0-rc.1 existiert nicht, Countdown 64/100 und productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/664",
-    "mergeCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667",
+    "mergeCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
     "previousPullRequests": [
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/664",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/663",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/657",
@@ -2244,17 +2246,17 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641"
     ],
-    "summary": "PR #664 pinnt den privilegierten Docker-API-Transport mit Proxy: nil an den lokalen Unix-Socket und schützt dies durch einen Regressionstest. Die PR- und Post-Merge-Checks bestanden; dies ist Security-/Runtime-Preflight und keine RC- oder Production-Evidence.",
+    "summary": "PR #667 pinnt den mTLS-Control-Plane-Client mit Proxy: nil gegen ambienten HTTP(S)_PROXY und schützt dies durch einen Regressionstest. PR- und Post-Merge-Checks bestanden; dies ist Security-/Runtime-Preflight und keine RC- oder Production-Evidence.",
     "liveGateStatus": "passed-automated-security-hardening-preflight-only-no-immutable-rc-run",
-    "currentMainCommit": "8ddcb3e21bfade18685f1be392f98af5492bd0f1",
-    "sourceHardeningCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4",
+    "currentMainCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
+    "sourceHardeningCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
     "automatedChecks": {
-      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319822956",
-      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319823089",
-      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319822975",
-      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325392",
-      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325428",
-      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325390"
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329145634",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329145288",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329145725",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329583590",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329583615",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329583572"
     },
     "contract": {
       "schema": "werftkern/native-candidate-identity-contract/v1",
@@ -2272,7 +2274,7 @@
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665"
   },
   "documentationMergedCommit": "8ddcb3e21bfade18685f1be392f98af5492bd0f1",
-  "documentationSummary": "PR #665 synchronisierte Tracker, STATUS und ROADMAP mit dem tatsächlichen Main-Merge 8ddcb3e2 und dokumentiert PR #664 als post-freeze Security-/Runtime-Härtung. Der unveränderte RC-Kandidat bleibt db27ffd4; kein Production-Gate wurde geschlossen.",
+  "documentationSummary": "PR #667 wurde nach dem Dokumentations-Sync als unabhängige Control-Plane-Security-Härtung gemergt. Die mTLS-Client-Transportgrenze ist jetzt durch Proxy: nil und einen Regressionstest abgesichert; die Änderung ist nicht RC-Evidence.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-tag-bound-native-rc-pipeline-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2456,5 +2458,12 @@
     }
   },
   "currentMainDocumentationCommit": "8ddcb3e21bfade18685f1be392f98af5492bd0f1",
-  "currentMainCommit": "8ddcb3e21bfade18685f1be392f98af5492bd0f1"
+  "currentMainCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
+  "lastTechnicalMerges": [
+    {
+      "pullRequest": 667,
+      "mergeCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
+      "summary": "mTLS-Control-Plane-Client erbt keine ambienten HTTP(S)_PROXY-Einstellungen mehr; Regressionstest und Security-Contract sichern die Transportgrenze. PR- und Post-Merge-Checks erfolgreich, kein RC-Gate geschlossen."
+    }
+  ]
 }
