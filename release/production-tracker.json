@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T21:02:23Z",
+  "updatedAt": "2026-12-04T21:19:23Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2454,6 +2454,11 @@
       "pullRequest": 688,
       "mergeCommit": "f1bf46d37c944dc9124f2d52021cbfc7a8fee737",
       "summary": "Release-Dokumentation beschreibt den manuellen append-only RC-Asset-Publikationspfad und korrigiert die RC-Digest-Markdown-Grenze; keine RC-/Production-Gate-Schließung."
+    },
+    {
+      "pullRequest": 690,
+      "mergeCommit": "0c738cba870f6af898f8665fe47a4210d87b1475",
+      "summary": "Manueller append-only Native-RC-Publikationspfad prüft nach Upload exakte Asset-Anzahl, eindeutige Basenames und GitHub-API-SHA-256-Digests gegen lokale SHA256SUMS; kein RC-/Production-Gate geschlossen."
     }
   ],
   "releaseCandidate": {
@@ -2630,8 +2635,8 @@
     "note": "Privilegierte VM-, Upgrade-, Load-/Soak- und PITR-Jobs im PR-Kontext wurden planmäßig übersprungen; keine RC-Evidence."
   },
   "latestPublicationGuard": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/686",
-    "mergeCommit": "0260c632b140b2123d70c381e0705660dfcc2906",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/690",
+    "mergeCommit": "0c738cba870f6af898f8665fe47a4210d87b1475",
     "qualification": "release-asset-publication-only; not production evidence",
     "productionReady": false,
     "trigger": "workflow_dispatch only",
@@ -2641,7 +2646,9 @@
       "successful native-rc.yml artifact",
       "identity and supply-chain contracts",
       "SHA256SUMS and retained attestations",
-      "existing empty prerelease"
+      "existing empty prerelease",
+      "exact GitHub Release API asset count and unique basenames",
+      "GitHub Release API digest matches local SHA-256 for every uploaded asset"
     ],
     "note": "The workflow never creates tags, never changes productionReady, and does not close live gates."
   }
