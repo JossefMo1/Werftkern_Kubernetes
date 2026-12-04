@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T20:00:13.786Z",
+  "updatedAt": "2026-12-04T21:02:23Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -31,7 +31,8 @@
       "PR #676 (Merge b61034e602a0508903b2806684443351c2eee717) synchronisiert den E2E-Handoff mit Main 9148cd9 und dokumentiert, dass die neuen negativen Evidence-Dateien nur künftige Kandidaten qualifizieren; der unveränderte RC1 bleibt unqualifiziert.",
       "PR #677 (Merge 8866ad1dd207cc83f8a4324f16f207b373a9dd16) schreibt bei fail-closed Journal-Prüfung redigierte Marker-Evidence; Main-Lauf 47375488124 zeigte drei echte gRPC-Lifecycle-Marker und scheiterte deshalb korrekt, ohne RC1 zu verändern.",
       "PR #678 (Merge 1078e260caa58984c5d409a51f62a0d77924ea0d) erlaubt ausschließlich die zwei beobachteten gRPC-Shutdown-Formate; alle anderen Marker bleiben unerwartet.",
-      "PR #679 (Merge 08ad4c81139e6dca1fb9d142b23f0979c201ce16) akzeptiert zusätzlich die tatsächlich beobachtete optionale Schreibweise `dialing dial tcp`. Main-Lauf 47377220899 erzeugte echte Ubuntu-Evidence mit knownExpectedMarkers=3, unexpectedErrorLines=0, leakMarkers=0 und invalid-state stateUnchanged=true. Diese Evidence ist unqualified-lab-mechanics-only und kein RC-/Production-Gate; Punkte 57–58 sowie 91–100 bleiben offen."
+      "PR #679 (Merge 08ad4c81139e6dca1fb9d142b23f0979c201ce16) akzeptiert zusätzlich die tatsächlich beobachtete optionale Schreibweise `dialing dial tcp`. Main-Lauf 47377220899 erzeugte echte Ubuntu-Evidence mit knownExpectedMarkers=3, unexpectedErrorLines=0, leakMarkers=0 und invalid-state stateUnchanged=true. Diese Evidence ist unqualified-lab-mechanics-only und kein RC-/Production-Gate; Punkte 57–58 sowie 91–100 bleiben offen.",
+      "PR #688 (Merge f1bf46d37c944dc9124f2d52021cbfc7a8fee737) synchronisierte STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE mit dem manuellen append-only Native-RC-Asset-Publikationspfad. Die Post-Merge-Prüfungen Native 47424075755, Kubernetes/Contracts 47424075744, Source/Privacy 47424075865 und private Alpha 47424163276/47424175447 bestanden; privilegierte Live-Jobs wurden planmäßig übersprungen. Keine Gate-, Countdown- oder productionReady-Änderung."
     ],
     "blockingGates": [
       "same-commit evidence consolidation and installation/troubleshooting documentation",
@@ -2411,7 +2412,7 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "12ceb321bde61db20ec45403289870cf153580d6",
+  "currentMainDocumentationCommit": "f1bf46d37c944dc9124f2d52021cbfc7a8fee737",
   "currentMainCommit": "08ad4c81139e6dca1fb9d142b23f0979c201ce16",
   "lastTechnicalMerges": [
     {
@@ -2448,6 +2449,11 @@
       "pullRequest": 686,
       "mergeCommit": "0260c632b140b2123d70c381e0705660dfcc2906",
       "summary": "Manueller append-only Native-RC-Publikationspfad bindet Tag, signierten RC-Workflow, Paket-/SBOM-Digests und Attestierungen; vorhandene Releases müssen leer sein. Kein RC-/Production-Gate geschlossen."
+    },
+    {
+      "pullRequest": 688,
+      "mergeCommit": "f1bf46d37c944dc9124f2d52021cbfc7a8fee737",
+      "summary": "Release-Dokumentation beschreibt den manuellen append-only RC-Asset-Publikationspfad und korrigiert die RC-Digest-Markdown-Grenze; keine RC-/Production-Gate-Schließung."
     }
   ],
   "releaseCandidate": {
@@ -2609,7 +2615,7 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/681",
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/688",
   "latestToolingFix": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
     "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
