@@ -88,7 +88,9 @@ class NativeRcEvidenceConsolidationTests(unittest.TestCase):
 
     def test_same_commit_bundle_passes_but_never_claims_production(self):
         with tempfile.TemporaryDirectory() as directory:
-            report = self.run_check(Path(directory))
+            root = Path(directory)
+            write_fixture(root)
+            report = self.run_check(root)
             self.assertEqual(report["status"], "passed", report["blockers"])
             self.assertFalse(report["productionReady"])
             self.assertEqual(report["checks"]["sameCommitLiveBinding"], "passed")
