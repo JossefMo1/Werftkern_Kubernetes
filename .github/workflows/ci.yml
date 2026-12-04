@@ -254,6 +254,45 @@ jobs:
         if: env.WERFT_COMPAT_BASE_AVAILABLE == 'false'
         run: |
           python3 -c 'import json; d=json.load(open("evidence/agent-compat-status.json")); assert d["status"] == "BLOCKED" and d["previousAgentCompatibilityVerified"] is False and d["productionReady"] is False'
+      - name: Build the exact RC package for tag-triggered live gates
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v0.2.0-rc.')
+        env:
+          WERFT_NATIVE_RC_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
+          rm -rf "$RUNNER_TEMP/werftkern-dev4-dist" rc-artifacts build dist
+          SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          cp -a dist "$RUNNER_TEMP/werftkern-dev4-dist"
+          rm -rf build dist
+          SOURCE_DATE_EPOCH="$epoch" bash scripts/build-deb.sh
+          package="$(find dist -maxdepth 1 -type f -name 'werftkern_*~rc*_amd64.deb' -print -quit)"
+          test -s "$package"
+          expected_package_version="0.2.0~rc${GITHUB_REF_NAME##*.}"
+          test "$(dpkg-deb -f "$package" Version)" = "$expected_package_version"
+          python3 - "$package" "$GITHUB_SHA" "$GITHUB_REF_NAME" <<'PY'
+          import json
+          import pathlib
+          import subprocess
+          import sys
+
+          package, commit, tag = sys.argv[1:]
+          root = pathlib.Path(subprocess.check_output(["mktemp", "-d"], text=True).strip())
+          try:
+              subprocess.run(["dpkg-deb", "--extract", package, str(root)], check=True)
+              info = json.loads((root / "usr/share/werftkern/BUILD-INFO.json").read_text())
+          finally:
+              import shutil
+              shutil.rmtree(root, ignore_errors=True)
+          assert info["commit"] == commit
+          assert info["candidateTag"] == tag
+          assert info["releaseCandidate"] is True
+          assert info["qualified"] is False and info["signed"] is False
+          PY
+          mkdir -p rc-artifacts
+          cp "$package" rc-artifacts/
+          rm -rf build dist
+          cp -a "$RUNNER_TEMP/werftkern-dev4-dist" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # verified release reference, 2026-09-27.0.2
         with:
           name: experimental-source-validation-and-deb
@@ -271,6 +310,12 @@ jobs:
         with:
           name: upgrade-lab-current-source-baseline
           path: evidence/upgrade-lab/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v0.2.0-rc.')
+        with:
+          name: native-rc-package
+          path: rc-artifacts/
           if-no-files-found: error
   real-etcd:
     runs-on: ubuntu-24.04
@@ -319,12 +364,25 @@ jobs:
         with:
           name: experimental-source-validation-and-deb
           path: artifacts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: startsWith(github.ref, 'refs/tags/v0.2.0-rc.')
+        with:
+          name: native-rc-package
+          path: rc-artifacts
       - name: Explicit disposable-runner package qualification
         run: |
           set -euo pipefail
-          package="$(find "$PWD/artifacts" -name '*.deb' -print -quit)"
-          test -n "$package"
-          test "$(find "$PWD/artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+          if [[ "$GITHUB_REF_NAME" =~ ^v0\.2\.0-rc\.[1-9][0-9]*$ ]]; then
+            package="$(find "$PWD/rc-artifacts" -name 'werftkern_*~rc*_amd64.deb' -type f -print -quit)"
+            test -n "$package"
+            test "$(find "$PWD/rc-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+            expected_package_version="0.2.0~rc${GITHUB_REF_NAME##*.}"
+            test "$(dpkg-deb -f "$package" Version)" = "$expected_package_version"
+          else
+            package="$(find "$PWD/artifacts" -name '*.deb' -type f -print -quit)"
+            test -n "$package"
+            test "$(find "$PWD/artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+          fi
           mkdir -p vm-evidence
           package_sha256="$(sha256sum "$package" | awk '{print $1}')"
           printf '%s\n' "{\"sourceCommit\":\"$GITHUB_SHA\",\"workflowRunId\":\"$GITHUB_RUN_ID\",\"workflow\":\"$GITHUB_WORKFLOW\",\"packageName\":\"$(basename "$package")\",\"packageSha256\":\"$package_sha256\"}" > vm-evidence/candidate-package.json
@@ -367,6 +425,7 @@ jobs:
     if: >-
       needs.test.result == 'success' &&
       ((github.event_name == 'workflow_dispatch' && inputs.run_real_upgrade_rollback) ||
+       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v0.2.0-rc.')) ||
        (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
         contains(github.event.head_commit.message, '[run-real-upgrade-rollback]')))
     runs-on: ubuntu-24.04
@@ -386,18 +445,32 @@ jobs:
         with:
           name: upgrade-lab-current-source-baseline
           path: baseline-artifacts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: startsWith(github.ref, 'refs/tags/v0.2.0-rc.')
+        with:
+          name: native-rc-package
+          path: rc-artifacts
       - name: Execute signed upgrade and rollback on disposable Ubuntu
         run: |
           set -euo pipefail
           baseline="$(find "$PWD/baseline-artifacts" -name '*.deb' -type f -print -quit)"
           baseline_metadata="$(find "$PWD/baseline-artifacts" -name 'upgrade-lab-baseline.json' -type f -print -quit)"
-          target="$(find "$PWD/target-artifacts" -name '*.deb' -type f -print -quit)"
+          if [[ "$GITHUB_REF_NAME" =~ ^v0\.2\.0-rc\.[1-9][0-9]*$ ]]; then
+            target="$(find "$PWD/rc-artifacts" -name 'werftkern_*~rc*_amd64.deb' -type f -print -quit)"
+            target_release_version="0.2.0-rc.${GITHUB_REF_NAME##*.}"
+            target_package_version="0.2.0~rc${GITHUB_REF_NAME##*.}"
+            test "$(find "$PWD/rc-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+          else
+            target="$(find "$PWD/target-artifacts" -name '*.deb' -type f -print -quit)"
+            target_release_version="0.2.0-dev.4"
+            target_package_version="0.2.0~dev4"
+            test "$(find "$PWD/target-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+          fi
           test -n "$baseline" && test -n "$baseline_metadata" && test -n "$target"
           test "$(find "$PWD/baseline-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
           test "$(find "$PWD/baseline-artifacts" -name 'upgrade-lab-baseline.json' -type f | wc -l)" -eq 1
-          test "$(find "$PWD/target-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
           test "$(dpkg-deb -f "$baseline" Version)" = "0.2.0~dev3"
-          test "$(dpkg-deb -f "$target" Version)" = "0.2.0~dev4"
+          test "$(dpkg-deb -f "$target" Version)" = "$target_package_version"
           python3 - "$baseline_metadata" "$baseline" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_EVENT_NAME" "$GITHUB_WORKFLOW" "$GITHUB_RUN_ID" <<'PY'
           import hashlib
           import json
@@ -421,7 +494,7 @@ jobs:
           assert metadata["provenanceStatus"] == "ci-context-only; not signed provenance"
           assert metadata["qualification"] == "unqualified-lab-mechanics-only; not production evidence"
           PY
-          sudo env WERFT_DISPOSABLE_VM=1             WERFT_CANDIDATE_COMMIT="$GITHUB_SHA"             WERFT_CANDIDATE_RUN_ID="$GITHUB_RUN_ID"             WERFT_CANDIDATE_WORKFLOW="$GITHUB_WORKFLOW"             WERFT_EVIDENCE_DIR=/var/tmp/werftkern-upgrade-rollback             bash tests/e2e/ubuntu-upgrade-rollback.sh "$baseline" "$target"
+          sudo env WERFT_DISPOSABLE_VM=1             WERFT_CANDIDATE_COMMIT="$GITHUB_SHA"             WERFT_CANDIDATE_RUN_ID="$GITHUB_RUN_ID"             WERFT_CANDIDATE_WORKFLOW="$GITHUB_WORKFLOW"             WERFT_TARGET_RELEASE_VERSION="$target_release_version"             WERFT_TARGET_PACKAGE_VERSION="$target_package_version"             WERFT_EVIDENCE_DIR=/var/tmp/werftkern-upgrade-rollback             bash tests/e2e/ubuntu-upgrade-rollback.sh "$baseline" "$target"
       - name: Export non-secret upgrade evidence
         if: always()
         run: |
@@ -443,6 +516,7 @@ jobs:
     if: >-
       needs.test.result == 'success' &&
       ((github.event_name == 'workflow_dispatch' && inputs.run_real_load_soak) ||
+       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v0.2.0-rc.')) ||
        (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
         contains(github.event.head_commit.message, '[run-real-load-soak]')))
     runs-on: ubuntu-24.04
@@ -458,16 +532,30 @@ jobs:
         with:
           name: experimental-source-validation-and-deb
           path: target-artifacts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: startsWith(github.ref, 'refs/tags/v0.2.0-rc.')
+        with:
+          name: native-rc-package
+          path: rc-artifacts
       - name: Execute bounded load and soak on disposable Ubuntu
         run: |
           set -euo pipefail
-          package="$(find "$PWD/target-artifacts" -name '*.deb' -type f -print -quit)"
+          if [[ "$GITHUB_REF_NAME" =~ ^v0\.2\.0-rc\.[1-9][0-9]*$ ]]; then
+            package="$(find "$PWD/rc-artifacts" -name 'werftkern_*~rc*_amd64.deb' -type f -print -quit)"
+            expected_runtime_version="0.2.0-rc.${GITHUB_REF_NAME##*.}"
+            test "$(find "$PWD/rc-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+            test "$(dpkg-deb -f "$package" Version)" = "0.2.0~rc${GITHUB_REF_NAME##*.}"
+          else
+            package="$(find "$PWD/target-artifacts" -name '*.deb' -type f -print -quit)"
+            expected_runtime_version="0.2.0-dev.4"
+            test "$(find "$PWD/target-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
+          fi
           test -n "$package"
-          test "$(find "$PWD/target-artifacts" -name '*.deb' -type f | wc -l)" -eq 1
           sudo env WERFT_DISPOSABLE_VM=1 \
             WERFT_CANDIDATE_COMMIT="$GITHUB_SHA" \
             WERFT_CANDIDATE_RUN_ID="$GITHUB_RUN_ID" \
             WERFT_CANDIDATE_WORKFLOW="$GITHUB_WORKFLOW" \
+            WERFT_EXPECTED_RUNTIME_VERSION="$expected_runtime_version" \
             WERFT_EVIDENCE_DIR=/var/tmp/werftkern-load-soak \
             WERFT_LOAD_SOAK_SECONDS=60 \
             WERFT_LOAD_SOAK_INTERVAL=1 \

@@ -34,6 +34,24 @@ class RealVmTriggerContractTests(unittest.TestCase):
         )
         self.assertIn(marker_guard, workflow)
 
+    def test_rc_tag_uses_a_tag_built_package_for_every_live_gate(self):
+        workflow = CI_WORKFLOW.read_text(encoding="utf-8")
+        for value in (
+            "Build the exact RC package for tag-triggered live gates",
+            "WERFT_NATIVE_RC_TAG: ${{ github.ref_name }}",
+            "name: native-rc-package",
+            "path: rc-artifacts",
+            "find \"$PWD/rc-artifacts\" -name 'werftkern_*~rc*_amd64.deb'",
+            "WERFT_TARGET_RELEASE_VERSION=\"$target_release_version\"",
+            "WERFT_TARGET_PACKAGE_VERSION=\"$target_package_version\"",
+            "WERFT_EXPECTED_RUNTIME_VERSION=\"$expected_runtime_version\"",
+        ):
+            self.assertIn(value, workflow)
+        for job in ("real-vm:", "real-upgrade-rollback:", "real-load-soak:"):
+            start = workflow.index(job)
+            section = workflow[start:]
+            self.assertIn("startsWith(github.ref, 'refs/tags/v0.2.0-rc.')", section)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -33,7 +33,7 @@ Der maschinenlesbare Handoff steht in release/production-tracker.json. Jeder Lau
 
 ## Native-Single-Host-Lauf
 
-Die bestehende ci.yml besitzt den manuellen Parameter `run_real_vm_e2e`. Für den exakten Kandidaten kann der Lauf weiterhin mit `run_real_vm_e2e=true` gestartet werden. Zusätzlich akzeptiert die Workflow-Grenze einen ausdrücklich markierten Merge-Push des unveränderten Kandidaten auf `main`, wenn die Commit-Nachricht `[run-real-vm-e2e]` enthält. Dieser einmalige Marker ist ein Connector-kompatibler Ausführungsweg, wenn Tag-Erstellung und Workflow-Dispatch nicht verfügbar sind; gewöhnliche Main-Pushes starten den privilegierten Job nicht. Der Marker ist nur ein Trigger und schließt kein Gate: Commit-, Paket-Digest-, Evidence-, Backup/Restore-, Upgrade/Rollback-, Load/Soak- und Signaturprüfung bleiben verpflichtend. Zusätzlich läuft der reale etcd-Test auf einem ephemeren Ubuntu-Runner.
+Die bestehende ci.yml besitzt den manuellen Parameter `run_real_vm_e2e`. Für den exakten Kandidaten kann der Lauf weiterhin mit `run_real_vm_e2e=true` gestartet werden. Ein positiver, unveränderter Tag `v0.2.0-rc.N` startet zusätzlich automatisch die reale VM-, Upgrade/Rollback- und Load/Soak-Prüfung. Diese drei Jobs verwenden dabei ausschließlich das im selben Tag-Lauf aus dem Tag-Checkout gebaute `native-rc-package`; die Debian-Version und BUILD-INFO müssen den Tag und den Quell-Commit exakt bestätigen. Dadurch kann keine alte `dev4`-Paket-Evidence versehentlich als RC-Nachweis erscheinen. Zusätzlich akzeptiert die Workflow-Grenze einen ausdrücklich markierten Merge-Push des unveränderten Kandidaten auf `main`, wenn die Commit-Nachricht `[run-real-vm-e2e]` enthält. Dieser einmalige Marker ist ein Connector-kompatibler Ausführungsweg, wenn Tag-Erstellung und Workflow-Dispatch nicht verfügbar sind; gewöhnliche Main-Pushes starten den privilegierten Job nicht. Tag und Marker sind nur Trigger und schließen kein Gate: Commit-, Paket-Digest-, Evidence-, Backup/Restore-, Upgrade/Rollback-, Load/Soak- und Signaturprüfung bleiben verpflichtend. Zusätzlich läuft der reale etcd-Test auf einem ephemeren Ubuntu-Runner.
 
 Der E2E-N01-Nachweis muss mindestens enthalten:
 
@@ -73,7 +73,7 @@ Maintainer-Prüfung und Go-/No-Go bleiben ebenfalls offen.
 - Der Harness installiert Baseline und Ziel, führt `upgrade apply`/ `upgrade finish` aus, prüft Workload- und Dienstzustand und führt danach den expliziten Rollback mit anschließendem Finish durch.
 - Die veröffentlichte Ergebnisdatei ist redigiert und trägt immer `productionReady=false`; sie ist Laborqualifikation und ersetzt weder immutable RC noch Migration/API-, Load-/Soak-, SBOM-, Provenienz- oder Maintainer-Nachweis.
 
-Der Workflow läuft nur nach `workflow_dispatch` mit `run_real_upgrade_rollback=true` oder nach genau einem Main-Push mit `[run-real-upgrade-rollback]`. Die bisherige Live-Evidence eines älteren Commits darf für den geänderten Kandidaten nicht wiederverwendet werden.
+Der Workflow läuft nach `workflow_dispatch` mit `run_real_upgrade_rollback=true`, nach einem positiven `v0.2.0-rc.N`-Tag oder nach genau einem Main-Push mit `[run-real-upgrade-rollback]`. Bei einem RC-Tag werden Zielversion und Debian-Version aus der Tagnummer abgeleitet und an den Harness weitergegeben; die bisherige Live-Evidence eines älteren Commits darf für den geänderten Kandidaten nicht wiederverwendet werden.
 
 ## Abschluss
 

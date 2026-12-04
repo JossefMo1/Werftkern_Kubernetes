@@ -43,6 +43,16 @@ for package in "$baseline_arg" "$target_arg"; do
     exit 66
   }
 done
+target_release_version="${WERFT_TARGET_RELEASE_VERSION:-0.2.0-dev.4}"
+target_package_version="${WERFT_TARGET_PACKAGE_VERSION:-0.2.0~dev4}"
+[[ "$target_release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9][a-z0-9.+-]*$ ]] || {
+  echo "WERFT_TARGET_RELEASE_VERSION must be a release version" >&2
+  exit 66
+}
+[[ "$target_package_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+~[a-z0-9][a-z0-9.+~-]*$ ]] || {
+  echo "WERFT_TARGET_PACKAGE_VERSION must be a Debian package version" >&2
+  exit 66
+}
 out="${WERFT_EVIDENCE_DIR:-/var/tmp/werftkern-upgrade-rollback}"
 private="$(mktemp -d /root/werftkern-upgrade-rollback-private.XXXXXX)"
 chmod 0700 "$private"
@@ -150,7 +160,7 @@ PY
   rm -rf "$metadata"
 }
 validate_package "$baseline_arg" "0.2.0-dev.3" "0.2.0~dev3"
-validate_package "$target_arg" "0.2.0-dev.4" "0.2.0~dev4"
+validate_package "$target_arg" "$target_release_version" "$target_package_version"
 
 make_envelope() {
   package="$1"
@@ -244,13 +254,13 @@ assert_health "0.2.0-dev.3" baseline
 export STATE_SCHEMA_BEFORE API_COMPATIBILITY="passed" MIGRATION_STATUS="same-schema-v2-no-migration-required" DOWNGRADE_BOUNDARY="same-schema-explicit-only"
 
 stage=forward-upgrade
-make_envelope "$target_arg" "0.2.0-dev.4" "0.2.0~dev4" "0.2.0~dev3" "$private/target"
+make_envelope "$target_arg" "$target_release_version" "$target_package_version" "0.2.0~dev3" "$private/target"
 target_json="$(werft-ops upgrade apply \
   --package "$target_arg" \
   --manifest "$private/target.manifest" \
   --signature "$private/target.sig" \
   --public-key "$private/target.pub" \
-  --confirm-version "0.2.0-dev.4")"
+  --confirm-version "$target_release_version")"
 printf '%s\n' "$target_json" > "$private/target-apply.json"
 operation="$(python3 - "$private/target-apply.json" <<'PY'
 import json, sys
@@ -272,18 +282,18 @@ import json, sys
 assert json.load(open(sys.argv[1]))["phase"] == "completed-runtime-verified"
 PY
 target_version="$(werft version | head -n 1)"
-[[ "$target_version" == "Werftkern 0.2.0-dev.4" ]]
+[[ "$target_version" == "Werftkern $target_release_version" ]]
 export TARGET_VERSION="$target_version"
 assert_ready 2
 STATE_SCHEMA_AFTER_UPGRADE="$(assert_schema upgraded)"
-assert_health "0.2.0-dev.4" upgraded
+assert_health "$target_release_version" upgraded
 export STATE_SCHEMA_AFTER_UPGRADE
 systemctl is-active --quiet werftkern-control.service
 systemctl is-active --quiet werftkern-agent.service
 export FORWARD_PHASE="completed-runtime-verified"
 
 stage=rollback
-make_envelope "$baseline_arg" "0.2.0-dev.3" "0.2.0~dev3" "0.2.0~dev4" "$private/baseline"
+make_envelope "$baseline_arg" "0.2.0-dev.3" "0.2.0~dev3" "$target_package_version" "$private/baseline"
 werft-ops upgrade rollback \
   --journal "$journal_path" \
   --package "$baseline_arg" \

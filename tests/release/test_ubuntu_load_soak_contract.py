@@ -26,6 +26,7 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
         content = HARNESS.read_text()
         for value in (
             'WERFT_LOAD_SOAK_SECONDS',
+            'WERFT_EXPECTED_RUNTIME_VERSION',
             'le 300',
             'samples < min_samples',
             'werft status --json',
@@ -70,6 +71,9 @@ class UbuntuLoadSoakContractTests(unittest.TestCase):
             '[run-real-load-soak]',
             'tests/e2e/ubuntu-load-soak.sh',
             'actual-ubuntu-load-soak-evidence',
+            'name: native-rc-package',
+            'expected_runtime_version="0.2.0-rc.${GITHUB_REF_NAME##*.}"',
+            'WERFT_EXPECTED_RUNTIME_VERSION="$expected_runtime_version"',
             'load-soak-result.json',
             'load-soak-samples.ndjson',
             'errorLogReview',
