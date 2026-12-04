@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T22:34:00Z",
+  "updatedAt": "2026-12-04T22:58:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -69,7 +69,7 @@
       "productionReady bleibt false bis Maintainer-Review und Go/No-Go."
     ],
     "safeRollback": "RC unverändert lassen; nur neue Dokumentations-/Tracker-Commits auf Main zulassen.",
-    "nextStep": "Same-commit Evidence-Konsolidierung (Punkte 91–95) als PR vorlegen, anschließend Maintainer-Review und Go/No-Go abwarten; keine Produktionsfreigabe automatisch setzen.",
+    "nextStep": "PR #694 als fail-closed Same-commit-Evidence-Konsolidierung prüfen; danach Maintainer-Review und Go/No-Go abwarten. Keine Produktionsfreigabe automatisch setzen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -2465,7 +2465,26 @@
       "mergeCommit": "577d7fe85ec4457f1c28418ec3491ad1a1ef2a21",
       "summary": "STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE dokumentieren zusätzlich die fail-closed Prüfung exakter Asset-Anzahl, eindeutiger Basenames und GitHub-API-SHA-256-Digests; keine RC-/Production-Gate-Schließung."
     }
+,
+    {
+      "pullRequest": 694,
+      "mergeCommit": "4bce48b2d6f032e601980e74910958017e601615",
+      "summary": "Fail-closed Same-commit-Evidence-Konsolidierung bindet RC-Tag, Source-SHA, Paket-/Artefaktdigests, Live-Qualification und Operator-Dokumentation. Punkte 91–95 bleiben offen; productionReady=false."
+    }
   ],
+  "latestEvidenceConsolidation": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/694",
+    "mergeCommit": "4bce48b2d6f032e601980e74910958017e601615",
+    "schema": "werftkern/native-rc-evidence-consolidation/v1",
+    "qualification": "same-commit-evidence-consolidation-only; not production evidence",
+    "productionReady": false,
+    "status": "blocked",
+    "blockers": [
+      "qualification manifest is not bound to the immutable RC source commit",
+      "GitHub RC release metadata reports immutable=false and no assets",
+      "maintainer approval, user feedback and final Go/No-Go remain open"
+    ]
+  },
   "releaseCandidate": {
     "tag": "v0.2.0-rc.1",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
