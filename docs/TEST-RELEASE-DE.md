@@ -1,3 +1,14 @@
+## RC1-Abgrenzung (2026-12-04)
+
+Das GitHub-Pre-Release `v0.2.0-rc.1` ist ein unveränderlicher
+Native-Single-Host-Release-Kandidat, kein Production-Release. Seine Build-,
+SBOM- und Provenienz-Evidence ist im
+[taggebundenen RC-Workflow](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813)
+gebunden; `productionReady=false`. Dieses Dokument beschreibt weiterhin
+ausschließlich die historischen `-test.N`-Laborartefakte. Deren Assets,
+Pakete und Drei-Controller-/Drei-Worker-Profile dürfen nicht als RC1- oder
+Production-Nachweis verwendet werden.
+
 # Experimentelles Werftkern-Testrelease
 
 Dieses Dokument gilt für den Download eines `-test.N`-Releases. Es ist ein
