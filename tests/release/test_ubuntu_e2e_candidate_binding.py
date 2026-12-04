@@ -63,6 +63,9 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
             "unexpectedErrorLines",
             "unexpectedMarkers",
             "redact_marker",
+            "known_expected",
+            "connection refused",
+            "knownExpectedMarkers",
             "leakMarkers",
         ):
             self.assertIn(value, self.script)
