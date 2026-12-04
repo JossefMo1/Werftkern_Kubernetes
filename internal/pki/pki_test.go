@@ -64,6 +64,29 @@ func TestMutualTLSRequired(t *testing.T) {
 	}
 }
 
+func TestClientDisablesEnvironmentProxy(t *testing.T) {
+	ca, err := CA("test", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	user, err := Issue(ca, "admin", "cluster", nil, false, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := Client(ca.Cert, user)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.CloseIdleConnections()
+	transport, ok := client.Transport.(*http.Transport)
+	if !ok {
+		t.Fatalf("unexpected transport type %T", client.Transport)
+	}
+	if transport.Proxy != nil {
+		t.Fatal("control-plane client must ignore ambient HTTP(S)_PROXY settings")
+	}
+}
+
 func TestServerPinsMutualTLSDefaults(t *testing.T) {
 	ca, _ := CA("test", time.Now())
 	server, _ := Issue(ca, "control", "cluster", []string{"127.0.0.1"}, true, time.Now())
