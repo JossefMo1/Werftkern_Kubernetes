@@ -52,6 +52,7 @@ SOURCE_MARKERS: dict[str, tuple[str, ...]] = {
     # the negative-authorization gate unnoticed.
     "internal/pki/pki.go": (
         "MinVersion: tls.VersionTLS13",
+        "Proxy: nil, TLSClientConfig:",
         "ClientAuth: tls.RequireAndVerifyClientCert",
         "SessionTicketsDisabled: true",
     ),
