@@ -1,3 +1,9 @@
+## Aktueller Main-Stand nach Docker-Transport-Härtung (2026-12-04)
+
+PR [#664](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/664) wurde als [bc3d967d](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4) gemergt. Der Docker-API-Transport ist für privilegierte Unix-Socket-Aufrufe mit Proxy: nil gegen Host-Umgebungsproxy isoliert; der Regressionstest und alle verpflichtenden PR-/Post-Merge-Checks bestanden. Das ist eine Security-/Runtime-Härtung nach dem RC-Freeze, keine RC- oder Production-Evidence.
+
+Der eingefrorene Kandidat bleibt db27ffd49965aea952e13826e0899960b4a5898a; der geplante Tag v0.2.0-rc.1 wurde nicht erstellt. Countdown 64/100, productionReady=false, No-Go. Die einmalige Tag-Berechtigungsblockade wird nicht wiederholt; bis zu einem extern autorisierten Tag bleiben die RC-, SBOM-, Provenienz-, Live-, Maintainer- und Go/No-Go-Gates offen.
+
 ## Tracker nach Merge #661 auf aktuellem Main (2026-12-04)
 
 Der Dokumentations- und Tracker-PR [#661](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/661) wurde als [db27ffd4](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a) in `main` übernommen. Der Tracker steht damit auf dem aktuellen Main-Stand; die RC-Live-Gate-Korrektur aus PR #660 bleibt unverändert dokumentiert. Die PR-Checks [Native 47295705407](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705407), [Kubernetes 47295705245](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705245) und [Source/Privacy 47295705222](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705222) bestanden.
