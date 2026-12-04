@@ -1,3 +1,29 @@
+## RC1-E2E-Handoff (2026-12-04)
+
+Der verbindliche Native-Single-Host-Kandidat ist
+`v0.2.0-rc.1` auf dem unveränderlichen Commit
+`db27ffd49965aea952e13826e0899960b4a5898a`. Die taggebundenen Läufe
+[Build/Supply-Chain 47334875813](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875813)
+und [Native runtime 47334875776](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47334875776)
+sind die alleinige RC-Evidence-Quelle. Paket-SHA-256:
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`;
+RC-Artefakt-Digest:
+`sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`.
+
+Die Läufe bestätigen nur die tatsächlich ausgeführten Single-Host-Labor-
+Mechaniken. VM-, etcd-, Upgrade/Rollback- und Load/Soak-Evidence ist mit den
+jeweiligen Artefaktdigests im Tracker gebunden; der PITR-Schritt wurde
+übersprungen und bleibt offen bzw. außerhalb des ersten Scopes. Fixtures,
+frühere Kandidaten und Evidence-Parser-Verbesserungen werden nicht
+wiederverwendet. `productionReady=false`; die Entscheidung bleibt `no-go`.
+
+Der aktuelle Main-Stand
+`ea3be7c1709f78396075814d5abd60b78b0804ad` liegt nach dem RC-Freeze und ist
+nur der Dokumentations-/Tracker-Handoff; er darf nicht als Build- oder Live-
+Nachweis für `v0.2.0-rc.1` ausgegeben werden. Offene Handoffs sind die
+Punkte `57, 58, 91–95`, Maintainer-/Feedback-/Go-No-Go-Punkte `10, 96–100`.
+HA/Multi-Host und Kubernetes-Production bleiben zurückgestellt.
+
 ## Journal-/Leak-Review: korrigierter Live-Nachweis
 
 Der Main-Lauf [46648790536](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46648790536) bindet Source-Commit `e9e9df3286a14b6268b994fef920cd3c5ce9365f`, Paketdigest `92c07f400aa2d6d86774da164928cd1b5c6255386c9297224163e76b342138fb` und Artifact-Digest `sha256:45c6c8ca1be4ca394fb33306bc2e19a1dd71c54418d84449b646562e678c554d`. Auf einem frischen Ubuntu-24.04-amd64-Runner liefen 56/56 ready Samples, 112/112 HTTP-Requests ohne Health-/Request-Fehler, RSS-Wachstum 7392 KiB und Spitzen-CPU 1.4 %. Der redigierte Journal-Review zählt exakt eine bekannte etcd-Info-Fallback-Meldung (`knownInformationalMarkers=1`) und keine unerwarteten Fehler oder Leak-Marker. Gate 87 ist als unqualifizierte Labor-Evidence geschlossen; `productionReady=false` und der Go/No-Go bleibt no-go.
