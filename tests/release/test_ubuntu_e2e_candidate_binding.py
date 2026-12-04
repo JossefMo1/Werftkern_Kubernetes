@@ -61,6 +61,8 @@ class UbuntuE2ECandidateBindingTests(unittest.TestCase):
             "stage=error-journal",
             "error-journal-review.json",
             "unexpectedErrorLines",
+            "unexpectedMarkers",
+            "redact_marker",
             "leakMarkers",
         ):
             self.assertIn(value, self.script)
