@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-03T22:14:14Z",
+  "updatedAt": "2026-12-04T00:05:17Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -15,7 +15,8 @@
       "Der einmalige markergebundene Live-Lauf 46263773731 auf Main 97a5d2b08c674ce7e4c1e38dcf1bcaf75bd71082 lief 60 Sekunden mit 56/56 ready Samples und 112/112 erfolgreichen Requests, scheiterte aber fail-closed an einem nicht identifizierten Journal-Fehlermarker: errorLines=1, knownTransientMarkers=0, unexpectedErrorLines=1, leakMarkers=0. Punkt 87 bleibt offen; productionReady=false.",
       "Der korrigierte markergebundene Live-Lauf 46648790536 auf Main e9e9df3286a14b6268b994fef920cd3c5ce9365f bestand die begrenzte Ubuntu-24.04-amd64-Load-/Soak-Labormechanik mit 56/56 ready Samples, 112/112 erfolgreichen Requests, 7392 KiB RSS-Wachstum und 1.4 Prozent Spitzen-CPU. Der exakte etcd-Info-Fallback wurde mit knownInformationalMarkers=1, unexpectedErrorLines=0 und leakMarkers=0 geprüft; Gate 87 ist damit als unqualifizierte Labor-Evidence geschlossen.",
       "Die Evidence bleibt ausdrücklich unqualified-lab-mechanics-only; not production evidence. Immutable RC, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen.",
-      "Main 04f962e8 enthält jetzt den taggebundenen Native-RC-Workflow für reproduzierbaren Paketbau, SPDX-SBOM und GitHub-OIDC-Attestierungen. Da v0.2.0-rc.1 noch nicht existiert und der Workflow noch nicht auf einem Tag gelaufen ist, schließt diese Pipeline-Vorbereitung kein RC- oder Production-Gate."
+      "Main 04f962e8 enthält jetzt den taggebundenen Native-RC-Workflow für reproduzierbaren Paketbau, SPDX-SBOM und GitHub-OIDC-Attestierungen. Da v0.2.0-rc.1 noch nicht existiert und der Workflow noch nicht auf einem Tag gelaufen ist, schließt diese Pipeline-Vorbereitung kein RC- oder Production-Gate.",
+      "Der einmalige autorisierte Versuch, v0.2.0-rc.1 exakt auf Main 9659f0c9 zu taggen, scheiterte an fehlenden GitHub-Anmeldedaten der verfügbaren Schreibverbindung. Es wurde kein Tag und kein Ersatz-Branch erstellt; dieser Berechtigungsversuch wird nicht wiederholt."
     ],
     "blockingGates": [
       "immutable-release-candidate-and-reproducible-artifacts",
@@ -34,7 +35,7 @@
   "lastCompleted": {
     "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
-    "summary": "Letzter qualifizierter Labor-Lauf bleibt 46648790536 auf e9e9df3; Main 04f962e8 enthält danach Supply-Chain-/RC-Identitäts-Härtung und den noch nicht durch einen Tag ausgeführten Native-RC-Workflow. productionReady=false."
+    "summary": "Letzter qualifizierter Labor-Lauf bleibt 46648790536 auf e9e9df3; Main 9659f0c9 enthält danach Supply-Chain-/RC-Identitäts-Härtung, den taggebundenen Native-RC-Workflow und die synchronisierte Dokumentation. Der einmalige Tag-Versuch ist mangels GitHub-Anmeldedaten blockiert; productionReady=false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
@@ -43,6 +44,7 @@
     "summary": "Gate 88–90 bleiben offen. PR #657 ist als Main 04f962e8 gemergt und stellt den taggebundenen Native-RC-Workflow für reproduzierbaren Build, SPDX-SBOM und verifizierte GitHub-OIDC-Attestierungen bereit. v0.2.0-rc.1 ist weiterhin nur geplant; ohne Tag-Lauf gibt es noch keinen unveränderlichen RC und keine tatsächliche Signatur-/Provenienz-Evidence.",
     "blockers": [
       "Der geplante Kandidat v0.2.0-rc.1 ist noch nicht getaggt; deshalb fehlen der tatsächliche Release-Candidate-Build, Manifest und Checksums.",
+      "Tag-Erstellung wurde einmalig versucht und von der verfügbaren Schreibverbindung wegen fehlender GitHub-Anmeldedaten abgelehnt; kein Tag und kein Ersatz-Branch wurde angelegt.",
       "Der Workflow ist vorhanden, aber RC-spezifische SBOM-, Signatur- und Provenienz-Evidence fehlt bis zu einem erfolgreichen Tag-Lauf.",
       "Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go fehlen."
     ],
@@ -52,7 +54,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Tracker/Status/Roadmap auf Main 04f962e8 synchronisieren, danach v0.2.0-rc.1 auf exakt dem unveränderten Synchronisierungs-Commit erstellen. Der Tag-Lauf muss Punkte 14–30 sowie 88–90 durch tatsächliche commit- und digestgebundene Evidence belegen; erst danach dürfen die Gates neu bewertet werden.",
+    "nextStep": "Einmalig dokumentierter Berechtigungsblocker: v0.2.0-rc.1 muss extern auf dem unveränderten Main-Commit 9659f0c9 erstellt werden. Danach den taggebundenen Lauf auswerten; er muss Punkte 14–30 sowie 88–90 durch tatsächliche commit- und digestgebundene Evidence belegen. Bis dahin unabhängige Code-/QA-Arbeit fortsetzen und keine weitere Tag-Erstellung wiederholen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -163,6 +165,11 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47214875780",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47214879298",
       "plannedTag=v0.2.0-rc.1; tagCreated=false; signedEvidence=false",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9659f0c92a490b6205738ab989dd4b8029c40d6d",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47232465938",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47232465978",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47232465992",
+      "tagAttempt=blocked; reason=GitHub credentials unavailable to git push; tagCreated=false; replacementBranchCreated=false",
       "productionReady=false"
     ],
     "lastTechnicalMerges": [
@@ -185,6 +192,11 @@
         "pullRequest": 657,
         "mergeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
         "summary": "Taggebundener Native-RC-Workflow für reproduzierbaren Build, SPDX-SBOM und verifizierte GitHub-OIDC-Attestierungen; Tag-Lauf noch ausstehend."
+      },
+      {
+        "pullRequest": 658,
+        "mergeCommit": "9659f0c92a490b6205738ab989dd4b8029c40d6d",
+        "summary": "Tracker, STATUS und ROADMAP auf den gemergten RC-Workflow synchronisiert; nachgelagerte Main-Checks erfolgreich, Tag-Erstellung einmalig an fehlenden GitHub-Anmeldedaten blockiert."
       }
     ]
   },
@@ -2174,12 +2186,12 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
+  "commit": "9659f0c92a490b6205738ab989dd4b8029c40d6d",
   "codeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
-  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/657",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/650",
-  "summary": "Main 04f962e8 stellt den taggebundenen Native-RC-Workflow für v0.2.0-rc.N bereit: zwei reproduzierbare Paket-Builds, SPDX-SBOM, Release-Manifest sowie verifizierte GitHub-OIDC-Provenienz-, SBOM- und Release-Set-Attestierungen. Der geplante Tag v0.2.0-rc.1 existiert noch nicht; Countdown 64/100 und productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/657",
+  "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/658",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/658",
+  "summary": "Main 9659f0c9 synchronisiert die Tracker-Dokumentation nach Merge des taggebundenen Native-RC-Workflows. Die nachgelagerten Main-Checks sind erfolgreich; v0.2.0-rc.1 konnte mangels GitHub-Anmeldedaten nicht erstellt werden. Countdown 64/100, productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/658",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/657",
     "mergeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
@@ -2215,8 +2227,8 @@
       "qualification": "tag-bound-native-rc-pipeline-preflight-only; not production evidence"
     }
   },
-  "documentationMergedCommit": "9be754336f8344d696dc543f425174ce5f5a3d26",
-  "documentationSummary": "PR #650 synchronisierte Tracker, STATUS und ROADMAP mit Main 9e4c9503; der Merge-Commit ist 9be75433. Post-Merge-Checks bestanden; Countdown bleibt 64/100 und productionReady=false.",
+  "documentationMergedCommit": "9659f0c92a490b6205738ab989dd4b8029c40d6d",
+  "documentationSummary": "PR #658 synchronisierte Tracker, STATUS und ROADMAP mit Main 04f962e8; der Merge-Commit ist 9659f0c9. Die nachgelagerten Main-Checks bestanden; der einmalige Tag-Versuch auf v0.2.0-rc.1 ist wegen fehlender GitHub-Anmeldedaten blockiert. Countdown bleibt 64/100 und productionReady=false.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-tag-bound-native-rc-pipeline-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2387,5 +2399,5 @@
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/650",
     "codeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad"
   },
-  "currentMainDocumentationCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad"
+  "currentMainDocumentationCommit": "9659f0c92a490b6205738ab989dd4b8029c40d6d"
 }

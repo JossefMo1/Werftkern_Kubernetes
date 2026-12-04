@@ -1,3 +1,11 @@
+## RC-Tag-Erstellung einmalig an Berechtigung blockiert (2026-12-04)
+
+Der unveränderte Main-Commit [9659f0c9](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9659f0c92a490b6205738ab989dd4b8029c40d6d) enthält die synchronisierte Dokumentation und bestand die nachgelagerten Main-Checks: [Native 47232465938](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47232465938), [Kubernetes-Verträge 47232465978](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47232465978) und [Source-/Privacy-Audit 47232465992](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47232465992).
+
+Der einmalige autorisierte Versuch, `v0.2.0-rc.1` exakt auf diesem Commit zu taggen, wurde von der verfügbaren GitHub-Schreibverbindung abgelehnt: `git push ... refs/tags/v0.2.0-rc.1` konnte keine GitHub-Anmeldedaten lesen (`fatal: could not read Username for 'https://github.com'`). Es wurde kein Tag und kein alternativer Branch angelegt. Dieser Tag-Berechtigungsblocker wird nicht wiederholt.
+
+Damit konnte der taggebundene Workflow [native-rc.yml](https://github.com/JossefMo1/Werftkern_Kubernetes/blob/9659f0c92a490b6205738ab989dd4b8029c40d6d/.github/workflows/native-rc.yml) noch nicht laufen; es gibt keine RC-SBOM-, Signatur-, Provenienz- oder Live-Evidence. Countdown **64/100**, `productionReady=false`, No-Go unverändert. Unabhängige Entwicklung und automatisierte Prüfungen laufen weiter; für den nächsten autorisierten Lauf bleibt die konkrete externe Aktion die Erstellung des Tags `v0.2.0-rc.1` auf `9659f0c9`.
+
 ## Taggebundener Native-RC-Workflow gemergt — tatsächlicher RC-Lauf steht aus (2026-12-03)
 
 PR [#657](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/657) ist als [04f962e8](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/04f962e88db596d07c0f356bd6c439a8967f81ad) in `main` gemergt. Der neue Workflow akzeptiert ausschließlich Tags im Muster `v0.2.0-rc.N`, bindet Tag, `refs/tags/<tag>`, Checkout-Commit und Source-Epoch aneinander, baut das Native-Debian-Paket zweimal und verifiziert identische SHA-256-Digests. Danach erzeugt er SPDX-SBOM, Release-Manifest und GitHub-OIDC-Attestierungen für Provenienz, SBOM und den vollständigen Evidence-Satz; jede Attestierung wird gegen Repository, exakten Source-Digest, Source-Ref und Signer-Workflow verifiziert.
