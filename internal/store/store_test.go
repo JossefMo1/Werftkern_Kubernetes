@@ -80,6 +80,33 @@ func TestWrongClusterIdentityRejected(t *testing.T) {
 		t.Fatal("wrong cluster allowed")
 	}
 }
+func TestReadRejectsUnexpectedPersistedKey(t *testing.T) {
+	clusterID := model.ID()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"kvs":[{"key":"d3Jvbmc=","value":"e30=","mod_revision":"1"}]}`))
+	}))
+	defer server.Close()
+	e := NewEtcd(server.URL, server.Client(), clusterID)
+	if _, _, err := e.Read(context.Background()); err == nil || !strings.Contains(err.Error(), "STORE_KEY_MISMATCH") {
+		t.Fatalf("unexpected key accepted: %v", err)
+	}
+}
+
+func TestCASRejectsInvalidTransactionRevision(t *testing.T) {
+	clusterID := model.ID()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"succeeded":true,"header":{"revision":"0"}}`))
+	}))
+	defer server.Close()
+	e := NewEtcd(server.URL, server.Client(), clusterID)
+	ok, rev, err := e.cas(context.Background(), model.NewState(clusterID, "test", time.Now()), 0)
+	if err == nil || !strings.Contains(err.Error(), "STORE_REVISION_INVALID") || ok || rev != 0 {
+		t.Fatalf("invalid transaction revision accepted: ok=%v rev=%d err=%v", ok, rev, err)
+	}
+}
+
 func TestCASRetriesConflicts(t *testing.T) {
 	e, f := fixture(t)
 	e.Initialize(context.Background(), model.NewState(e.ClusterID, "test", time.Now()))
