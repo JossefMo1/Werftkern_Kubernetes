@@ -85,7 +85,19 @@ assert len({x["id"] for x in a})==n
 }
 assert_state 2
 stage=invalid-state-rejection
-werft status --json | python3 - "$private/invalid-before.json" <<'PY'
+werft status --json > "$private/invalid-before-state.json"
+python3 - "$private/invalid-before.json" "$private/invalid-before-state.json" <<'PY'
+import json
+import pathlib
+import sys
+state = json.loads(pathlib.Path(sys.argv[2]).read_text())
+workload = state["workloads"]["demo"]
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "generation": workload["generation"],
+    "phase": workload["phase"],
+    "spec": workload["spec"],
+}, sort_keys=True, separators=(",", ":")) + "\\n")
+PY'
 import json
 import pathlib
 import sys
@@ -116,7 +128,19 @@ invalid_exit=0
 werft apply "$private/invalid-state.json" > "$private/invalid-state.log" 2>&1 || invalid_exit=$?
 [[ "$invalid_exit" -ne 0 ]]
 grep -q -- "IMAGE_DIGEST_REQUIRED" "$private/invalid-state.log"
-werft status --json | python3 - "$private/invalid-after.json" <<'PY'
+werft status --json > "$private/invalid-after-state.json"
+python3 - "$private/invalid-after.json" "$private/invalid-after-state.json" <<'PY'
+import json
+import pathlib
+import sys
+state = json.loads(pathlib.Path(sys.argv[2]).read_text())
+workload = state["workloads"]["demo"]
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "generation": workload["generation"],
+    "phase": workload["phase"],
+    "spec": workload["spec"],
+}, sort_keys=True, separators=(",", ":")) + "\\n")
+PY'
 import json
 import pathlib
 import sys
