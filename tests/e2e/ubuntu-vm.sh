@@ -102,6 +102,49 @@ for c in json.load(sys.stdin):
  assert h["ReadonlyRootfs"] and not h["Privileged"] and "ALL" in h["CapDrop"]
  assert not h.get("Binds") and h["Memory"]==32*1024*1024
 '
+stage=service-restart
+systemctl restart werftkern-control.service werftkern-agent.service
+sleep 8
+werft wait demo --timeout 120s
+assert_state 2
+probe
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after.txt"
+cmp "$out/container-ids-before.txt" "$out/container-ids-after.txt"
+stage=process-failure
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-before-process-failure.txt"
+victim="$(head -n 1 "$out/container-ids-before-process-failure.txt")"
+[[ -n "$victim" ]]
+docker kill "$victim" >/dev/null
+werft wait demo --timeout 120s
+assert_state 2
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after-process-failure.txt"
+if cmp -s "$out/container-ids-before-process-failure.txt" "$out/container-ids-after-process-failure.txt"; then
+ echo 'process failure did not produce a replacement container' >&2
+ exit 1
+fi
+stage=docker-restart
+systemctl restart docker.service
+sleep 8
+werft wait demo --timeout 120s
+assert_state 2
+probe
+docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after-docker-restart.txt"
+cmp "$out/container-ids-before.txt" "$out/container-ids-after-docker-restart.txt"
+stage=scale
+werft scale demo 3
+werft wait demo --timeout 120s
+assert_state 3
+probe
+stage=rollback
+werft rollback demo
+werft wait demo --timeout 120s
+assert_state 2
+# The actual store must remain authoritative across its own restart.
+stage=etcd-restart
+systemctl restart werftkern-etcd.service
+sleep 6
+werft wait demo --timeout 120s
+probe
 stage=invalid-state-rejection
 werft status --json > "$private/invalid-before-state.json"
 python3 - "$private/invalid-before.json" "$private/invalid-before-state.json" <<'PY'
@@ -219,49 +262,6 @@ pathlib.Path(output).write_text(json.dumps({
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
 }, indent=2) + "\n")
 PY
-stage=service-restart
-systemctl restart werftkern-control.service werftkern-agent.service
-sleep 8
-werft wait demo --timeout 120s
-assert_state 2
-probe
-docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after.txt"
-cmp "$out/container-ids-before.txt" "$out/container-ids-after.txt"
-stage=process-failure
-docker ps -q --filter "label=$filter" | sort > "$out/container-ids-before-process-failure.txt"
-victim="$(head -n 1 "$out/container-ids-before-process-failure.txt")"
-[[ -n "$victim" ]]
-docker kill "$victim" >/dev/null
-werft wait demo --timeout 120s
-assert_state 2
-docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after-process-failure.txt"
-if cmp -s "$out/container-ids-before-process-failure.txt" "$out/container-ids-after-process-failure.txt"; then
- echo 'process failure did not produce a replacement container' >&2
- exit 1
-fi
-stage=docker-restart
-systemctl restart docker.service
-sleep 8
-werft wait demo --timeout 120s
-assert_state 2
-probe
-docker ps -q --filter "label=$filter" | sort > "$out/container-ids-after-docker-restart.txt"
-cmp "$out/container-ids-before.txt" "$out/container-ids-after-docker-restart.txt"
-stage=scale
-werft scale demo 3
-werft wait demo --timeout 120s
-assert_state 3
-probe
-stage=rollback
-werft rollback demo
-werft wait demo --timeout 120s
-assert_state 2
-# The actual store must remain authoritative across its own restart.
-stage=etcd-restart
-systemctl restart werftkern-etcd.service
-sleep 6
-werft wait demo --timeout 120s
-probe
 # Test-only secret file and backup material stay OUTSIDE the uploaded evidence directory.
 private="$(mktemp -d /root/clusterpilot-e2e-private.XXXXXX)"
 chmod 0700 "$private"
