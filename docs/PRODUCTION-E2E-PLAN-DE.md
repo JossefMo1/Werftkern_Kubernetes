@@ -18,11 +18,30 @@ frühere Kandidaten und Evidence-Parser-Verbesserungen werden nicht
 wiederverwendet. `productionReady=false`; die Entscheidung bleibt `no-go`.
 
 Der aktuelle Main-Stand
-`ea3be7c1709f78396075814d5abd60b78b0804ad` liegt nach dem RC-Freeze und ist
-nur der Dokumentations-/Tracker-Handoff; er darf nicht als Build- oder Live-
-Nachweis für `v0.2.0-rc.1` ausgegeben werden. Offene Handoffs sind die
-Punkte `57, 58, 91–95`, Maintainer-/Feedback-/Go-No-Go-Punkte `10, 96–100`.
+`9148cd98243801ad27014e20832018a3c4c6f30a` liegt nach dem RC-Freeze. Der
+funktionale Harness-Merge `7294394e77c2bd813c0768a940fbab233c3831e0` enthält
+die fail-closed Negativ-/Journal-Prüfung; PR #675 synchronisiert den Tracker.
+Diese Main-Commits dürfen nicht als Build- oder Live-Nachweis für
+`v0.2.0-rc.1` ausgegeben werden. Offene Handoffs sind die Punkte `57, 58,
+91–95`, Maintainer-/Feedback-/Go-No-Go-Punkte `10, 96–100`.
 HA/Multi-Host und Kubernetes-Production bleiben zurückgestellt.
+
+## Negativ-/Journal-Harness für den nächsten Kandidaten
+
+[PR #674](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/674) ergänzt
+im Ubuntu-VM-Harness zwei nichtgeheime, fail-closed Evidence-Dateien:
+`invalid-state-rejection.json` bestätigt die Ablehnung eines ungültigen
+Image-Referenz-Manifests ohne Mutation des bestehenden Workload-Zustands;
+`error-journal-review.json` prüft das Fehlerjournal der drei Native-Dienste
+auf unerwartete Fehler- und Leak-Marker. Beide Dateien werden ausschließlich
+über die explizite VM-Allowlist exportiert.
+
+Der folgende einmalige Main-Marker-Lauf wird mit `[run-real-vm-e2e]` ausgelöst,
+um den Harness auf einem frischen Ubuntu-24.04-Runner zu verifizieren. Er ist
+kein RC1-Nachweis und schließt keine Gates rückwirkend. Für die spätere RC-
+Qualifikation müssen die Dateien auf demselben unveränderten taggebundenen
+Kandidaten erneut erzeugt und mit dessen Paket-/Artefaktdigest verknüpft
+werden; `productionReady=false` bleibt unverändert.
 
 ## Journal-/Leak-Review: korrigierter Live-Nachweis
 
