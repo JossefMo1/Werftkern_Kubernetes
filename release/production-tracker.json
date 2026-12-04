@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T19:00:27.958Z",
+  "updatedAt": "2026-12-04T20:00:13.786Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2443,6 +2443,11 @@
       "pullRequest": 684,
       "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
       "summary": "Security-Gate-Tooling akzeptiert explizite externe Evidence-Pfade ohne Path.relative_to-Traceback; 4 Regressionstests bestanden. PR-Native, Kubernetes, Source/Privacy und Real-etcd erfolgreich; kein RC-/Production-Gate geschlossen."
+    },
+    {
+      "pullRequest": 686,
+      "mergeCommit": "0260c632b140b2123d70c381e0705660dfcc2906",
+      "summary": "Manueller append-only Native-RC-Publikationspfad bindet Tag, signierten RC-Workflow, Paket-/SBOM-Digests und Attestierungen; vorhandene Releases müssen leer sein. Kein RC-/Production-Gate geschlossen."
     }
   ],
   "releaseCandidate": {
@@ -2617,5 +2622,21 @@
       "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47403078517"
     },
     "note": "Privilegierte VM-, Upgrade-, Load-/Soak- und PITR-Jobs im PR-Kontext wurden planmäßig übersprungen; keine RC-Evidence."
+  },
+  "latestPublicationGuard": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/686",
+    "mergeCommit": "0260c632b140b2123d70c381e0705660dfcc2906",
+    "qualification": "release-asset-publication-only; not production evidence",
+    "productionReady": false,
+    "trigger": "workflow_dispatch only",
+    "overwritePolicy": "forbidden; gh release upload without --clobber",
+    "requiredEvidence": [
+      "exact RC tag commit",
+      "successful native-rc.yml artifact",
+      "identity and supply-chain contracts",
+      "SHA256SUMS and retained attestations",
+      "existing empty prerelease"
+    ],
+    "note": "The workflow never creates tags, never changes productionReady, and does not close live gates."
   }
 }
