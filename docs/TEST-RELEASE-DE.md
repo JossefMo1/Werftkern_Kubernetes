@@ -1,3 +1,14 @@
+## RC1-Veröffentlichungsgrenze (2026-12-04)
+
+Der Candidate `v0.2.0-rc.1` ist durch den taggebundenen Workflow auf
+`db27ffd49965aea952e13826e0899960b4a5898a` gebunden. Die GitHub-Seite ist
+eine Pre-Release ohne Release-Assets; die GitHub-Release-Metadaten melden
+`immutable=false`. Daher ist nur die im Workflow verifizierte Tag-/Commit-/
+Digest-Bindung Evidence, keine unveränderliche GitHub-Release-Publikation.
+`productionReady=false`. Der Candidate darf bis zur Maintainer-Prüfung,
+finalem Go/No-Go und einer ausdrücklich freigegebenen Veröffentlichung nicht
+als Production-Release bezeichnet werden.
+
 ## RC1-Abgrenzung (2026-12-04)
 
 Das GitHub-Pre-Release `v0.2.0-rc.1` ist ein unveränderlicher
