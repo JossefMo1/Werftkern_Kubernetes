@@ -15,6 +15,7 @@ import (
 )
 
 type KV struct {
+	Key      string `json:"key"`
 	Revision int64  `json:"revision"`
 	Value    string `json:"value"`
 }
@@ -34,6 +35,9 @@ func NewEtcd(t testing.TB, path string) *EtcdFixture {
 	f := &EtcdFixture{Path: path}
 	if e := safefile.ReadJSON(path, &f.kv); e != nil && !os.IsNotExist(e) {
 		t.Fatal(e)
+	}
+	if f.kv.Key == "" {
+		f.kv.Key = base64.StdEncoding.EncodeToString([]byte("/werftkern/runtime/v1/state"))
 	}
 	f.Server = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.Server.Close)
@@ -67,7 +71,7 @@ func (f *EtcdFixture) serve(w http.ResponseWriter, r *http.Request) {
 			json.NewEncoder(w).Encode(map[string]any{"header": header()})
 			return
 		}
-		json.NewEncoder(w).Encode(map[string]any{"header": header(), "kvs": []any{map[string]string{"value": f.kv.Value, "mod_revision": fmt.Sprint(f.kv.Revision)}}})
+		json.NewEncoder(w).Encode(map[string]any{"header": header(), "kvs": []any{map[string]string{"key": f.kv.Key, "value": f.kv.Value, "mod_revision": fmt.Sprint(f.kv.Revision)}}})
 	case "/v3/kv/txn":
 		var compare []map[string]string
 		var success []struct {
@@ -92,7 +96,7 @@ func (f *EtcdFixture) serve(w http.ResponseWriter, r *http.Request) {
 				http.Error(w, "bad value", 400)
 				return
 			}
-			next := KV{Revision: f.kv.Revision + 1, Value: success[0].Put.Value}
+			next := KV{Key: f.kv.Key, Revision: f.kv.Revision + 1, Value: success[0].Put.Value}
 			if e := safefile.JSON(f.Path, next, 0600); e != nil {
 				http.Error(w, "fixture disk error", 500)
 				return
