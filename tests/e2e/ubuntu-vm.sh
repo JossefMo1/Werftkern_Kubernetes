@@ -145,6 +145,9 @@ systemctl restart werftkern-etcd.service
 sleep 6
 werft wait demo --timeout 120s
 probe
+# Test-only secret file and backup material stay OUTSIDE the uploaded evidence directory.
+private="$(mktemp -d /root/clusterpilot-e2e-private.XXXXXX)"
+chmod 0700 "$private"
 stage=invalid-state-rejection
 werft status --json > "$private/invalid-before-state.json"
 python3 - "$private/invalid-before.json" "$private/invalid-before-state.json" <<'PY'
@@ -262,9 +265,6 @@ pathlib.Path(output).write_text(json.dumps({
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
 }, indent=2) + "\n")
 PY
-# Test-only secret file and backup material stay OUTSIDE the uploaded evidence directory.
-private="$(mktemp -d /root/clusterpilot-e2e-private.XXXXXX)"
-chmod 0700 "$private"
 stage=dashboard
 werft dashboard --listen 127.0.0.1:8787 > "$private/dashboard.log" 2>&1 &
 dashboard_pid=$!
