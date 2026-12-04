@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T08:18:00Z",
+  "updatedAt": "2026-12-04T10:58:12Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -16,8 +16,8 @@
       "Der korrigierte markergebundene Live-Lauf 46648790536 auf Main e9e9df3286a14b6268b994fef920cd3c5ce9365f bestand die begrenzte Ubuntu-24.04-amd64-Load-/Soak-Labormechanik mit 56/56 ready Samples, 112/112 erfolgreichen Requests, 7392 KiB RSS-Wachstum und 1.4 Prozent Spitzen-CPU. Der exakte etcd-Info-Fallback wurde mit knownInformationalMarkers=1, unexpectedErrorLines=0 und leakMarkers=0 geprüft; Gate 87 ist damit als unqualifizierte Labor-Evidence geschlossen.",
       "Die Evidence bleibt ausdrücklich unqualified-lab-mechanics-only; not production evidence. Immutable RC, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen.",
       "Main 04f962e8 enthält jetzt den taggebundenen Native-RC-Workflow für reproduzierbaren Paketbau, SPDX-SBOM und GitHub-OIDC-Attestierungen. Da v0.2.0-rc.1 noch nicht existiert und der Workflow noch nicht auf einem Tag gelaufen ist, schließt diese Pipeline-Vorbereitung kein RC- oder Production-Gate.",
-      "Der einmalige autorisierte Versuch, v0.2.0-rc.1 exakt auf Main 9659f0c9 zu taggen, scheiterte an fehlenden GitHub-Anmeldedaten der verfügbaren Schreibverbindung. Es wurde kein Tag und kein Ersatz-Branch erstellt; dieser Berechtigungsversuch wird nicht wiederholt."
-      ,"PR #660 korrigiert die RC-Live-Gates: Bei einem positiven v0.2.0-rc.N-Tag verwenden real-vm, Upgrade/Rollback und Load/Soak ausschließlich das im selben Tag-Lauf gebaute native-rc-package und prüfen Tag, Debian-Version, BUILD-INFO und Quell-Commit. Die PR-Checks 47294032349, 47294032153 und 47294032218 bestanden; kein Production-Gate wurde geschlossen.",
+      "Der einmalige autorisierte Versuch, v0.2.0-rc.1 exakt auf Main 9659f0c9 zu taggen, scheiterte an fehlenden GitHub-Anmeldedaten der verfügbaren Schreibverbindung. Es wurde kein Tag und kein Ersatz-Branch erstellt; dieser Berechtigungsversuch wird nicht wiederholt.",
+      "PR #660 korrigiert die RC-Live-Gates: Bei einem positiven v0.2.0-rc.N-Tag verwenden real-vm, Upgrade/Rollback und Load/Soak ausschließlich das im selben Tag-Lauf gebaute native-rc-package und prüfen Tag, Debian-Version, BUILD-INFO und Quell-Commit. Die PR-Checks 47294032349, 47294032153 und 47294032218 bestanden; kein Production-Gate wurde geschlossen.",
       "PR #661 synchronisierte Tracker und Status auf den Merge-Commit db27ffd4. Die PR-Checks 47295705407, 47295705245 und 47295705222 bestanden; privilegierte Live-Jobs wurden planmäßig übersprungen."
     ],
     "blockingGates": [
@@ -43,12 +43,13 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Gate 88–90 bleiben offen. PR #660 ist als Main bc37712d gemergt und bindet die realen RC-Live-Gates an das im selben Tag-Lauf gebaute native-rc-package. v0.2.0-rc.1 ist weiterhin nur geplant; ohne Tag-Lauf gibt es noch keinen unveränderlichen RC und keine tatsächliche Signatur-/Provenienz-Evidence.",
+    "summary": "Gate 88–90 bleiben offen. PR #664 ist als Main bc3d967d gemergt und pinnt den privilegierten Docker-API-Transport fail-closed auf den lokalen Unix-Socket; die PR- und Post-Merge-Checks sind erfolgreich. Diese Härtung ist nicht RC-Evidence. Der unveränderte RC-Kandidat bleibt db27ffd4, v0.2.0-rc.1 existiert weiterhin nicht.",
     "blockers": [
       "Der geplante Kandidat v0.2.0-rc.1 ist noch nicht getaggt; deshalb fehlen der tatsächliche Release-Candidate-Build, Manifest und Checksums.",
       "Tag-Erstellung wurde einmalig versucht und von der verfügbaren Schreibverbindung wegen fehlender GitHub-Anmeldedaten abgelehnt; kein Tag und kein Ersatz-Branch wurde angelegt.",
       "Der Workflow ist vorhanden, aber RC-spezifische SBOM-, Signatur- und Provenienz-Evidence fehlt bis zu einem erfolgreichen Tag-Lauf.",
-      "Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go fehlen."
+      "Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go fehlen.",
+      "PR #664 ist nach dem RC-Freeze auf Main gemergt; seine Security-Härtung darf nicht rückwirkend als RC-Evidence gezählt werden."
     ],
     "successCriteria": [
       "Jede offene Stufe wird auf exakt demselben unveränderten Kandidaten mit übereinstimmendem sourceCommit, Paketdigest und maschinenlesbarer Evidence geschlossen.",
@@ -56,7 +57,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Einmalig dokumentierter Berechtigungsblocker: v0.2.0-rc.1 muss extern auf dem unveränderten aktuellen Main-Commit db27ffd4 erstellt werden. Danach den taggebundenen Lauf auswerten; er muss Punkte 14–30 sowie 88–90 durch tatsächliche commit-, Paket- und digestgebundene Evidence belegen. Bis dahin unabhängige Code-/QA-Arbeit fortsetzen und keine weitere Tag-Erstellung wiederholen.",
+    "nextStep": "Einmalig dokumentierter Berechtigungsblocker: v0.2.0-rc.1 muss extern auf dem unveränderten RC-Kandidaten db27ffd49965aea952e13826e0899960b4a5898a erstellt werden. Danach den taggebundenen Lauf auswerten; er muss Punkte 14–30 sowie 88–90 durch tatsächliche commit-, Paket- und digestgebundene Evidence belegen. Bis dahin unabhängige Code-/QA-Arbeit fortsetzen und keine weitere Tag-Erstellung wiederholen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -221,6 +222,16 @@
         "pullRequest": 661,
         "mergeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
         "summary": "Tracker und deutsche Status-/Roadmap-Dokumente auf den Merge-Commit db27ffd4 synchronisiert; PR-Checks bestanden, keine Live-Gates geschlossen."
+      },
+      {
+        "pullRequest": 663,
+        "mergeCommit": "15d659d2efe48f6d4dec74dde19300ffe08f065a",
+        "summary": "mTLS-Default-Härtung für den Control-Plane-Server; PR- und Post-Merge-Checks erfolgreich, kein RC-Gate geschlossen."
+      },
+      {
+        "pullRequest": 664,
+        "mergeCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4",
+        "summary": "Docker-API-Transport erbt keine HTTP(S)_PROXY-Umgebung mehr; Regressionstest und Source-Contract sichern die Unix-Socket-Grenze. PR- und Post-Merge-Checks erfolgreich, kein RC-Gate geschlossen."
       }
     ]
   },
@@ -2214,29 +2225,31 @@
   "codeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
-  "summary": "Main db27ffd4 enthält die RC-Live-Gate-Korrektur aus PR #660 und die Tracker-Synchronisierung aus PR #661: reale VM-, Upgrade/Rollback- und Load/Soak-Jobs verwenden bei einem RC-Tag ausschließlich das im selben Tag-Lauf gebaute native-rc-package. Die PR-Checks sind erfolgreich; v0.2.0-rc.1 konnte mangels GitHub-Anmeldedaten nicht erstellt werden. Countdown 64/100, productionReady=false.",
+  "summary": "Main bc3d967d enthält PR #664 (Docker-API-Proxy-Härtung) nach dem eingefrorenen RC-Kandidaten db27ffd4. Die PR- und Post-Merge-Prüfungen sind erfolgreich; sie schließen kein Production-Gate. v0.2.0-rc.1 ist weiterhin nicht erstellt, Countdown 64/100 und productionReady=false.",
   "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/661",
   "latestHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
-    "mergeCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/664",
+    "mergeCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4",
     "previousPullRequests": [
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/663",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/657",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/655",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/646",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/644",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/641"
     ],
-    "summary": "PR #660 korrigiert die zuvor nicht RC-gebundene Paketwahl der privilegierten Live-Gates. Bei einem v0.2.0-rc.N-Tag werden Paket, Debian-Version und Runtime-Version aus demselben Tag-Checkout gebunden; ohne tatsächlichen Tag-Lauf bleibt dies Pipeline-Preflight.",
-    "liveGateStatus": "passed-automated-pipeline-preflight-only-no-immutable-rc-run",
-    "currentMainCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
-    "sourceHardeningCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
+    "summary": "PR #664 pinnt den privilegierten Docker-API-Transport mit Proxy: nil an den lokalen Unix-Socket und schützt dies durch einen Regressionstest. Die PR- und Post-Merge-Checks bestanden; dies ist Security-/Runtime-Preflight und keine RC- oder Production-Evidence.",
+    "liveGateStatus": "passed-automated-security-hardening-preflight-only-no-immutable-rc-run",
+    "currentMainCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4",
+    "sourceHardeningCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4",
     "automatedChecks": {
-      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47294032349",
-      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47294032153",
-      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47294032218",
-      "postMergeNative": "not-observed-for-merge-commit-bc37712d",
-      "postMergeContracts": "not-observed-for-merge-commit-bc37712d",
-      "postMergePublicationAudit": "not-observed-for-merge-commit-bc37712d"
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319822956",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319823089",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47319822975",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325392",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325428",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47320325390"
     },
     "contract": {
       "schema": "werftkern/native-candidate-identity-contract/v1",
@@ -2253,7 +2266,7 @@
     }
   },
   "documentationMergedCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
-  "documentationSummary": "PR #661 synchronisierte Tracker, STATUS und ROADMAP mit dem Merge-Commit db27ffd4. Die PR-Checks bestanden; der einmalige Tag-Versuch auf v0.2.0-rc.1 ist wegen fehlender GitHub-Anmeldedaten blockiert. Countdown bleibt 64/100 und productionReady=false.",
+  "documentationSummary": "PR #661 synchronisierte Tracker, STATUS und ROADMAP mit db27ffd4. Danach wurden PR #663 und #664 als unabhängige mTLS-/Docker-Transport-Härtungen auf Main bc3d967d gemergt und erfolgreich geprüft; beide verändern den eingefrorenen RC-Kandidaten nicht und schließen kein Production-Gate. v0.2.0-rc.1 bleibt wegen des einmalig dokumentierten Tag-Berechtigungsblockers offen.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-tag-bound-native-rc-pipeline-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2436,5 +2449,6 @@
       "qualification": "RC package binding correction; not production evidence"
     }
   },
-  "currentMainDocumentationCommit": "db27ffd49965aea952e13826e0899960b4a5898a"
+  "currentMainDocumentationCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
+  "currentMainCommit": "bc3d967dd6c76ad3bbc8e6762169ed0987aea1a4"
 }
