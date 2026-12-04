@@ -2,6 +2,14 @@
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
 
+## Runtime-/Security-Härtung nach PR #696
+
+- Main-Commit: [`da1db8c8fbddc63c5293415dfe2819320c188cf0`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/da1db8c8fbddc63c5293415dfe2819320c188cf0).
+- [PR #696](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/696) bindet digest-gepinnte Docker-Images an die vom Daemon gemeldete Identität. Abweichende lokale Content-IDs oder Registry-Digests werden vor der Container-Erstellung mit `IMAGE_DIGEST_MISMATCH` fail-closed abgewiesen.
+- Regressionen decken lokalen Identitätskonflikt sowie passende und abweichende Registry-RepoDigests ab.
+- Post-Merge-Prüfungen: [Native 47442906710](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47442906710), [Kubernetes/Contracts 47442905996](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47442905996) und [Source/Privacy 47442906149](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47442906149) erfolgreich. Privilegierte VM-/Upgrade-/Rollback-/Load-/Soak-/PITR-Jobs wurden im Push-Kontext nicht als Production-Evidence ausgeführt.
+- Diese Änderung requalifiziert `v0.2.0-rc.1` nicht. Countdown bleibt **84/100**, `productionReady=false`, Entscheidung **no-go**.
+
 ## Scope und Entscheidung
 
 Der erste Production-Zielumfang bleibt Ubuntu 24.04 LTS amd64 auf **einem Host** mit einem Controller, lokalem Worker, Docker Engine, etcd, mTLS, CLI und lokalem Dashboard. HA/Multi-Host, Quorum-/Partitionstoleranz, produktiver Kubernetes-/k0s-Lifecycle, Cloud-/Site-Recovery, Datenbank-HA, GPU, Air-Gap und hostile Multi-Tenancy bleiben Erweiterungspfade außerhalb dieses Releases. Die Entscheidung ist **no-go**; `productionReady=false`.
