@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T14:02:54Z",
+  "updatedAt": "2026-12-04T14:06:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -24,7 +24,8 @@
       "Der taggebundene Native-Lauf 47334875776 bestand die tatsächlichen Ubuntu-24.04-amd64-VM-, etcd-, Upgrade/Rollback- und Load/Soak-Jobs. Die Evidenz ist weiterhin unqualified-lab-mechanics-only; kein Production-Ready-Urteil.",
       "Backup/Restore-Evidence zeigt neue Cluster-Identität, pausierten Restore, Resume/Readiness, Dashboard-State nach Restore und zwei ready Allocations. HA/Multi-Host/Kubernetes-Production bleiben außerhalb dieses Releases.",
       "Maintainer-Review, Nutzerfeedback, finale Evidenzkonsolidierung, Go/No-Go und Veröffentlichung fehlen weiterhin.",
-      "PR #670 wurde als Merge 755f754a9226e9a159ebd22e973e796e5a6a1a61 übernommen und synchronisiert STATUS, ROADMAP, Ubuntu-Installation sowie den E2E-Plan mit den tatsächlichen RC1-Digests und den offenen Gates. Diese Dokumentation ist kein Production-Gate; productionReady=false."
+      "PR #670 wurde als Merge 755f754a9226e9a159ebd22e973e796e5a6a1a61 übernommen und synchronisiert STATUS, ROADMAP, Ubuntu-Installation sowie den E2E-Plan mit den tatsächlichen RC1-Digests und den offenen Gates. Diese Dokumentation ist kein Production-Gate; productionReady=false.",
+      "Die GitHub-Pre-Release v0.2.0-rc.1 meldet immutable=false und enthält keine Release-Assets. Deshalb wird nur die im Workflow verifizierte Tag-/Commit-/Digest-Bindung als RC-Evidence akzeptiert; eine unveränderliche GitHub-Publikation ist nicht behauptet."
     ],
     "blockingGates": [
       "same-commit evidence consolidation and installation/troubleshooting documentation",
@@ -2275,7 +2276,7 @@
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665"
   },
   "documentationMergedCommit": "755f754a9226e9a159ebd22e973e796e5a6a1a61",
-  "documentationSummary": "PR #670 aktualisiert STATUS, ROADMAP, Ubuntu-Installations- und E2E-Dokumentation auf den tatsächlich veröffentlichten RC v0.2.0-rc.1. Der RC bleibt unverändert auf db27ffd49965aea952e13826e0899960b4a5898a; Main ist danach 755f754a9226e9a159ebd22e973e796e5a6a1a61. productionReady=false, Countdown 84/100.",
+  "documentationSummary": "PR #670 aktualisiert STATUS, ROADMAP, Ubuntu-Installations- und E2E-Dokumentation. PR #671 synchronisiert den Tracker. Die GitHub-Pre-Release v0.2.0-rc.1 hat keine Release-Assets und meldet immutable=false; nur die tag-/commit-/digestgebundene Workflow-Evidence ist verwertbar. RC bleibt db27ffd49965aea952e13826e0899960b4a5898a, Main ist 95111138661401c96777f0042371c3d21cdc49bd. productionReady=false, Countdown 84/100.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-immutable-rc",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
@@ -2520,6 +2521,12 @@
       98,
       99,
       100
-    ]
+    ],
+    "releaseMetadata": {
+      "immutable": false,
+      "preRelease": true,
+      "assets": [],
+      "note": "GitHub-Release-Metadaten sind nicht unveränderlich; die RC-Evidence ist an Tag, Commit, Paketdigest und signierte Workflow-Artefakte gebunden."
+    }
   }
 }
