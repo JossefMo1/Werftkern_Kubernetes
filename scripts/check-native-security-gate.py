@@ -101,6 +101,17 @@ def source_findings(root: Path) -> list[str]:
     return findings
 
 
+def evidence_ref(output: Path, root: Path) -> str:
+    """Return a stable evidence reference for in-tree and explicit external paths."""
+    try:
+        return output.relative_to(root).as_posix()
+    except ValueError:
+        # --output intentionally accepts absolute paths for local diagnostics.
+        # Preserve the caller-selected path instead of crashing the gate while
+        # constructing its fail-closed report.
+        return output.as_posix()
+
+
 def run_command(command: list[str], output: Path, root: Path) -> dict[str, Any]:
     try:
         completed = subprocess.run(
@@ -117,7 +128,7 @@ def run_command(command: list[str], output: Path, root: Path) -> dict[str, Any]:
             "status": "passed" if completed.returncode == 0 else "failed",
             "exitCode": completed.returncode,
             "command": command,
-            "evidence": output.relative_to(root).as_posix(),
+            "evidence": evidence_ref(output, root),
             "evidenceSha256": sha256(output),
         }
     except (OSError, subprocess.SubprocessError) as error:
@@ -126,7 +137,7 @@ def run_command(command: list[str], output: Path, root: Path) -> dict[str, Any]:
             "status": "failed",
             "exitCode": None,
             "command": command,
-            "evidence": output.relative_to(root).as_posix(),
+            "evidence": evidence_ref(output, root),
             "evidenceSha256": sha256(output),
         }
 
