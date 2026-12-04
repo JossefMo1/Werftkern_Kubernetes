@@ -1,3 +1,9 @@
+## Tracker nach Merge #661 auf aktuellem Main (2026-12-04)
+
+Der Dokumentations- und Tracker-PR [#661](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/661) wurde als [db27ffd4](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a) in `main` übernommen. Der Tracker steht damit auf dem aktuellen Main-Stand; die RC-Live-Gate-Korrektur aus PR #660 bleibt unverändert dokumentiert. Die PR-Checks [Native 47295705407](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705407), [Kubernetes 47295705245](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705245) und [Source/Privacy 47295705222](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705222) bestanden.
+
+Diese Synchronisierung schließt kein Production-Gate: Countdown **64/100**, `productionReady=false`, No-Go. Der nächste autorisierte Schritt bleibt ein `v0.2.0-rc.1`-Tag exakt auf `db27ffd4`; der einmalige Tag-Berechtigungsblocker wird nicht erneut versucht.
+
 ## RC-Live-Gates an unveränderliches Paket gebunden (2026-12-04)
 
 PR [#660](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660) ist als Main [bc37712d](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/bc37712d9f1b75719f9157337ddb22c84e96728f) gemergt. Die Korrektur bindet die drei privilegierten RC-Live-Gates an das im selben `v0.2.0-rc.N`-Tag-Lauf gebaute `native-rc-package`: `real-vm`, Upgrade/Rollback und Load/Soak prüfen Debian-Version, BUILD-INFO, Tag und Quell-Commit; die erwartete Runtime-Version wird fail-closed an die Harnesses weitergegeben. Damit kann alte `dev4`-Evidence nicht mehr als RC-Nachweis verwendet werden.

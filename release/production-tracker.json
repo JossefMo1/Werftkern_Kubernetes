@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T08:09:00Z",
+  "updatedAt": "2026-12-04T08:18:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-11-22T14:30:00Z",
@@ -17,7 +17,8 @@
       "Die Evidence bleibt ausdrücklich unqualified-lab-mechanics-only; not production evidence. Immutable RC, SBOM, Signierung/Provenienz, Nutzerfeedback, Maintainer-Prüfung und finaler Go/No-Go bleiben offen.",
       "Main 04f962e8 enthält jetzt den taggebundenen Native-RC-Workflow für reproduzierbaren Paketbau, SPDX-SBOM und GitHub-OIDC-Attestierungen. Da v0.2.0-rc.1 noch nicht existiert und der Workflow noch nicht auf einem Tag gelaufen ist, schließt diese Pipeline-Vorbereitung kein RC- oder Production-Gate.",
       "Der einmalige autorisierte Versuch, v0.2.0-rc.1 exakt auf Main 9659f0c9 zu taggen, scheiterte an fehlenden GitHub-Anmeldedaten der verfügbaren Schreibverbindung. Es wurde kein Tag und kein Ersatz-Branch erstellt; dieser Berechtigungsversuch wird nicht wiederholt."
-      ,"PR #660 korrigiert die RC-Live-Gates: Bei einem positiven v0.2.0-rc.N-Tag verwenden real-vm, Upgrade/Rollback und Load/Soak ausschließlich das im selben Tag-Lauf gebaute native-rc-package und prüfen Tag, Debian-Version, BUILD-INFO und Quell-Commit. Die PR-Checks 47294032349, 47294032153 und 47294032218 bestanden; kein Production-Gate wurde geschlossen."
+      ,"PR #660 korrigiert die RC-Live-Gates: Bei einem positiven v0.2.0-rc.N-Tag verwenden real-vm, Upgrade/Rollback und Load/Soak ausschließlich das im selben Tag-Lauf gebaute native-rc-package und prüfen Tag, Debian-Version, BUILD-INFO und Quell-Commit. Die PR-Checks 47294032349, 47294032153 und 47294032218 bestanden; kein Production-Gate wurde geschlossen.",
+      "PR #661 synchronisierte Tracker und Status auf den Merge-Commit db27ffd4. Die PR-Checks 47295705407, 47295705245 und 47295705222 bestanden; privilegierte Live-Jobs wurden planmäßig übersprungen."
     ],
     "blockingGates": [
       "immutable-release-candidate-and-reproducible-artifacts",
@@ -36,7 +37,7 @@
   "lastCompleted": {
     "commit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/634",
-    "summary": "Letzter qualifizierter Labor-Lauf bleibt 46648790536 auf e9e9df3; Main bc37712d enthält danach Supply-Chain-/RC-Identitäts-Härtung, den taggebundenen Native-RC-Workflow, die RC-Paketbindung der Live-Gates und die synchronisierte Dokumentation. Der einmalige Tag-Versuch ist mangels GitHub-Anmeldedaten blockiert; productionReady=false."
+    "summary": "Letzter qualifizierter Labor-Lauf bleibt 46648790536 auf e9e9df3; Main db27ffd4 enthält danach Supply-Chain-/RC-Identitäts-Härtung, den taggebundenen Native-RC-Workflow, die RC-Paketbindung der Live-Gates und die synchronisierte Dokumentation. Der einmalige Tag-Versuch ist mangels GitHub-Anmeldedaten blockiert; productionReady=false."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
@@ -55,7 +56,7 @@
       "productionReady bleibt false, bis alle anwendbaren Gates, Maintainer-Prüfung und Go/No-Go dokumentiert sind."
     ],
     "safeRollback": "Nur ephemeren Ubuntu-24.04-Runner verwenden; bei Fehler Evidence erhalten und Host nicht wiederverwenden.",
-    "nextStep": "Einmalig dokumentierter Berechtigungsblocker: v0.2.0-rc.1 muss extern auf dem unveränderten aktuellen Main-Commit bc37712d erstellt werden. Danach den taggebundenen Lauf auswerten; er muss Punkte 14–30 sowie 88–90 durch tatsächliche commit-, Paket- und digestgebundene Evidence belegen. Bis dahin unabhängige Code-/QA-Arbeit fortsetzen und keine weitere Tag-Erstellung wiederholen.",
+    "nextStep": "Einmalig dokumentierter Berechtigungsblocker: v0.2.0-rc.1 muss extern auf dem unveränderten aktuellen Main-Commit db27ffd4 erstellt werden. Danach den taggebundenen Lauf auswerten; er muss Punkte 14–30 sowie 88–90 durch tatsächliche commit-, Paket- und digestgebundene Evidence belegen. Bis dahin unabhängige Code-/QA-Arbeit fortsetzen und keine weitere Tag-Erstellung wiederholen.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -177,6 +178,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47294032153",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47294032218",
       "rcLivePackageBinding=merged; rcTagRun=false; productionReady=false",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/661",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705407",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705245",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705222",
+      "trackerCurrentMain=db27ffd4; productionReady=false",
       "productionReady=false"
     ],
     "lastTechnicalMerges": [
@@ -209,6 +216,11 @@
         "pullRequest": 660,
         "mergeCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
         "summary": "RC-Live-Gates verwenden bei einem v0.2.0-rc.N-Tag nur noch das im selben Tag-Lauf gebaute RC-Paket; PR-Checks erfolgreich, privilegierte Live-Gates weiterhin nur auf positivem RC-Tag."
+      },
+      {
+        "pullRequest": 661,
+        "mergeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
+        "summary": "Tracker und deutsche Status-/Roadmap-Dokumente auf den Merge-Commit db27ffd4 synchronisiert; PR-Checks bestanden, keine Live-Gates geschlossen."
       }
     ]
   },
@@ -2198,12 +2210,12 @@
     ]
   },
   "nextCandidateRequired": true,
-  "commit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
+  "commit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "codeCommit": "04f962e88db596d07c0f356bd6c439a8967f81ad",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
-  "summary": "Main bc37712d enthält die RC-Live-Gate-Korrektur aus PR #660: reale VM-, Upgrade/Rollback- und Load/Soak-Jobs verwenden bei einem RC-Tag ausschließlich das im selben Tag-Lauf gebaute native-rc-package. Die PR-Checks sind erfolgreich; v0.2.0-rc.1 konnte mangels GitHub-Anmeldedaten nicht erstellt werden. Countdown 64/100, productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
+  "summary": "Main db27ffd4 enthält die RC-Live-Gate-Korrektur aus PR #660 und die Tracker-Synchronisierung aus PR #661: reale VM-, Upgrade/Rollback- und Load/Soak-Jobs verwenden bei einem RC-Tag ausschließlich das im selben Tag-Lauf gebaute native-rc-package. Die PR-Checks sind erfolgreich; v0.2.0-rc.1 konnte mangels GitHub-Anmeldedaten nicht erstellt werden. Countdown 64/100, productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/661",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
     "mergeCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
@@ -2216,7 +2228,7 @@
     ],
     "summary": "PR #660 korrigiert die zuvor nicht RC-gebundene Paketwahl der privilegierten Live-Gates. Bei einem v0.2.0-rc.N-Tag werden Paket, Debian-Version und Runtime-Version aus demselben Tag-Checkout gebunden; ohne tatsächlichen Tag-Lauf bleibt dies Pipeline-Preflight.",
     "liveGateStatus": "passed-automated-pipeline-preflight-only-no-immutable-rc-run",
-    "currentMainCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
+    "currentMainCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
     "sourceHardeningCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
     "automatedChecks": {
       "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47294032349",
@@ -2240,8 +2252,8 @@
       "qualification": "tag-bound-native-rc-pipeline-preflight-only; not production evidence"
     }
   },
-  "documentationMergedCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f",
-  "documentationSummary": "PR #660 synchronisierte den deutschen E2E-Plan mit der RC-Paketbindung der privilegierten Live-Gates; der Merge-Commit ist bc37712d. Die PR-Checks bestanden; der einmalige Tag-Versuch auf v0.2.0-rc.1 ist wegen fehlender GitHub-Anmeldedaten blockiert. Countdown bleibt 64/100 und productionReady=false.",
+  "documentationMergedCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
+  "documentationSummary": "PR #661 synchronisierte Tracker, STATUS und ROADMAP mit dem Merge-Commit db27ffd4. Die PR-Checks bestanden; der einmalige Tag-Versuch auf v0.2.0-rc.1 ist wegen fehlender GitHub-Anmeldedaten blockiert. Countdown bleibt 64/100 und productionReady=false.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-tag-bound-native-rc-pipeline-preflight",
     "sourceCommit": "e9e9df3286a14b6268b994fef920cd3c5ce9365f",
@@ -2424,5 +2436,5 @@
       "qualification": "RC package binding correction; not production evidence"
     }
   },
-  "currentMainDocumentationCommit": "bc37712d9f1b75719f9157337ddb22c84e96728f"
+  "currentMainDocumentationCommit": "db27ffd49965aea952e13826e0899960b4a5898a"
 }
