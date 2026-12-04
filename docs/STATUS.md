@@ -1919,3 +1919,16 @@ Die PR-Prüfungen [Native 46685160989](https://github.com/JossefMo1/Werftkern_Ku
 
 [PR #667](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667) wurde als [c3ad3e62](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/c3ad3e623edb314cd6d17ae65d65443bd072b58c) gemergt. Der mTLS-Control-Plane-Client deaktiviert jetzt ambienten `HTTP_PROXY`/`HTTPS_PROXY`-Proxy-Fallback durch `Proxy: nil`; ein Regressionstest verhindert eine spätere Aufweichung. Native [47329145634](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329145634), Kubernetes/Contracts [47329145288](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329145288), Source/Privacy [47329145725](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329145725) sowie die Post-Merge-Läufe [47329583590](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329583590), [47329583615](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329583615) und [47329583572](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47329583572) bestanden. Diese Härtung ist Security-/Runtime-Preflight; sie schließt kein Live-Single-Host-Production-Gate. Der unveränderte RC-Kandidat bleibt `db27ffd4`, `v0.2.0-rc.1` ist weiterhin nicht erstellt, Countdown **64/100**, `productionReady=false`.
 
+## Same-commit-RC-Evidence-Konsolidierung — PR #694 (2026-12-04)
+
+[PR #694](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/694) wurde als Merge [4bce48b2d6f032e601980e74910958017e601615](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/4bce48b2d6f032e601980e74910958017e601615) übernommen. Der neue fail-closed Checker \
+`scripts/check-native-rc-evidence-consolidation.py` bindet für den unveränderten RC \
+`v0.2.0-rc.1` den Tag, den Quell-Commit, Paket-/Artefakt-Digests, die Live-Qualification und die Operator-Dokumentation an denselben Kandidaten. CI erzeugt dafür \
+`evidence/native-rc-evidence-consolidation.json`; ein blockierter Bericht ist zulässig und bleibt \
+`productionReady=false`.
+
+Die Prüfung qualifiziert den RC nicht: Die Native-Qualification-Datei ist nicht an den RC-Commit gebunden, die GitHub-Pre-Release meldet `immutable=false` und enthält keine Assets. Punkte 91–95, Maintainer-Review, Nutzerfeedback und Go/No-Go bleiben offen. Die taggebundenen RC-Digests bleiben unverändert: Source \
+`db27ffd49965aea952e13826e0899960b4a5898a`, Paket \
+`82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`, RC-Artefakt \
+`sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`. \
+`productionReady=false`, Entscheidung `no-go`; HA/Multi-Host/Kubernetes-Production bleiben zurückgestellt.
