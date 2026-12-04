@@ -84,6 +84,122 @@ assert len({x["id"] for x in a})==n
 ' "$expected"
 }
 assert_state 2
+stage=invalid-state-rejection
+werft status --json | python3 - "$private/invalid-before.json" <<'PY'
+import json
+import pathlib
+import sys
+state = json.load(sys.stdin)
+workload = state["workloads"]["demo"]
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "generation": workload["generation"],
+    "phase": workload["phase"],
+    "spec": workload["spec"],
+}, sort_keys=True, separators=(",", ":")) + "\n")
+PY
+python3 - "$private/invalid-state.json" "$private/invalid-before.json" <<'PY'
+import copy
+import json
+import pathlib
+import sys
+before = json.loads(pathlib.Path(sys.argv[2]).read_text())
+spec = copy.deepcopy(before["spec"])
+spec["image"] = "invalid-image-reference"
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "apiVersion": "werftkern/v1alpha1",
+    "name": "demo",
+    "expectedGeneration": before["generation"],
+    "spec": spec,
+}) + "\n")
+PY
+invalid_exit=0
+werft apply "$private/invalid-state.json" > "$private/invalid-state.log" 2>&1 || invalid_exit=$?
+[[ "$invalid_exit" -ne 0 ]]
+grep -q -- "IMAGE_DIGEST_REQUIRED" "$private/invalid-state.log"
+werft status --json | python3 - "$private/invalid-after.json" <<'PY'
+import json
+import pathlib
+import sys
+state = json.load(sys.stdin)
+workload = state["workloads"]["demo"]
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "generation": workload["generation"],
+    "phase": workload["phase"],
+    "spec": workload["spec"],
+}, sort_keys=True, separators=(",", ":")) + "\n")
+PY
+cmp "$private/invalid-before.json" "$private/invalid-after.json"
+python3 - "$out/invalid-state-rejection.json" "$private/invalid-state.log" "$private/invalid-before.json" "$private/invalid-after.json" "$invalid_exit" <<'PY'
+import json
+import pathlib
+import sys
+output, log_path, before_path, after_path, exit_code = sys.argv[1:]
+log = pathlib.Path(log_path).read_text(errors="replace")
+assert "IMAGE_DIGEST_REQUIRED" in log
+assert pathlib.Path(before_path).read_bytes() == pathlib.Path(after_path).read_bytes()
+pathlib.Path(output).write_text(json.dumps({
+    "suite": "real-ubuntu-single-host-invalid-state",
+    "attempt": "apply-invalid-image-digest",
+    "exitCode": int(exit_code),
+    "errorCode": "IMAGE_DIGEST_REQUIRED",
+    "stateUnchanged": True,
+    "productionReady": False,
+    "qualification": "unqualified-lab-mechanics-only; not production evidence",
+}, indent=2) + "\n")
+PY
+stage=error-journal
+journal_file="$private/invalid-state-journal.jsonl"
+journal_capture=failed
+if journalctl --no-pager --quiet --output=json --since "$start" -u werftkern-control.service -u werftkern-agent.service -u werftkern-etcd.service > "$journal_file" 2> "$private/invalid-state-journal.err"; then
+  journal_capture=passed
+fi
+[[ "$journal_capture" == "passed" ]]
+python3 - "$out/error-journal-review.json" "$journal_file" <<'PY'
+import json
+import pathlib
+import re
+import sys
+output, journal_path = sys.argv[1:]
+lines = pathlib.Path(journal_path).read_text(errors="replace").splitlines()
+error_pattern = re.compile(r"\b(error|failed|fatal|panic|oom|out of memory|segfault|leak)\b", re.IGNORECASE)
+leak_pattern = re.compile(r"\b(leak|oom|out of memory|segfault)\b", re.IGNORECASE)
+known_transient = re.compile(r"heartbeat_failed; keeping last durable desired state", re.IGNORECASE)
+known_informational = re.compile(r"^failed to detect default host \(address family not supported by protocol\)$", re.IGNORECASE)
+error_lines = 0
+known_transient_count = 0
+known_informational_count = 0
+leak_markers = 0
+journal_lines = 0
+for raw in lines:
+    try:
+        entry = json.loads(raw)
+    except json.JSONDecodeError:
+        continue
+    journal_lines += 1
+    message = str(entry.get("MESSAGE", ""))
+    is_error = bool(error_pattern.search(message))
+    error_lines += int(is_error)
+    known_transient_count += int(bool(known_transient.search(message)))
+    known_informational_count += int(bool(known_informational.search(message)))
+    leak_markers += int(bool(leak_pattern.search(message)))
+unexpected = max(0, error_lines - known_transient_count - known_informational_count)
+assert leak_markers == 0
+assert unexpected == 0
+pathlib.Path(output).write_text(json.dumps({
+    "suite": "real-ubuntu-single-host-error-journal",
+    "capture": "passed",
+    "journalLines": journal_lines,
+    "errorLines": error_lines,
+    "knownTransientMarkers": known_transient_count,
+    "knownInformationalMarkers": known_informational_count,
+    "unexpectedErrorLines": unexpected,
+    "leakMarkers": leak_markers,
+    "review": "passed",
+    "productionReady": False,
+    "qualification": "unqualified-lab-mechanics-only; not production evidence",
+}, indent=2) + "\n")
+PY
+stage=service-restart
 cluster="$(werft status --json | python3 -c 'import sys,json;print(json.load(sys.stdin)["clusterId"])')"
 filter="org.werftkern.runtime.cluster=$cluster"
 probe() {
