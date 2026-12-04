@@ -1,3 +1,9 @@
+## Tracker nach Merge #661 auf aktuellem Main (2026-12-04)
+
+Der Tracker- und Dokumentations-PR [#661](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/661) wurde als [db27ffd4](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/db27ffd49965aea952e13826e0899960b4a5898a) in `main` übernommen. Die PR-Checks [Native 47295705407](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705407), [Kubernetes 47295705245](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705245) und [Source/Privacy 47295705222](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47295705222) bestanden; die privilegierten Live-Jobs wurden planmäßig übersprungen.
+
+Der aktuelle Kandidat ist `db27ffd4`, Countdown **64/100**, `productionReady=false`, No-Go. Erst ein autorisierter `v0.2.0-rc.1`-Tag auf diesem unveränderten Main-Commit kann die offenen RC-/Supply-Chain- und Live-Gates prüfen.
+
 ## RC-Live-Gates an unveränderliches Paket gebunden (2026-12-04)
 
 PR [#660](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660) ist als Main [bc37712d](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/bc37712d9f1b75719f9157337ddb22c84e96728f) gemergt. Die reale VM-, Upgrade/Rollback- und Load/Soak-Prüfung akzeptiert bei einem positiven `v0.2.0-rc.N`-Tag jetzt ausschließlich das im selben Tag-Lauf gebaute `native-rc-package`; Tag, Debian-Version, BUILD-INFO und erwartete Runtime-Version werden an den jeweiligen Harness gebunden. Das verhindert, dass ein altes `dev4`-Paket als RC-Evidence erscheint.
