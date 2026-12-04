@@ -228,8 +228,9 @@ type inspection struct {
 			IPAddress string `json:"IPAddress"`
 		} `json:"Networks"`
 	} `json:"NetworkSettings"`
-	ID     string `json:"Id"`
-	Image  string `json:"Image"`
+	ID          string   `json:"Id"`
+	Image       string   `json:"Image"`
+	RepoDigests []string `json:"RepoDigests"`
 	Config struct {
 		Image   string            `json:"Image"`
 		Labels  map[string]string `json:"Labels"`
@@ -251,6 +252,35 @@ func (d *Docker) inspect(ctx context.Context, id string) (inspection, int, error
 func (d *Docker) owned(c inspection, id string) bool {
 	return c.Config.Labels[clusterLabel] == d.ClusterID && c.Config.Labels[allocationLabel] == id
 }
+// imageIdentityMatches binds an immutable image reference to the identity
+// returned by Docker. A successful inspect alone is insufficient: a daemon,
+// mirror, or stale local tag must not satisfy a digest-pinned workload with a
+// different image. Local content IDs are accepted for sha256:<id> references;
+// registry references additionally require the requested digest in RepoDigests
+// or an exact Config.Image echo from the daemon.
+func imageIdentityMatches(meta inspection, requested string) bool {
+	if requested == "" {
+		return false
+	}
+	if meta.Config.Image == requested {
+		return true
+	}
+	if strings.HasPrefix(requested, "sha256:") {
+		return meta.ID == requested || meta.Image == requested
+	}
+	at := strings.LastIndex(requested, "@sha256:")
+	if at < 1 {
+		return false
+	}
+	digest := requested[at+1:]
+	for _, got := range meta.RepoDigests {
+		if got == requested || strings.HasSuffix(got, "@"+digest) {
+			return true
+		}
+	}
+	return false
+}
+
 func (d *Docker) image(ctx context.Context, image string, refs []model.VolumeRef) error {
 	covered := func(volumes map[string]any) bool {
 		for p := range volumes {
@@ -269,6 +299,9 @@ func (d *Docker) image(ctx context.Context, image string, refs []model.VolumeRef
 	var meta inspection
 	status, e := d.request(ctx, "GET", "/images/"+url.PathEscape(image)+"/json", nil, &meta)
 	if e == nil {
+		if !imageIdentityMatches(meta, image) {
+			return errors.New("IMAGE_DIGEST_MISMATCH")
+		}
 		if !covered(meta.Config.Volumes) {
 			return errors.New("IMAGE_VOLUME_DECLARATIONS_UNSUPPORTED")
 		}
@@ -305,6 +338,9 @@ func (d *Docker) image(ctx context.Context, image string, refs []model.VolumeRef
 	_, e = d.request(ctx, "GET", "/images/"+url.PathEscape(image)+"/json", nil, &meta)
 	if e != nil {
 		return errors.New("IMAGE_PULL_VERIFICATION_FAILED")
+	}
+	if !imageIdentityMatches(meta, image) {
+		return errors.New("IMAGE_DIGEST_MISMATCH")
 	}
 	if !covered(meta.Config.Volumes) {
 		return errors.New("IMAGE_VOLUME_DECLARATIONS_UNSUPPORTED")
