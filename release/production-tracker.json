@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T15:01:00Z",
+  "updatedAt": "2026-12-04T16:40:01.153Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -27,7 +27,11 @@
       "PR #670 wurde als Merge 755f754a9226e9a159ebd22e973e796e5a6a1a61 übernommen und synchronisiert STATUS, ROADMAP, Ubuntu-Installation sowie den E2E-Plan mit den tatsächlichen RC1-Digests und den offenen Gates. Diese Dokumentation ist kein Production-Gate; productionReady=false.",
       "Die GitHub-Pre-Release v0.2.0-rc.1 meldet immutable=false und enthält keine Release-Assets. Deshalb wird nur die im Workflow verifizierte Tag-/Commit-/Digest-Bindung als RC-Evidence akzeptiert; eine unveränderliche GitHub-Publikation ist nicht behauptet.",
       "PR #672 dokumentiert die tatsächliche GitHub-Release-Grenze (Pre-Release, keine Assets, immutable=false) und akzeptiert keine unveränderliche GitHub-Publikation als gegeben. Main-Handoff ist f5f6115fdcde1bcbb2787234770b72f121b1c223; der eingefrorene RC bleibt unverändert.",
-      "PR #674 wurde am 2026-12-04 als Merge 7294394e77c2bd813c0768a940fbab233c3831e0 übernommen. Der Ubuntu-VM-Harness erfasst für künftige Kandidaten die fail-closed Ablehnung eines ungültigen Image-Referenz-Manifests ohne Zustandsmutation sowie eine Fehlerjournal-/Leak-Prüfung. Das requalifiziert v0.2.0-rc.1 nicht; Punkte 57–58 und productionReady=false bleiben unverändert."
+      "PR #674 wurde am 2026-12-04 als Merge 7294394e77c2bd813c0768a940fbab233c3831e0 übernommen. Der Ubuntu-VM-Harness erfasst für künftige Kandidaten die fail-closed Ablehnung eines ungültigen Image-Referenz-Manifests ohne Zustandsmutation sowie eine Fehlerjournal-/Leak-Prüfung. Das requalifiziert v0.2.0-rc.1 nicht; Punkte 57–58 und productionReady=false bleiben unverändert.",
+      "PR #676 (Merge b61034e602a0508903b2806684443351c2eee717) synchronisiert den E2E-Handoff mit Main 9148cd9 und dokumentiert, dass die neuen negativen Evidence-Dateien nur künftige Kandidaten qualifizieren; der unveränderte RC1 bleibt unqualifiziert.",
+      "PR #677 (Merge 8866ad1dd207cc83f8a4324f16f207b373a9dd16) schreibt bei fail-closed Journal-Prüfung redigierte Marker-Evidence; Main-Lauf 47375488124 zeigte drei echte gRPC-Lifecycle-Marker und scheiterte deshalb korrekt, ohne RC1 zu verändern.",
+      "PR #678 (Merge 1078e260caa58984c5d409a51f62a0d77924ea0d) erlaubt ausschließlich die zwei beobachteten gRPC-Shutdown-Formate; alle anderen Marker bleiben unerwartet.",
+      "PR #679 (Merge 08ad4c81139e6dca1fb9d142b23f0979c201ce16) akzeptiert zusätzlich die tatsächlich beobachtete optionale Schreibweise `dialing dial tcp`. Main-Lauf 47377220899 erzeugte echte Ubuntu-Evidence mit knownExpectedMarkers=3, unexpectedErrorLines=0, leakMarkers=0 und invalid-state stateUnchanged=true. Diese Evidence ist unqualified-lab-mechanics-only und kein RC-/Production-Gate; Punkte 57–58 sowie 91–100 bleiben offen."
     ],
     "blockingGates": [
       "same-commit evidence consolidation and installation/troubleshooting documentation",
@@ -52,7 +56,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "Der unveränderte RC v0.2.0-rc.1 ist gebaut und live geprüft. Jetzt müssen dieselben Evidence-Digests in Tracker, Status/Runbook und Maintainer-Prüfung zusammengeführt werden; productionReady bleibt false.",
+    "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt live geprüft, aber nicht production-ready. Main 08ad4c8 hat den künftigen fail-closed Invalid-State-/Error-Journal-Harness mit echter Ubuntu-Evidence bestätigt; dieselbe Evidence requalifiziert den RC1 nicht.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -200,7 +204,21 @@
       "GitHub OIDC release-set attestation verified",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/674",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7294394e77c2bd813c0768a940fbab233c3831e0",
-      "invalid-state-and-journal-harness-merged; rcLiveEvidenceUnchanged=true"
+      "invalid-state-and-journal-harness-merged; rcLiveEvidenceUnchanged=true",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/676",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/677",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/678",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/679",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47377220899",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47377220899/job/145196789394",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47377220899/artifacts/15861493211",
+      "sha256:4a2753003136f30d1a2fd52e99222e1ea7b829b5832cb78fd0ea3fab5722f98b",
+      "sourceCommit=08ad4c81139e6dca1fb9d142b23f0979c201ce16",
+      "packageSha256=a2c928afb5909a8b59f71b2b30e13b70751ed9112174e5f2ba0efd9599645394",
+      "knownExpectedMarkers=3",
+      "unexpectedErrorLines=0",
+      "leakMarkers=0",
+      "invalidState.stateUnchanged=true"
     ]
   },
   "workstreams": [
@@ -2238,8 +2256,8 @@
   "codeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/672",
-  "summary": "Der unveränderte RC v0.2.0-rc.1 zeigt auf db27ffd49965aea952e13826e0899960b4a5898a. Taggebundener RC-Build 47334875813 und Native-Live-Lauf 47334875776 sind erfolgreich; RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63, Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746. PR #672 dokumentiert die GitHub-Release-Grenze immutable=false/no-assets auf Main f5f6115fdcde1bcbb2787234770b72f121b1c223. Countdown 84/100, productionReady=false.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/674",
+  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 08ad4c8 enthält den diagnostischen, eng allowlisteten Error-Journal-Harness; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/679",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/667",
     "mergeCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
@@ -2393,13 +2411,33 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "f5f6115fdcde1bcbb2787234770b72f121b1c223",
-  "currentMainCommit": "7294394e77c2bd813c0768a940fbab233c3831e0",
+  "currentMainDocumentationCommit": "b61034e602a0508903b2806684443351c2eee717",
+  "currentMainCommit": "08ad4c81139e6dca1fb9d142b23f0979c201ce16",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
       "mergeCommit": "c3ad3e623edb314cd6d17ae65d65443bd072b58c",
       "summary": "mTLS-Control-Plane-Client erbt keine ambienten HTTP(S)_PROXY-Einstellungen mehr; Regressionstest und Security-Contract sichern die Transportgrenze. PR- und Post-Merge-Checks erfolgreich, kein RC-Gate geschlossen."
+    },
+    {
+      "pullRequest": 676,
+      "mergeCommit": "b61034e602a0508903b2806684443351c2eee717",
+      "summary": "E2E-Handoff-Dokumentation auf Main synchronisiert; keine RC-Qualifikation."
+    },
+    {
+      "pullRequest": 677,
+      "mergeCommit": "8866ad1dd207cc83f8a4324f16f207b373a9dd16",
+      "summary": "Fail-closed Journal-Prüfung bewahrt redigierte Marker-Evidence für Diagnose."
+    },
+    {
+      "pullRequest": 678,
+      "mergeCommit": "1078e260caa58984c5d409a51f62a0d77924ea0d",
+      "summary": "Allowlist akzeptiert nur beobachtete gRPC-Lifecycle-Shutdownmarker; unbekannte Marker bleiben Fehler."
+    },
+    {
+      "pullRequest": 679,
+      "mergeCommit": "08ad4c81139e6dca1fb9d142b23f0979c201ce16",
+      "summary": "Allowlist akzeptiert optionalen Doppelpunkt in der beobachteten gRPC-Dialing-Meldung; Main-Live-Harness besteht, RC bleibt unverändert."
     }
   ],
   "releaseCandidate": {
@@ -2533,5 +2571,32 @@
       "assets": [],
       "note": "GitHub-Release-Metadaten sind nicht unveränderlich; die RC-Evidence ist an Tag, Commit, Paketdigest und signierte Workflow-Artefakte gebunden."
     }
+  },
+  "mainHarnessEvidence": {
+    "sourceCommit": "08ad4c81139e6dca1fb9d142b23f0979c201ce16",
+    "workflowRunId": 47377220899,
+    "workflow": "Native runtime source and package checks",
+    "vmJobId": 145196789394,
+    "artifactId": 15861493211,
+    "artifactDigest": "sha256:4a2753003136f30d1a2fd52e99222e1ea7b829b5832cb78fd0ea3fab5722f98b",
+    "packageName": "werftkern_0.2.0~dev4_amd64.deb",
+    "packageSha256": "a2c928afb5909a8b59f71b2b30e13b70751ed9112174e5f2ba0efd9599645394",
+    "invalidState": {
+      "exitCode": 1,
+      "errorCode": "IMAGE_DIGEST_REQUIRED",
+      "stateUnchanged": true,
+      "productionReady": false
+    },
+    "journal": {
+      "journalLines": 113,
+      "errorLines": 5,
+      "knownInformationalMarkers": 2,
+      "knownExpectedMarkers": 3,
+      "unexpectedErrorLines": 0,
+      "leakMarkers": 0,
+      "review": "passed",
+      "productionReady": false
+    },
+    "qualification": "unqualified-lab-mechanics-only; not production evidence"
   }
 }
