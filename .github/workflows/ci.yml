@@ -64,6 +64,15 @@ jobs:
           set -e
           test "$gate_status" -eq 0 -o "$gate_status" -eq 1
           python3 -c 'import json; d=json.load(open("evidence/production-blockers.json")); assert not d["productionReady"] and d["status"] in {"BLOCKED", "EVIDENCE_CONSISTENCY_PASSED"}' 
+          set +e
+          python3 scripts/check-native-rc-evidence-consolidation.py \
+            --candidate-tag "$(jq -er '.releaseCandidate.tag' release/production-tracker.json)" \
+            --source-commit "$(jq -er '.releaseCandidate.sourceCommit' release/production-tracker.json)" \
+            --output evidence/native-rc-evidence-consolidation.json
+          consolidation_status=$?
+          set -e
+          test "$consolidation_status" -eq 0 -o "$consolidation_status" -eq 1
+          python3 -c 'import json; d=json.load(open("evidence/native-rc-evidence-consolidation.json")); assert not d["productionReady"] and d["sourceCommit"] == json.load(open("release/production-tracker.json"))["releaseCandidate"]["sourceCommit"]'
           node --check internal/dashboard/assets/app.js
           bash -n scripts/build-deb.sh tests/e2e/ubuntu-vm.sh tests/e2e/ubuntu-upgrade-rollback.sh
       - name: Check reachable Go vulnerabilities
