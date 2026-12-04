@@ -63,6 +63,25 @@ func TestMutualTLSRequired(t *testing.T) {
 		t.Fatal("unexpected TLS version")
 	}
 }
+
+func TestServerPinsMutualTLSDefaults(t *testing.T) {
+	ca, _ := CA("test", time.Now())
+	server, _ := Issue(ca, "control", "cluster", []string{"127.0.0.1"}, true, time.Now())
+	cfg, err := Server(ca.Cert, server)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.MinVersion != tls.VersionTLS13 {
+		t.Fatalf("TLS minimum downgraded: %v", cfg.MinVersion)
+	}
+	if cfg.ClientAuth != tls.RequireAndVerifyClientCert {
+		t.Fatalf("client authentication is not mandatory: %v", cfg.ClientAuth)
+	}
+	if !cfg.SessionTicketsDisabled {
+		t.Fatal("session tickets must be disabled for the control-plane listener")
+	}
+}
+
 func TestEtcdPeerCertificateCanServeAndConnect(t *testing.T) {
 	ca, _ := CA("test", time.Now())
 	p, _ := Issue(ca, "etcd-server", "cluster", []string{"127.0.0.1"}, true, time.Now())
@@ -126,3 +145,4 @@ func TestClientFilesRejectsUnsafePrivateKeyFiles(t *testing.T) {
 		t.Fatal("symlinked private key accepted")
 	}
 }
+
