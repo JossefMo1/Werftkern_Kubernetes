@@ -37,6 +37,22 @@ class NativeSecurityGateContractTests(unittest.TestCase):
             ci_text.index("scripts/check-native-security-gate.py"),
         )
 
+    def test_external_output_path_is_reported_without_crashing(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("native_security_gate", SCRIPT)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        root = ROOT.resolve()
+        self.assertEqual(
+            module.evidence_ref(root / "evidence" / "gate.txt", root),
+            "evidence/gate.txt",
+        )
+        external = pathlib.Path("/tmp/werftkern-security-gate.txt")
+        self.assertEqual(module.evidence_ref(external, root), external.as_posix())
+
     def test_gate_is_fail_closed_and_never_claims_production(self):
         text = SCRIPT.read_text(encoding="utf-8")
         self.assertIn('"productionReady": False', text)
