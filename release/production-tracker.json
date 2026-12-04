@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-04T21:19:23Z",
+  "updatedAt": "2026-12-04T22:34:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2412,7 +2412,7 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "f1bf46d37c944dc9124f2d52021cbfc7a8fee737",
+  "currentMainDocumentationCommit": "577d7fe85ec4457f1c28418ec3491ad1a1ef2a21",
   "currentMainCommit": "08ad4c81139e6dca1fb9d142b23f0979c201ce16",
   "lastTechnicalMerges": [
     {
@@ -2459,6 +2459,11 @@
       "pullRequest": 690,
       "mergeCommit": "0c738cba870f6af898f8665fe47a4210d87b1475",
       "summary": "Manueller append-only Native-RC-Publikationspfad prüft nach Upload exakte Asset-Anzahl, eindeutige Basenames und GitHub-API-SHA-256-Digests gegen lokale SHA256SUMS; kein RC-/Production-Gate geschlossen."
+    },
+    {
+      "pullRequest": 692,
+      "mergeCommit": "577d7fe85ec4457f1c28418ec3491ad1a1ef2a21",
+      "summary": "STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE dokumentieren zusätzlich die fail-closed Prüfung exakter Asset-Anzahl, eindeutiger Basenames und GitHub-API-SHA-256-Digests; keine RC-/Production-Gate-Schließung."
     }
   ],
   "releaseCandidate": {
@@ -2620,7 +2625,7 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/688",
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/692",
   "latestToolingFix": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
     "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
