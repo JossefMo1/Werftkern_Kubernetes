@@ -122,6 +122,13 @@ class NativeRcEvidenceConsolidationTests(unittest.TestCase):
             report = self.run_check(root)
             self.assertIn("TRACKER_POINT_93_MUST_REMAIN_OPEN", report["blockers"])
 
+    def test_ci_records_consolidation_report_without_allowing_a_claim(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("check-native-rc-evidence-consolidation.py", workflow)
+        self.assertIn("native-rc-evidence-consolidation.json", workflow)
+        self.assertIn('test "$consolidation_status" -eq 0 -o "$consolidation_status" -eq 1', workflow)
+        self.assertIn('assert not d["productionReady"]', workflow)
+
     def test_duplicate_json_keys_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "duplicate.json"
