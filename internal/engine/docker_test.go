@@ -21,7 +21,7 @@ type dockerFixture struct {
 	c                               *inspection
 	creates, starts, stops, deletes int
 	create                          map[string]any
-	imageExists, volumes            bool
+	imageExists, volumes, imageIdentityMismatch bool
 	api, min                        string
 	containersBody                  string
 }
@@ -80,7 +80,14 @@ func (f *dockerFixture) serve(w http.ResponseWriter, r *http.Request) {
 		if f.volumes {
 			v["/data"] = map[string]any{}
 		}
-		json.NewEncoder(w).Encode(map[string]any{"Config": map[string]any{"Volumes": v}})
+		image := "sha256:" + strings.Repeat("c", 64)
+		if f.imageIdentityMismatch {
+			image = "sha256:" + strings.Repeat("d", 64)
+		}
+		json.NewEncoder(w).Encode(map[string]any{
+			"Id": image, "Image": image, "RepoDigests": []string{},
+			"Config": map[string]any{"Image": image, "Volumes": v},
+		})
 	case p == "/containers/create":
 		f.creates++
 		json.NewDecoder(r.Body).Decode(&f.create)
@@ -220,6 +227,28 @@ func TestEngineRejectsMissingLocalImageAndDeclaredVolumes(t *testing.T) {
 				t.Fatal(e)
 			}
 		})
+	}
+}
+
+func TestEngineRejectsImageDigestIdentityMismatch(t *testing.T) {
+	f := dockerTest(t)
+	f.imageIdentityMismatch = true
+	_, e := f.d.Ensure(context.Background(), allocation(), "127.0.0.1", func() bool { return true })
+	if e == nil || e.Error() != "IMAGE_DIGEST_MISMATCH" || f.creates != 0 {
+		t.Fatalf("mismatched image identity was accepted: err=%v creates=%d", e, f.creates)
+	}
+}
+
+func TestImageIdentityMatchesRegistryDigest(t *testing.T) {
+	digest := "sha256:" + strings.Repeat("a", 64)
+	requested := "registry.example/app@"+digest
+	meta := inspection{RepoDigests: []string{"registry.example/app@" + digest}}
+	if !imageIdentityMatches(meta, requested) {
+		t.Fatal("matching registry digest rejected")
+	}
+	meta.RepoDigests = []string{"registry.example/app@sha256:" + strings.Repeat("b", 64)}
+	if imageIdentityMatches(meta, requested) {
+		t.Fatal("different registry digest accepted")
 	}
 }
 func TestEngineStopsStaleStart(t *testing.T) {
