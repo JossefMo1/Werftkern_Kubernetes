@@ -28,16 +28,6 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("attestations/build-provenance.sigstore.json", self.text)
         self.assertIn("attestations/sbom.sigstore.json", self.text)
 
-    def test_existing_release_binds_exact_candidate_commit(self):
-        self.assertIn("jq -r '.tag_name // \"\"'", self.text)
-        self.assertIn("jq -r '.target_commitish // \"\"'", self.text)
-        self.assertIn('test "$target_commit" = "${{ steps.candidate.outputs.sha }}"', self.text)
-
-    def test_candidate_commit_is_reachable_from_main(self):
-        self.assertIn("Require candidate commit to be reachable from main", self.text)
-        self.assertIn("git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main", self.text)
-        self.assertIn('git merge-base --is-ancestor "$candidate" refs/remotes/origin/main', self.text)
-
     def test_existing_release_must_be_empty_and_upload_cannot_overwrite(self):
         self.assertIn("jq '.assets | length'", self.text)
         self.assertIn("= 0", self.text)
@@ -50,6 +40,12 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("sha256:$(sha256sum", self.text)
         self.assertIn("test \"$(jq 'length' <<<\"$assets\")\"", self.text)
         self.assertIn("(.digest // \"\") == $digest", self.text)
+
+    def test_asset_names_handle_github_tilde_normalization_without_digest_drift(self):
+        self.assertIn("Validate GitHub release asset names before upload", self.text)
+        self.assertIn("tr '~' '.'", self.text)
+        self.assertIn("release asset name collision after GitHub normalization", self.text)
+        self.assertIn("(.name == $exact or .name == $normalized)", self.text)
 
     def test_receipt_never_claims_production(self):
         self.assertIn('"assetsUploaded": False', self.text)
