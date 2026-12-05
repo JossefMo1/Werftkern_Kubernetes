@@ -41,6 +41,13 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("test \"$(jq 'length' <<<\"$assets\")\"", self.text)
         self.assertIn("(.digest // \"\") == $digest", self.text)
 
+    def test_asset_names_handle_github_tilde_normalization_without_digest_drift(self):
+        self.assertIn("Validate GitHub release asset names before upload", self.text)
+        self.assertIn("tr '~' '.'", self.text)
+        self.assertIn("release asset name collision after GitHub normalization", self.text)
+        self.assertIn("(.name == $exact or .name == $normalized)", self.text)
+        self.assertIn("(.digest // \\\"\\\") == $digest", self.text)
+
     def test_receipt_never_claims_production(self):
         self.assertIn('"assetsUploaded": False', self.text)
         self.assertIn('"qualification": "release-asset-publication-only; not production evidence"', self.text)
