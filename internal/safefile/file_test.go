@@ -56,6 +56,21 @@ func TestRefusesParentSymlink(t *testing.T) {
 		t.Fatal("real target changed")
 	}
 }
+func TestRefusesWritableParent(t *testing.T) {
+	root := t.TempDir()
+	unsafeDir := filepath.Join(root, "writable")
+	if err := os.Mkdir(unsafeDir, 0770); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(unsafeDir, "state.json")
+	if err := Write(path, []byte("must not be created"), 0600); err == nil {
+		t.Fatal("accepted group-writable parent")
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("wrote through untrusted parent: %v", err)
+	}
+}
+
 func TestReadJSONRefusesSymlinkedPaths(t *testing.T) {
 	d := t.TempDir()
 	real := filepath.Join(d, "real")
