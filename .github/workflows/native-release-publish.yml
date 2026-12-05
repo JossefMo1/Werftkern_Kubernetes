@@ -137,6 +137,23 @@ jobs:
           }, indent=2, sort_keys=True))
           PY
 
+      - name: Validate GitHub release asset names before upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A normalized_names=()
+          mapfile -d '' files < <(find release-assets -type f -print0 | sort -z)
+          test "${#files[@]}" -gt 0
+          for file in "${files[@]}"; do
+            name="$(basename "$file")"
+            normalized="$(printf '%s' "$name" | tr '~' '.')"
+            if [[ -n "${normalized_names[$normalized]+x}" ]]; then
+              echo "release asset name collision after GitHub normalization: $normalized" >&2
+              exit 1
+            fi
+            normalized_names["$normalized"]="$name"
+          done
+
       - name: Upload verified RC assets without overwrite
         shell: bash
         run: |
@@ -165,8 +182,9 @@ jobs:
           done
           test "$(jq 'length' <<<"$assets")" -eq "${#expected_digest[@]}"
           for name in "${!expected_digest[@]}"; do
-            jq -e --arg name "$name" --arg digest "${expected_digest[$name]}" '
-              any(.[]; .name == $name and (.size | tonumber) > 0 and (.digest // "") == $digest)
+            normalized="$(printf '%s' "$name" | tr '~' '.')"
+            jq -e --arg exact "$name" --arg normalized "$normalized" --arg digest "${expected_digest[$name]}" '
+              any(.[]; (.name == $exact or .name == $normalized) and (.size | tonumber) > 0 and (.digest // "") == $digest)
             ' <<<"$assets" >/dev/null
           done
           printf '%s\n' "Assets uploaded for $CANDIDATE_TAG with exact SHA-256 digests. productionReady remains false; no live gate was closed."
