@@ -28,6 +28,11 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("attestations/build-provenance.sigstore.json", self.text)
         self.assertIn("attestations/sbom.sigstore.json", self.text)
 
+    def test_existing_release_binds_exact_candidate_commit(self):
+        self.assertIn("jq -r '.tag_name // \"\"'", self.text)
+        self.assertIn("jq -r '.target_commitish // \"\"'", self.text)
+        self.assertIn('test "$target_commit" = "${{ steps.candidate.outputs.sha }}"', self.text)
+
     def test_existing_release_must_be_empty_and_upload_cannot_overwrite(self):
         self.assertIn("jq '.assets | length'", self.text)
         self.assertIn("= 0", self.text)
