@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T01:01:01.000Z",
+  "updatedAt": "2026-12-05T01:06:00.000Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -61,7 +61,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #704 ist als Merge d5e297ef4933f26a1e0c94cb2801529a7d35e87b übernommen. Die geordnete Primär-/Failover-Endpunktbehandlung ist durch PR-/CI-Nachweise geprüft; RC1 bleibt unverändert und nicht production-ready. Tracker-/Status-/Roadmap-Handoff folgt in PR #705.",
+    "summary": "PR #704 ist als Merge d5e297ef4933f26a1e0c94cb2801529a7d35e87b übernommen; PR #705 wurde als Merge 062c972479622811a02d3e00c53329cda905767e zur Tracker-/Status-/Roadmap-Synchronisierung übernommen. RC1 bleibt unverändert und nicht production-ready.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -73,7 +73,7 @@
       "productionReady bleibt false bis Maintainer-Review und Go/No-Go."
     ],
     "safeRollback": "RC unverändert lassen; nur neue Dokumentations-/Tracker-Commits auf Main zulassen.",
-    "nextStep": "PR #705 prüfen/mergen; danach Maintainer-Review, Nutzerfeedback und Go/No-Go für den unveränderten RC1 abwarten. Keine RC-Tag- oder Produktionsmutation.",
+    "nextStep": "Unveränderten RC1 einer unabhängigen Maintainer-Prüfung mit Nutzerfeedback vorlegen; danach same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung. Keine RC-Tag- oder Produktionsmutation.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -236,7 +236,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911764",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911785",
       "sourceCommit=d5e297ef4933f26a1e0c94cb2801529a7d35e87b",
-      "qualification=runtime-reliability-preflight-only; not production evidence"
+      "qualification=runtime-reliability-preflight-only; not production evidence",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/705",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/062c972479622811a02d3e00c53329cda905767e",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47458703117",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47458703129",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47458703153"
     ]
   },
   "workstreams": [
@@ -2316,8 +2321,8 @@
     },
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/700"
   },
-  "documentationMergedCommit": "934810e6b706797a9ef71b13ad0e4d28087732d6",
-  "documentationSummary": "PR #670 und PR #672 synchronisieren STATUS, ROADMAP, Ubuntu-Installations-, E2E- und Testrelease-Dokumentation. Die GitHub-Pre-Release v0.2.0-rc.1 hat keine Release-Assets und meldet immutable=false; nur die tag-/commit-/digestgebundene Workflow-Evidence ist verwertbar. RC bleibt db27ffd49965aea952e13826e0899960b4a5898a, Main ist 4776537919f44fc8d974e246ace42825a168db65. productionReady=false, Countdown 84/100. PR #697 dokumentiert zusätzlich die Docker-Digest-Identitätshärtung und den exakten Main-Stand. PR #699 ist als Runtime-/Datenintegritäts-Härtung dokumentiert; die Post-Merge-Checks bestanden, privilegierte Live-Jobs wurden übersprungen, und es wurde kein Production-Gate geschlossen. PR #700 wurde als Merge 934810e6b706797a9ef71b13ad0e4d28087732d6 übernommen und synchronisiert Tracker-/Status-/Roadmap-Handoff mit dem tatsächlichen Main-Stand. Die drei Post-Merge-Workflows (Native 47452266008, Kubernetes/Contracts 47452265934, Source/Privacy 47452265860) waren erfolgreich; dies schließt kein RC- oder Production-Gate. PR #703 dokumentiert die gemergte Join-/Endpoint-Härtung von PR #702 sowie die erfolgreichen PR-/Post-Merge-Checks; RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
+  "documentationMergedCommit": "062c972479622811a02d3e00c53329cda905767e",
+  "documentationSummary": "PR #705 synchronisiert production-tracker.json, STATUS.md und ROADMAP.md mit dem gemergten Runtime-Fix aus PR #704. Der aktuelle technische Main-Commit ist d5e297ef4933f26a1e0c94cb2801529a7d35e87b; die Dokumentationszusammenführung ist 062c972479622811a02d3e00c53329cda905767e. RC1 bleibt unverändert auf db27ffd49965aea952e13826e0899960b4a5898a, Countdown 84/100, productionReady=false und no-go.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-immutable-rc",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
@@ -2670,7 +2675,7 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/703",
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/705",
   "latestToolingFix": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
     "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
