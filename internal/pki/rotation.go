@@ -30,17 +30,11 @@ func Fingerprint(c *x509.Certificate) string {
 }
 
 func ReadBundle(path string) (Pair, error) {
-	if !filepath.IsAbs(path) {
+	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
 		return Pair{}, errors.New("CERTIFICATE_ABSOLUTE_PATH_REQUIRED")
 	}
-	for d := filepath.Dir(path); ; d = filepath.Dir(d) {
-		s, e := os.Lstat(d)
-		if e != nil || !s.IsDir() || s.Mode()&os.ModeSymlink != 0 {
-			return Pair{}, errors.New("CERTIFICATE_DIRECTORY_UNSAFE")
-		}
-		if d == "/" {
-			break
-		}
+	if e := validateBundleParents(path); e != nil {
+		return Pair{}, e
 	}
 	f, e := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if e != nil {
@@ -64,6 +58,18 @@ func ReadBundle(path string) (Pair, error) {
 		return Pair{}, e
 	}
 	return p, nil
+}
+
+func validateBundleParents(path string) error {
+	for d := filepath.Dir(path); ; d = filepath.Dir(d) {
+		s, e := os.Lstat(d)
+		if e != nil || validateCredentialParent(s) != nil {
+			return errors.New("CERTIFICATE_DIRECTORY_UNSAFE")
+		}
+		if d == "/" {
+			return nil
+		}
+	}
 }
 
 func leaf(p Pair) (*x509.Certificate, error) {
