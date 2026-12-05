@@ -11,7 +11,7 @@ import (
 	"syscall"
 )
 
-func validateDirectorySecurity(info os.FileInfo) error {
+func validateDirectorySecurity(info os.FileInfo, directParent bool) error {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {
 		return errors.New("PARENT_METADATA_UNAVAILABLE")
@@ -19,7 +19,17 @@ func validateDirectorySecurity(info os.FileInfo) error {
 	owner := uint32(st.Uid)
 	euid := uint32(os.Geteuid())
 	if owner != 0 && owner != euid {
-		return errors.New("PARENT_OWNER_UNTRUSTED")
+		// Only the direct destination parent must be owned by the service/root.
+		// Higher ancestors may belong to a trusted launcher account (for
+		// example the Actions temp root); symlink and writable checks still
+		// apply to every ancestor.
+		if directParent {
+			return errors.New("PARENT_OWNER_UNTRUSTED")
+		}
+		if info.Mode().Perm()&0022 != 0 {
+			return errors.New("PARENT_WRITABLE_UNTRUSTED")
+		}
+		return nil
 	}
 	if info.Mode().Perm()&0022 != 0 {
 		// Root-owned sticky directories such as /tmp are safe for the
@@ -33,6 +43,7 @@ func validateDirectorySecurity(info os.FileInfo) error {
 }
 
 func validateParentChain(path string) error {
+	first := true
 	for current := filepath.Clean(path); ; current = filepath.Dir(current) {
 		info, err := os.Lstat(current)
 		if err != nil {
@@ -51,9 +62,10 @@ func validateParentChain(path string) error {
 		if !info.IsDir() {
 			return errors.New("PARENT_NOT_DIRECTORY")
 		}
-		if err := validateDirectorySecurity(info); err != nil {
+		if err := validateDirectorySecurity(info, first); err != nil {
 			return err
 		}
+		first = false
 		parent := filepath.Dir(current)
 		if parent == current {
 			return nil
