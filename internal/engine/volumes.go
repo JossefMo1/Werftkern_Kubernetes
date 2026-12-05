@@ -23,6 +23,53 @@ type volumeIdentity struct {
 	GID       int    `json:"gid"`
 }
 
+// validateTrustedDirectoryParents checks every existing ancestor before a
+// privileged runtime root is created. This prevents MkdirAll from following a
+// symlinked or attacker-writable parent and materializing secrets/volumes outside
+// the configured tree.
+func validateTrustedDirectoryParents(path string) error {
+	current := filepath.Dir(filepath.Clean(path))
+	for {
+		info, err := os.Lstat(current)
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			return errors.New("RUNTIME_PARENT_DIRECTORY_UNSAFE")
+		}
+		owner, ok := info.Sys().(*syscall.Stat_t)
+		if !ok {
+			return errors.New("RUNTIME_PARENT_DIRECTORY_UNSAFE")
+		}
+		euid := uint32(os.Geteuid())
+		if owner.Uid != 0 && owner.Uid != euid {
+			return errors.New("RUNTIME_PARENT_DIRECTORY_UNSAFE")
+		}
+		if info.Mode().Perm()&0022 != 0 && (info.Mode()&os.ModeSticky == 0 || owner.Uid != 0) {
+			return errors.New("RUNTIME_PARENT_DIRECTORY_UNSAFE")
+		}
+		if current == "/" {
+			return nil
+		}
+		current = filepath.Dir(current)
+	}
+}
+
+func validateTrustedDirectory(path string) error {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm() != 0700 {
+		return errors.New("RUNTIME_DIRECTORY_UNSAFE")
+	}
+	owner, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || owner.Uid != uint32(os.Geteuid()) {
+		return errors.New("RUNTIME_DIRECTORY_UNSAFE")
+	}
+	return validateTrustedDirectoryParents(path)
+}
+
 func noSymlinkPath(path string) error {
 	p := filepath.Clean(path)
 	for {
@@ -62,14 +109,13 @@ func (d *Docker) volumeBinds(ctx context.Context, a model.Allocation) ([]string,
 	if !filepath.IsAbs(root) || strings.ContainsAny(root, ":\n\r") {
 		return nil, errors.New("VOLUME_ROOT_INVALID")
 	}
+	if e = validateTrustedDirectoryParents(root); e != nil {
+		return nil, errors.New("VOLUME_ROOT_NOT_PRIVATE")
+	}
 	if e = os.MkdirAll(root, 0700); e != nil {
 		return nil, e
 	}
-	if e = noSymlinkPath(root); e != nil {
-		return nil, e
-	}
-	st, e := os.Stat(root)
-	if e != nil || st.Mode().Perm() != 0700 {
+	if e = validateTrustedDirectory(root); e != nil {
 		return nil, errors.New("VOLUME_ROOT_NOT_PRIVATE")
 	}
 	out := []string{}
