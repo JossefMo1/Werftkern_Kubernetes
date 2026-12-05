@@ -4,6 +4,10 @@
 
 ## Roadmap-/Release-Stand
 
+## Restore-Zielzustand gegen stale Receipts gehärtet nach PR #707
+
+PR [#707](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/707) wurde als Merge [`e95c2e2017495e0ad8928a262297c0ea4bdcca73`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e95c2e2017495e0ad8928a262297c0ea4bdcca73) übernommen. Restore-Ziele mit vorhandenen Idempotency-Receipts werden fail-closed abgewiesen, damit verworfene Workloads nicht über alte Wiederholungs-Receipts wieder als erfolgreich erscheinen. Der Regressionstest und die PR-Checks [Native 47464328650](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328650), [Kubernetes/Contracts 47464328643](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328643) und [Source/Privacy 47464328619](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328619) waren erfolgreich; privilegierte Live-Jobs wurden planmäßig übersprungen. RC1 bleibt `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`.
+
 ## Primär-Endpunkt-Reihenfolge nach PR #704
 
 PR [#704](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/704) wurde als Merge [`d5e297ef4933f26a1e0c94cb2801529a7d35e87b`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5e297ef4933f26a1e0c94cb2801529a7d35e87b) übernommen. Die Client-Failover-Reihenfolge bewahrt `server` als primären Endpunkt, dedupliziert `servers` und begrenzt die Konfiguration auf fünf eindeutige Endpunkte. Regressionen sowie die PR-Checks [Native 47457911775](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911775), [Kubernetes/Contracts 47457911764](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911764) und [Source/Privacy 47457911785](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911785) waren erfolgreich. Die privilegierten Live-Jobs wurden planmäßig übersprungen; die nach dem RC-Freeze gemergte Änderung schließt kein RC-/Production-Gate. Main ist `d5e297ef4933f26a1e0c94cb2801529a7d35e87b`, RC1 bleibt `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`.
