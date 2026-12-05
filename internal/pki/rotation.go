@@ -30,10 +30,7 @@ func Fingerprint(c *x509.Certificate) string {
 }
 
 func ReadBundle(path string) (Pair, error) {
-	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
-		return Pair{}, errors.New("CERTIFICATE_ABSOLUTE_PATH_REQUIRED")
-	}
-	if e := validateBundleParents(path); e != nil {
+	if e := validateBundlePath(path); e != nil {
 		return Pair{}, e
 	}
 	f, e := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
@@ -58,6 +55,13 @@ func ReadBundle(path string) (Pair, error) {
 		return Pair{}, e
 	}
 	return p, nil
+}
+
+func validateBundlePath(path string) error {
+	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
+		return errors.New("CERTIFICATE_ABSOLUTE_PATH_REQUIRED")
+	}
+	return validateBundleParents(path)
 }
 
 func validateBundleParents(path string) error {
@@ -276,10 +280,13 @@ func InstallRenewal(ca []byte, current, candidate, expected string) error {
 	if current == candidate {
 		return errors.New("RENEWAL_CANDIDATE_MUST_BE_SEPARATE")
 	}
-	// Validate the destination parent before creating the lock file. This
-	// prevents a rejected path from causing any side effect below an
-	// untrusted or redirected directory.
-	if e := validateBundleParents(current); e != nil {
+	// Validate both clean absolute paths before creating the lock file. This
+	// prevents a rejected relative, redirected, or untrusted path from causing
+	// any side effect below the caller's working directory.
+	if e := validateBundlePath(current); e != nil {
+		return e
+	}
+	if e := validateBundlePath(candidate); e != nil {
 		return e
 	}
 	fd, e := os.OpenFile(current+".renew.lock", os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0600)
