@@ -11,6 +11,27 @@ import (
 	"syscall"
 )
 
+func validateDirectorySecurity(info os.FileInfo) error {
+	st, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return errors.New("PARENT_METADATA_UNAVAILABLE")
+	}
+	owner := uint32(st.Uid)
+	euid := uint32(os.Geteuid())
+	if owner != 0 && owner != euid {
+		return errors.New("PARENT_OWNER_UNTRUSTED")
+	}
+	if info.Mode().Perm()&0022 != 0 {
+		// Root-owned sticky directories such as /tmp are safe for the
+		// service's private child directory; other group/other-writable
+		// parents are not trusted for atomic rename-based writes.
+		if !(owner == 0 && info.Mode()&os.ModeSticky != 0 && info.Mode().Perm()&0002 != 0) {
+			return errors.New("PARENT_WRITABLE_UNTRUSTED")
+		}
+	}
+	return nil
+}
+
 func validateParentChain(path string) error {
 	for current := filepath.Clean(path); ; current = filepath.Dir(current) {
 		info, err := os.Lstat(current)
@@ -29,6 +50,9 @@ func validateParentChain(path string) error {
 		}
 		if !info.IsDir() {
 			return errors.New("PARENT_NOT_DIRECTORY")
+		}
+		if err := validateDirectorySecurity(info); err != nil {
+			return err
 		}
 		parent := filepath.Dir(current)
 		if parent == current {
