@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
 const DefaultVolumeRoot = "/var/lib/werftkern/volumes"
