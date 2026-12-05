@@ -307,3 +307,22 @@ func TestServerFilesRejectsUnsafeSeparatePrivateKey(t *testing.T) {
 		t.Fatal("symlinked server private key accepted")
 	}
 }
+
+
+func TestInstallRenewalRejectsRelativePathsWithoutCreatingLock(t *testing.T) {
+	ca, _ := issueForRotation(t, "node:a", false)
+	name := "werftkern-relative-renewal-" + strings.ReplaceAll(t.Name(), "/", "-") + ".pem"
+	lock := name + ".renew.lock"
+	_ = os.Remove(name)
+	_ = os.Remove(lock)
+	t.Cleanup(func() {
+		_ = os.Remove(name)
+		_ = os.Remove(lock)
+	})
+	if err := InstallRenewal(ca.Cert, name, filepath.Join(t.TempDir(), "candidate.pem"), ""); err == nil {
+		t.Fatal("accepted relative current bundle path")
+	}
+	if _, err := os.Lstat(lock); !os.IsNotExist(err) {
+		t.Fatalf("created renewal lock for rejected relative path: %v", err)
+	}
+}
