@@ -37,7 +37,11 @@ func validateDirectorySecurity(info os.FileInfo, directParent bool, requireOwner
 	return nil
 }
 
-func validateParentChain(path string) error {\n\treturn validateParentChainMode(path, true)\n}\n\nfunc validateParentChainMode(path string, requireOwner bool) error {
+func validateParentChain(path string) error {
+	return validateParentChainMode(path, true)
+}
+
+func validateParentChainMode(path string, requireOwner bool) error {
 	first := true
 	for current := filepath.Clean(path); ; current = filepath.Dir(current) {
 		info, err := os.Lstat(current)
