@@ -2,6 +2,14 @@
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
 
+## mTLS-Credential-Parent-Grenze nach PR #710
+
+- [PR #710](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/710) wurde als Merge [7bf3634e4f4036772d565f88f749d57dc63019ab](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7bf3634e4f4036772d565f88f749d57dc63019ab) übernommen.
+- readCredential weist jetzt alle group/other-writable Parent-Verzeichnisse sowie untrusted Owner-Konstellationen fail-closed ab. Root-owned sticky Temp-Verzeichnisse wie /tmp bleiben für isolierte Testpfade zulässig; die no-follow-/Regular-File-Prüfungen bleiben aktiv.
+- Regressionstest: TestClientFilesRejectsWritableCredentialParent prüft ein group-writable Credential-Verzeichnis.
+- Native [47470712120](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470712120), Kubernetes/Contracts [47470712124](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470712124), Source/Privacy [47470712109](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470712109) und Real-etcd waren erfolgreich. Privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Jobs wurden planmäßig übersprungen.
+- Die nach dem RC-Freeze gemergte Security-Härtung schließt kein Production-Gate. RC1 bleibt unverändert auf db27ffd49965aea952e13826e0899960b4a5898a, Countdown **84/100**, productionReady=false, Entscheidung **no-go**.
+
 ## Restore-Zielzustand gegen stale Receipts gehärtet nach PR #707
 
 - [PR #707](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/707) ist als Merge [`e95c2e2017495e0ad8928a262297c0ea4bdcca73`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e95c2e2017495e0ad8928a262297c0ea4bdcca73) in `main` übernommen.
