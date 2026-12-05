@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T19:06:41Z",
+  "updatedAt": "2026-12-05T20:07:45Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -66,7 +66,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #721 wurde als Tracker-Synchronisierung nach b1d60ad6 gemergt; offene Security-/Release-PRs #719, #720, #722 und #723 bleiben für Maintainer-Prüfung vorgemerkt; RC1 bleibt unverändert und nicht production-ready.",
+    "summary": "PRs #719, #720, #722 und #723 wurden mit erfolgreichen Post-Merge-Checks in Main integriert; der unveränderte RC1 bleibt nicht production-ready und die unabhängige Maintainer-Prüfung bleibt offen.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -78,7 +78,7 @@
       "productionReady bleibt false bis Maintainer-Review und Go/No-Go."
     ],
     "safeRollback": "RC unverändert lassen; nur neue Dokumentations-/Tracker-Commits auf Main zulassen.",
-    "nextStep": "Unveränderten RC1 einer unabhängigen Maintainer-Prüfung mit Nutzerfeedback vorlegen; offene Release-PRs #719, #720, #722 und #723 prüfen, danach same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung. Keine RC-Tag- oder Produktionsmutation.",
+    "nextStep": "Unveränderten RC1 einer unabhängigen Maintainer-Prüfung mit Nutzerfeedback vorlegen; danach same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung. Keine RC-Tag- oder Produktionsmutation.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -294,7 +294,24 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47557300278",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47557300507",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47557300366",
-      "postMergeChecks=success; tracker-only merge; RC1 and productionReady=false unchanged"
+      "postMergeChecks=success; tracker-only merge; RC1 and productionReady=false unchanged",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/1f9804d56c1ed9361b81da0fffa838233e21aebd",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562179683",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562179749",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562179694",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/0e130c60ce8f1f826430cd361022d6193d5eb6b8",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562507183",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562507192",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562507278",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/789c79c40bfa1a527459ccbb410464fc244429e4",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562891782",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562891778",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47562891776",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/8260681b898ecc0ebdc2437eb256ca76cf1637f7",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47563267676",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47563267728",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47563267739",
+      "mergedReleasePrs=719,720,722,723; postMergeChecks=success; no production gate; productionReady=false"
     ],
     "pendingReviewPullRequests": [
       719,
@@ -2338,7 +2355,7 @@
   "codeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/717",
-  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 934810e6 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert. PR #700 synchronisiert die Dokumentations- und Tracker-Pointer auf Main 934810e6; RC1 und productionReady=false bleiben unverändert. PR #702 validiert vor dem Worker-Join alle primären und Failover-Control-Plane-Endpunkte mit derselben TLS-/Cluster-ID-Policy. Nicht vertrauenswürdige oder manipulierte `servers`-Listen werden vor der Agent-State-Persistierung fail-closed abgewiesen; Regressionstest und Post-Merge-Checks bestanden. Dies ist Security-/Runtime-Preflight für künftige Kandidaten, keine RC-/Production-Gate-Schließung. PR #710 (Merge 7bf3634e) ergänzt fail-closed Credential-Parent-Prüfungen; RC1 und productionReady=false bleiben unverändert. PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #716 (Merge 9d6725d6) härtet safefile-Parent-Grenzen für atomare Schreibpfade; PR-/Real-etcd-Checks bestanden, keine RC-/Production-Gate-Schließung. PR #717 (Merge 26364ae5) synchronisiert STATUS, ROADMAP und E2E-Plan. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. Tracker-Synchronisierung: Main ist d1c250c; offene reviewbare Release-PRs sind #719, #720, #722 und #723. Dies schließt kein Production-Gate. PR #723 aktualisierte seinen offenen Security-Head auf a5c81b0850d08ff9f6635e21199eaed4e2128c5d; die neuen relativen-/nicht-kanonischen PKI-Renewal-Pfade werden vor Lock-Erzeugung abgewiesen. PR-Checks 47539113863 (Native/real-etcd), 47539113939 (Kubernetes/Contracts) und 47539113866 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #723 aktualisierte seinen offenen Security-Head auf 4553ac82175281e56df7ac70db319d271d403da0; die PKI-Bundle-Parent-Grenzen, der nil-sichere Credential-Parent-Check und die Regression für fehlende Credential-Parents sind enthalten. Die PR-Checks 47545498017 (Native runtime/real-etcd), 47545498111 (Kubernetes/Contracts) und 47545498033 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #719 aktualisierte seinen offenen Release-Head auf 029b15226e9741a83011917a5d3c3bd8651a7089; vor der Asset-Publikation muss der exakte RC-Commit nun als Ancestor von refs/heads/main nachweisbar sein. Die PR-Checks 47556443072 (Native/real-etcd), 47556443040 (Kubernetes/Contracts) und 47556443016 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
+  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 934810e6 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert. PR #700 synchronisiert die Dokumentations- und Tracker-Pointer auf Main 934810e6; RC1 und productionReady=false bleiben unverändert. PR #702 validiert vor dem Worker-Join alle primären und Failover-Control-Plane-Endpunkte mit derselben TLS-/Cluster-ID-Policy. Nicht vertrauenswürdige oder manipulierte `servers`-Listen werden vor der Agent-State-Persistierung fail-closed abgewiesen; Regressionstest und Post-Merge-Checks bestanden. Dies ist Security-/Runtime-Preflight für künftige Kandidaten, keine RC-/Production-Gate-Schließung. PR #710 (Merge 7bf3634e) ergänzt fail-closed Credential-Parent-Prüfungen; RC1 und productionReady=false bleiben unverändert. PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #716 (Merge 9d6725d6) härtet safefile-Parent-Grenzen für atomare Schreibpfade; PR-/Real-etcd-Checks bestanden, keine RC-/Production-Gate-Schließung. PR #717 (Merge 26364ae5) synchronisiert STATUS, ROADMAP und E2E-Plan. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. Tracker-Synchronisierung: Main ist d1c250c; offene reviewbare Release-PRs sind #719, #720, #722 und #723. Dies schließt kein Production-Gate. PR #723 aktualisierte seinen offenen Security-Head auf a5c81b0850d08ff9f6635e21199eaed4e2128c5d; die neuen relativen-/nicht-kanonischen PKI-Renewal-Pfade werden vor Lock-Erzeugung abgewiesen. PR-Checks 47539113863 (Native/real-etcd), 47539113939 (Kubernetes/Contracts) und 47539113866 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #723 aktualisierte seinen offenen Security-Head auf 4553ac82175281e56df7ac70db319d271d403da0; die PKI-Bundle-Parent-Grenzen, der nil-sichere Credential-Parent-Check und die Regression für fehlende Credential-Parents sind enthalten. Die PR-Checks 47545498017 (Native runtime/real-etcd), 47545498111 (Kubernetes/Contracts) und 47545498033 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #719 aktualisierte seinen offenen Release-Head auf 029b15226e9741a83011917a5d3c3bd8651a7089; vor der Asset-Publikation muss der exakte RC-Commit nun als Ancestor von refs/heads/main nachweisbar sein. Die PR-Checks 47556443072 (Native/real-etcd), 47556443040 (Kubernetes/Contracts) und 47556443016 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #719, #720, #722 und #723 wurden in Main integriert; die jeweiligen Post-Merge-Checks waren erfolgreich. Dies ist Security-/Release-Preflight für künftige Kandidaten, schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
   "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/716",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/716",
@@ -2495,7 +2512,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "26364ae5e3fca26720d2411faf45605460f85c26",
-  "currentMainCommit": "b1d60ad652a1f2252aacd21281487b39cfcf2fcf",
+  "currentMainCommit": "8260681b898ecc0ebdc2437eb256ca76cf1637f7",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2827,6 +2844,30 @@
       "pullRequest": 716,
       "mergeCommit": "9d6725d64f662c6dd5ff6d16b184bb7601d8056a",
       "summary": "PR #716 (Merge 9d6725d6) härtet safefile-Parent-Grenzen für atomare Schreibpfade und private Volume-Daten. PR-/Real-etcd-Checks bestanden; privilegierte Live-Qualifikationsjobs wurden planmäßig übersprungen. Diese Security-/Runtime-Härtung schließt kein RC-/Production-Gate."
+    },
+    {
+      "pullRequest": 719,
+      "mergeCommit": "1f9804d56c1ed9361b81da0fffa838233e21aebd",
+      "headCommit": "293f67f6936cd7c2d5b56ac1847707a7f4673df1",
+      "summary": "RC-Asset-Publikation bindet Release-Tag und Candidate-Commit; vor Upload wird die Kandidaten-Commitschaft von main geprüft."
+    },
+    {
+      "pullRequest": 720,
+      "mergeCommit": "0e130c60ce8f1f826430cd361022d6193d5eb6b8",
+      "headCommit": "a9ade68f719c4c4c7e096d7979c1a9960903da0e",
+      "summary": "Malformed RC-Tags werden vor privilegierten Live-Gates fail-closed abgewiesen."
+    },
+    {
+      "pullRequest": 722,
+      "mergeCommit": "789c79c40bfa1a527459ccbb410464fc244429e4",
+      "headCommit": "3e82ad0d113b5ed578c0ee2b6b92aecc02962c39",
+      "summary": "GitHub-normalisierte Asset-Namen werden nur bei identischem SHA-256-Digest akzeptiert; Kollisionen werden abgewiesen."
+    },
+    {
+      "pullRequest": 723,
+      "mergeCommit": "8260681b898ecc0ebdc2437eb256ca76cf1637f7",
+      "headCommit": "5be81dfd4c04c4d285ccc6a0444d0c3ead088cdb",
+      "summary": "PKI-Bundle- und Credential-Parent-Grenzen werden vor Rotation/Lock-Erzeugung fail-closed geprüft."
     }
   ],
   "latestRuntimeFix": {
@@ -2897,38 +2938,5 @@
     },
     "summary": "PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
   },
-  "pendingReviewPullRequests": [
-    {
-      "pullRequest": 719,
-      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/719",
-      "status": "open",
-      "headCommit": "029b15226e9741a83011917a5d3c3bd8651a7089",
-      "baseCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
-      "summary": "RC-Asset-Publikation bindet das bestehende GitHub-Release vor dem Upload an Tag und exakten Candidate-Commit."
-    },
-    {
-      "pullRequest": 720,
-      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/720",
-      "status": "open",
-      "headCommit": "36368f46c0477a9486fe020b14933f3952735d6e",
-      "baseCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
-      "summary": "Malformed RC-Tags werden vor privilegierten Live-Gates fail-closed abgewiesen; Regressionstest und Dokumentation enthalten."
-    },
-    {
-      "pullRequest": 722,
-      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/722",
-      "status": "open",
-      "headCommit": "ac5c1501ed2b1cc8796fda0d8ce51c8d4fd9ac77",
-      "baseCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
-      "summary": "RC-Asset-Verifier akzeptiert GitHub-normalisierte Basenames nur bei identischem SHA-256-Inhaltsdigest und weist Normalisierungskollisionen vor dem Upload zurück."
-    },
-    {
-      "pullRequest": 723,
-      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/723",
-      "status": "open",
-      "headCommit": "4553ac82175281e56df7ac70db319d271d403da0",
-      "baseCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
-      "summary": "PKI-Bundle-Lese- und Erneuerungspfade lehnen nicht vertrauenswürdige Parent-Verzeichnisse vor Lock-Erzeugung und Zertifikatsrotation fail-closed ab."
-    }
-  ]
+  "pendingReviewPullRequests": []
 }
