@@ -2,6 +2,14 @@
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
 
+## Runtime-Verzeichnisgrenze nach PR #713
+
+- [PR #713](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/713) wurde als Merge [758313fd4da2242a387c5f9429105f690386f95b](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/758313fd4da2242a387c5f9429105f690386f95b) übernommen.
+- Vor `MkdirAll` werden bestehende Parent-Verzeichnisse auf Symlinks, Eigentümer und Schreibbarkeit geprüft. Secret- und Volume-Roots müssen danach `0700` besitzen und dem effektiven Service-User gehören.
+- Regressionen zeigen, dass symlink-basierte Parent-Umleitungen keine Secret- oder Volume-Roots im Zielverzeichnis erzeugen.
+- Native [47475814039](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475814039), Kubernetes/Contracts [47475813988](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813988) und Source/Privacy [47475813958](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813958) waren erfolgreich; Native-Test und Real-etcd waren erfolgreich. Privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Jobs wurden planmäßig übersprungen.
+- Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein Production-Gate. RC1 bleibt unverändert auf `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`, Entscheidung **no-go**.
+
 ## mTLS-Credential-Parent-Grenze nach PR #710
 
 - [PR #710](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/710) wurde als Merge [7bf3634e4f4036772d565f88f749d57dc63019ab](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7bf3634e4f4036772d565f88f749d57dc63019ab) übernommen.
