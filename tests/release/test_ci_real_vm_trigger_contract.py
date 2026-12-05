@@ -29,7 +29,7 @@ class RealVmTriggerContractTests(unittest.TestCase):
     def test_malformed_rc_tag_is_rejected_before_live_gates(self):
         workflow = CI_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("Reject malformed RC trigger tags", workflow)
-        self.assertIn("${GITHUB_REF_NAME:-}\\\" =~ ^v0\\\\.2\\\\.0-rc\\\\.[1-9][0-9]*$", workflow)
+        self.assertIn('[[ "${GITHUB_REF_NAME:-}" =~ ^v0\\.2\\.0-rc\\.[1-9][0-9]*$ ]]', workflow)
 
     def test_unmarked_main_push_is_not_a_vm_trigger(self):
         workflow = CI_WORKFLOW.read_text(encoding="utf-8")
