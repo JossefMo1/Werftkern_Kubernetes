@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"net/http"
 	"strings"
 
@@ -28,6 +29,30 @@ type Client struct {
 	ClusterID string
 }
 
+func endpointSet(primary string, alternates []string) ([]string, error) {
+	// Server is the configured primary endpoint. Keep it first so a healthy
+	// local controller is always preferred; alternates are only used after a
+	// transport failure. HA bundles may repeat the primary, so deduplicate by
+	// validated URL host before constructing the failover transport.
+	endpoints := make([]string, 0, 1+len(alternates))
+	seen := map[string]bool{}
+	for _, raw := range append([]string{primary}, alternates...) {
+		u, err := url.Parse(raw)
+		if err != nil || u.Host == "" {
+			return nil, errors.New("CLIENT_CONFIGURATION_INVALID")
+		}
+		if seen[u.Host] {
+			continue
+		}
+		if len(endpoints) >= 5 {
+			return nil, errors.New("TOO_MANY_ENDPOINTS")
+		}
+		seen[u.Host] = true
+		endpoints = append(endpoints, raw)
+	}
+	return endpoints, nil
+}
+
 func New(c config.Client) (*Client, error) {
 	if e := config.ValidateClient(c); e != nil {
 		return nil, e
@@ -37,7 +62,11 @@ func New(c config.Client) (*Client, error) {
 		return nil, e
 	}
 	if len(c.Servers) > 0 {
-		t, e := failover.New(h.Transport, c.Servers)
+		endpoints, e := endpointSet(c.Server, c.Servers)
+		if e != nil {
+			return nil, e
+		}
+		t, e := failover.New(h.Transport, endpoints)
 		if e != nil {
 			return nil, e
 		}
