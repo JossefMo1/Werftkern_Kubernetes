@@ -166,6 +166,30 @@ func TestClientFilesRejectsUnsafePrivateKeyFiles(t *testing.T) {
 	}
 	if _, err := ClientFiles(caPath, certPath, keyPath); err == nil {
 		t.Fatal("symlinked private key accepted")
+	}}
+
+func TestClientFilesRejectsWritableCredentialParent(t *testing.T) {
+	ca, err := CA("test", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaf, err := Issue(ca, "admin", "cluster", nil, false, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	caPath := filepath.Join(dir, "ca.crt")
+	certPath := filepath.Join(dir, "client.crt")
+	keyPath := filepath.Join(dir, "client.key")
+	for path, raw := range map[string][]byte{caPath: ca.Cert, certPath: leaf.Cert, keyPath: leaf.Key} {
+		if err := os.WriteFile(path, raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Chmod(dir, 0770); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ClientFiles(caPath, certPath, keyPath); err == nil {
+		t.Fatal("writable credential parent accepted")
 	}
 }
-
