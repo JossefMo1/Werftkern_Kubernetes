@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Validate actual dev.3 -> dev.4 binaries. Historical source must be authentic.
 # An externally provided legacy bundle is OPTIONAL and never added to this repo.
+# External bundles require a sidecar manifest bound to the approved commit and
+# digest; no mock or self-described baseline can enter the compatibility run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -20,6 +22,10 @@ else
     echo "BLOCKED: historical dev.3 commit absent; set WERFT_PREVIOUS_BUNDLE to the exact verified private .bundle (no mock fallback)." >&2
     exit 3
   fi
+  if [[ -z "${WERFT_COMPAT_MANIFEST:-}" ]]; then
+    echo "BLOCKED: external dev.3 bundle requires WERFT_COMPAT_MANIFEST; an unbound digest is not accepted." >&2
+    exit 3
+  fi
   bundle="$(realpath -e -- "$WERFT_PREVIOUS_BUNDLE")"
   [[ -f "$bundle" && ! -L "$bundle" ]] || { echo 'BLOCKED: bundle must be a regular non-symlink file.' >&2; exit 3; }
   actual="$(sha256sum -- "$bundle" | awk '{print $1}')"
@@ -27,6 +33,11 @@ else
     echo 'BLOCKED: historical dev.3 bundle SHA256 does not match the approved delivery manifest.' >&2
     exit 3
   fi
+  python3 scripts/validate-dev3-baseline.py \
+    --manifest "$WERFT_COMPAT_MANIFEST" \
+    --bundle "$bundle" \
+    --commit "$base" \
+    --expected-bundle-sha256 "$expected_bundle_sha256" >/dev/null
   git clone --quiet --no-checkout -- "$bundle" "$work/git-history"
   git -C "$work/git-history" cat-file -e "$base^{commit}" || { echo 'BLOCKED: bundle does not contain dev.3 source commit.' >&2; exit 3; }
   git -C "$work/git-history" archive "$base" | tar -x -C "$work/previous"
