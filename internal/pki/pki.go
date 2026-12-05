@@ -114,6 +114,28 @@ func Client(ca []byte, pair Pair) (*http.Client, error) {
 	t := &http.Transport{Proxy: nil, TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS13, RootCAs: roots, Certificates: []tls.Certificate{cert}}, ResponseHeaderTimeout: 10 * time.Second, MaxIdleConns: 16, MaxIdleConnsPerHost: 8, IdleConnTimeout: 30 * time.Second}
 	return &http.Client{Transport: t, Timeout: 20 * time.Second, CheckRedirect: func(r *http.Request, via []*http.Request) error { return http.ErrUseLastResponse }}, nil
 }
+func validateCredentialParent(info os.FileInfo) error {
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
+		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
+	}
+	owner, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
+	}
+	euid := uint32(os.Geteuid())
+	// A root service must only consume credentials below root-owned parents.
+	// A non-root service may use its own directories or root-owned system paths,
+	// but never a directory writable by group/others.
+	if euid == 0 {
+		if owner.Uid != 0 {
+			return errors.New("CREDENTIAL_PARENT_OWNER_MISMATCH")
+		}
+	} else if owner.Uid != 0 && owner.Uid != euid {
+		return errors.New("CREDENTIAL_PARENT_OWNER_MISMATCH")
+	}
+	return nil
+}
+
 // readCredential reads PEM material through a no-follow, regular-file handle.
 // Private keys must be owner-only (0600) and owned by the effective user unless
 // the caller is root. Parent directories are checked for symlink traversal.
@@ -123,7 +145,7 @@ func readCredential(path string, private bool) ([]byte, error) {
 	}
 	for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
 		st, e := os.Lstat(dir)
-		if e != nil || !st.IsDir() || st.Mode()&os.ModeSymlink != 0 {
+		if e != nil || validateCredentialParent(st) != nil {
 			return nil, errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
 		}
 		if dir == "/" {
