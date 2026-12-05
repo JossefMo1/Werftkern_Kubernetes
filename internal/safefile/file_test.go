@@ -59,7 +59,10 @@ func TestRefusesParentSymlink(t *testing.T) {
 func TestRefusesWritableParent(t *testing.T) {
 	root := t.TempDir()
 	unsafeDir := filepath.Join(root, "writable")
-	if err := os.Mkdir(unsafeDir, 0770); err != nil {
+	if err := os.Mkdir(unsafeDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(unsafeDir, 0770); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(unsafeDir, "state.json")
