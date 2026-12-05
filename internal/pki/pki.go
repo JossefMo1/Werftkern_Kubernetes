@@ -115,6 +115,9 @@ func Client(ca []byte, pair Pair) (*http.Client, error) {
 	return &http.Client{Transport: t, Timeout: 20 * time.Second, CheckRedirect: func(r *http.Request, via []*http.Request) error { return http.ErrUseLastResponse }}, nil
 }
 func validateCredentialParent(info os.FileInfo) error {
+	if info == nil {
+		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
+	}
 	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
 		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
 	}
