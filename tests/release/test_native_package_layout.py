@@ -71,6 +71,15 @@ class NativePackageLayoutTests(unittest.TestCase):
             self.assertIn(service, content)
         self.assertIn("Managed containers and all persisted keys/data are retained", content)
 
+
+    def test_discovery_service_drops_root_and_restricts_output(self):
+        content = (pathlib.Path(__file__).parents[2] / "packaging" / "systemd" / "werftkern-discovery.service").read_text()
+        self.assertIn("User=wk-runtime", content)
+        self.assertIn("Group=wk-runtime", content)
+        self.assertIn("RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6", content)
+        self.assertIn("ReadOnlyPaths=/etc/werftkern/agent.json /etc/werftkern/agent-pki", content)
+        self.assertIn("ReadWritePaths=/var/lib/werftkern/dns", content)
+
     def test_native_services_keep_kernel_and_privilege_hardening(self):
         root = pathlib.Path(__file__).parents[2] / "packaging" / "systemd"
         for service in NATIVE_SERVICES:
