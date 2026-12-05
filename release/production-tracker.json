@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T02:05:00.000Z",
+  "updatedAt": "2026-12-05T02:25:00.000Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -62,7 +62,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #707 ist als Merge e95c2e2017495e0ad8928a262297c0ea4bdcca73 übernommen. Restore-Zielzustände mit stale Idempotency-Receipts werden jetzt fail-closed abgewiesen; RC1 bleibt unverändert und nicht production-ready. Tracker-/Status-/Roadmap-Handoff folgt in PR #708.",
+    "summary": "PR #707 ist als Merge e95c2e2017495e0ad8928a262297c0ea4bdcca73 übernommen; PR #708 wurde als Merge 76150902aad45d3df3d35f74d90c4b5aed3f75be zur Tracker-/Status-/Roadmap-Synchronisierung übernommen. RC1 bleibt unverändert und nicht production-ready.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -74,7 +74,7 @@
       "productionReady bleibt false bis Maintainer-Review und Go/No-Go."
     ],
     "safeRollback": "RC unverändert lassen; nur neue Dokumentations-/Tracker-Commits auf Main zulassen.",
-    "nextStep": "PR #708 prüfen/mergen; danach unabhängige Maintainer-Prüfung mit Nutzerfeedback für den unveränderten RC1. Keine RC-Tag- oder Produktionsmutation.",
+    "nextStep": "Unveränderten RC1 einer unabhängigen Maintainer-Prüfung mit Nutzerfeedback vorlegen; danach same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung. Keine RC-Tag- oder Produktionsmutation.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -248,7 +248,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328650",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328643",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328619",
-      "qualification=recovery-integrity-preflight-only; not production evidence"
+      "qualification=recovery-integrity-preflight-only; not production evidence",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/708",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/76150902aad45d3df3d35f74d90c4b5aed3f75be",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464690350",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464690355",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464690400"
     ]
   },
   "workstreams": [
@@ -2328,8 +2333,8 @@
     },
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/700"
   },
-  "documentationMergedCommit": "062c972479622811a02d3e00c53329cda905767e",
-  "documentationSummary": "PR #705 synchronisiert production-tracker.json, STATUS.md und ROADMAP.md mit dem gemergten Runtime-Fix aus PR #704. Der aktuelle technische Main-Commit ist d5e297ef4933f26a1e0c94cb2801529a7d35e87b; die Dokumentationszusammenführung ist 062c972479622811a02d3e00c53329cda905767e. RC1 bleibt unverändert auf db27ffd49965aea952e13826e0899960b4a5898a, Countdown 84/100, productionReady=false und no-go.",
+  "documentationMergedCommit": "76150902aad45d3df3d35f74d90c4b5aed3f75be",
+  "documentationSummary": "PR #708 synchronisiert production-tracker.json, STATUS.md und ROADMAP.md mit PR #707. Der technische Main-Commit ist e95c2e2017495e0ad8928a262297c0ea4bdcca73; die Dokumentationszusammenführung ist 76150902aad45d3df3d35f74d90c4b5aed3f75be. Restore-Zielzustände mit stale Idempotency-Receipts werden fail-closed abgewiesen. RC1 bleibt unverändert auf db27ffd49965aea952e13826e0899960b4a5898a, Countdown 84/100, productionReady=false und no-go.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-immutable-rc",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
@@ -2682,7 +2687,7 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/705",
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/708",
   "latestToolingFix": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
     "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
