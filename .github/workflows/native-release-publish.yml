@@ -49,6 +49,14 @@ jobs:
           test "$(git status --porcelain)" = ""
           printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Require candidate commit to be reachable from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="${{ steps.candidate.outputs.sha }}"
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$candidate" refs/remotes/origin/main
+
       - name: Install release-check dependencies
         run: sudo apt-get update && sudo apt-get install -y python3-yaml
 
@@ -118,6 +126,9 @@ jobs:
         run: |
           set -euo pipefail
           release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CANDIDATE_TAG")"
+          test "$(jq -r '.tag_name // ""' <<<"$release")" = "$CANDIDATE_TAG"
+          target_commit="$(jq -r '.target_commitish // ""' <<<"$release")"
+          test "$target_commit" = "${{ steps.candidate.outputs.sha }}"
           test "$(jq -r '.draft' <<<"$release")" = false
           test "$(jq -r '.prerelease' <<<"$release")" = true
           test "$(jq '.assets | length' <<<"$release")" = 0
