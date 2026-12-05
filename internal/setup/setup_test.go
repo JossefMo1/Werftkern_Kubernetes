@@ -321,3 +321,14 @@ func TestPersistBundleBeforeRegistrationDoesNotReplaceExistingDestination(t *tes
 		t.Fatalf("existing destination changed: %q %v", content, err)
 	}
 }
+
+func TestValidateJoinClientRejectsUntrustedFailoverEndpoint(t *testing.T) {
+	b := Bundle{
+		Server:    "https://control.example",
+		Servers:   []string{"http://attacker.example"},
+		ClusterID: model.ID(),
+	}
+	if err := validateJoinClient(b); err == nil {
+		t.Fatal("accepted non-TLS failover endpoint")
+	}
+}
