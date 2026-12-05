@@ -1,3 +1,11 @@
+## Compatibility-Input-Härtung nach PR #729 (2026-12-05)
+
+[PR #729](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/729) bindet externe dev.3-Kompatibilitätsbundles vor dem Entpacken an ein Sidecar-Manifest. Die Prüfung erzwingt den historischen Commit `67f5617188a8536d0ce915267a27ed552e55687e`, Paket `0.2.0~dev3`, Architektur `amd64`, den genehmigten Bundle-SHA-256 `ae14dd172a8286876b0f6d8f1b2806d4d1da5012ca633b48cf1eecad5a9b7fd8` und `productionReady=false`; doppelte JSON-Schlüssel, Symlinks sowie Commit-, Versions-, Architektur- und Digest-Abweichungen werden fail-closed abgewiesen.
+
+Die PR-Prüfungen [Native 47568135550](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568135550), [Kubernetes 47568135608](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568135608) und [Source/Privacy 47568135514](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568135514) sowie die Post-Merge-Prüfungen [Native 47568406874](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406874), [Kubernetes 47568406898](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406898) und [Source/Privacy 47568406876](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406876) waren erfolgreich.
+
+Dies ist ausschließlich Release-Input-/Security-Preflight. Die autorisierte historische Bundle-Lieferung fehlt weiterhin (Issue [#8](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/8)); kein Single-Host-Production-Gate wird dadurch geschlossen. RC1, Countdown **84/100**, `productionReady=false` und die No-Go-Entscheidung bleiben unverändert. Funktionaler Main-Pointer: [a7a31018](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/a7a310186f0c2673f8cce08943bdf5dea03bb537).
+
 ## Release-/Security-Preflight nach PR #719–#725 (2026-12-05)
 
 Der letzte funktionale Main-Tip vor diesem Dokumentations-Commit ist [34b4a705](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/34b4a705e5c98fef7d6a84f4383fa172b138979d); der aktuelle Branch-Tip enthält zusätzlich diese Dokumentationsänderung. Die nach dem RC-Freeze integrierten Änderungen sind Preflight-Härtungen für einen künftigen Kandidaten:
