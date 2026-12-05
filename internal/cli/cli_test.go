@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"github.com/JossefMo1/Werftkern_Kubernetes/internal/model"
+	"github.com/JossefMo1/Werftkern_Kubernetes/internal/discovery"
 	"os"
 	"path/filepath"
 	"strings"
@@ -452,5 +453,24 @@ func TestDiscoveryCLIRejectsUnexpectedArgumentsBeforeConfigAccess(t *testing.T) 
 	t.Setenv("WERFT_CONFIG", missing)
 	if err := discoveryCommand(context.Background(), []string{"unexpected"}); err == nil || err.Error() != "DISCOVERY_ARGUMENTS_INVALID" {
 		t.Fatalf("discovery accepted an unexpected positional argument: %v", err)
+	}
+}
+
+
+func TestDiscoveryZoneIsPrivate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "dns", "zone")
+	serial, err := writeDiscoveryZone(path, discovery.Snapshot{ClusterID: model.ID()}, 41)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if serial != 42 {
+		t.Fatalf("serial = %d, want 42", serial)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0600 {
+		t.Fatalf("discovery zone mode = %04o, want 0600", got)
 	}
 }
