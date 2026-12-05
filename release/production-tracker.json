@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T18:57:52Z",
+  "updatedAt": "2026-12-05T19:06:41Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -66,7 +66,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #719, PR #720, PR #722 und PR #723 sind offen und für Maintainer-Prüfung vorgemerkt; RC1 bleibt unverändert und nicht production-ready.",
+    "summary": "PR #721 wurde als Tracker-Synchronisierung nach b1d60ad6 gemergt; offene Security-/Release-PRs #719, #720, #722 und #723 bleiben für Maintainer-Prüfung vorgemerkt; RC1 bleibt unverändert und nicht production-ready.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -289,7 +289,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47556443072",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47556443040",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47556443016",
-      "qualification=release-supply-chain-preflight-only; not production evidence"
+      "qualification=release-supply-chain-preflight-only; not production evidence",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/b1d60ad652a1f2252aacd21281487b39cfcf2fcf",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47557300278",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47557300507",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47557300366",
+      "postMergeChecks=success; tracker-only merge; RC1 and productionReady=false unchanged"
     ],
     "pendingReviewPullRequests": [
       719,
@@ -2490,7 +2495,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "26364ae5e3fca26720d2411faf45605460f85c26",
-  "currentMainCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
+  "currentMainCommit": "b1d60ad652a1f2252aacd21281487b39cfcf2fcf",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
