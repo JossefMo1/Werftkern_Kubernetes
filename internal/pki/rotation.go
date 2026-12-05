@@ -30,17 +30,8 @@ func Fingerprint(c *x509.Certificate) string {
 }
 
 func ReadBundle(path string) (Pair, error) {
-	if !filepath.IsAbs(path) {
-		return Pair{}, errors.New("CERTIFICATE_ABSOLUTE_PATH_REQUIRED")
-	}
-	for d := filepath.Dir(path); ; d = filepath.Dir(d) {
-		s, e := os.Lstat(d)
-		if e != nil || !s.IsDir() || s.Mode()&os.ModeSymlink != 0 {
-			return Pair{}, errors.New("CERTIFICATE_DIRECTORY_UNSAFE")
-		}
-		if d == "/" {
-			break
-		}
+	if e := validateBundlePath(path); e != nil {
+		return Pair{}, e
 	}
 	f, e := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if e != nil {
@@ -64,6 +55,25 @@ func ReadBundle(path string) (Pair, error) {
 		return Pair{}, e
 	}
 	return p, nil
+}
+
+func validateBundlePath(path string) error {
+	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
+		return errors.New("CERTIFICATE_ABSOLUTE_PATH_REQUIRED")
+	}
+	return validateBundleParents(path)
+}
+
+func validateBundleParents(path string) error {
+	for d := filepath.Dir(path); ; d = filepath.Dir(d) {
+		s, e := os.Lstat(d)
+		if e != nil || validateCredentialParent(s) != nil {
+			return errors.New("CERTIFICATE_DIRECTORY_UNSAFE")
+		}
+		if d == "/" {
+			return nil
+		}
+	}
 }
 
 func leaf(p Pair) (*x509.Certificate, error) {
@@ -269,6 +279,15 @@ func Renew(ca Pair, old Pair, days int, now time.Time) (Pair, error) {
 func InstallRenewal(ca []byte, current, candidate, expected string) error {
 	if current == candidate {
 		return errors.New("RENEWAL_CANDIDATE_MUST_BE_SEPARATE")
+	}
+	// Validate both clean absolute paths before creating the lock file. This
+	// prevents a rejected relative, redirected, or untrusted path from causing
+	// any side effect below the caller's working directory.
+	if e := validateBundlePath(current); e != nil {
+		return e
+	}
+	if e := validateBundlePath(candidate); e != nil {
+		return e
 	}
 	fd, e := os.OpenFile(current+".renew.lock", os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0600)
 	if e != nil {

@@ -193,3 +193,9 @@ func TestClientFilesRejectsWritableCredentialParent(t *testing.T) {
 		t.Fatal("writable credential parent accepted")
 	}
 }
+func TestCredentialMissingParentReturnsError(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing", "client.crt")
+	if _, err := readCredential(path, false); err == nil {
+		t.Fatal("missing credential parent accepted")
+	}
+}
