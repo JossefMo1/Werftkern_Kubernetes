@@ -691,6 +691,10 @@ func readJoinBundle(path string) (Bundle, error) {
 	return b, nil
 }
 
+func validateJoinClient(b Bundle) error {
+	return config.ValidateClient(config.Client{Server: b.Server, Servers: b.Servers, ClusterID: b.ClusterID})
+}
+
 func Join(ctx context.Context, path string) error {
 	if e := Preflight(); e != nil {
 		return e
@@ -708,8 +712,8 @@ func Join(ctx context.Context, path string) error {
 	if e = pki.ValidateIdentity(b.CA, b.Identity, "node:"+b.NodeID, b.ClusterID); e != nil {
 		return e
 	}
-	if e = config.ValidateClient(config.Client{Server: b.Server, ClusterID: b.ClusterID}); e != nil {
-		return e
+	if e = validateJoinClient(b); e != nil {
+		return errors.New("JOIN_BUNDLE_INVALID_OR_EXPIRED")
 	}
 	// Verify remote ownership before persisting a new local installation.
 	httpClient, e := pki.Client(b.CA, b.Identity)
