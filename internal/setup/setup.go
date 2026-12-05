@@ -219,6 +219,34 @@ func ensureDataVolumeDirectory(root string) error {
 	return nil
 }
 
+
+// ensureDiscoveryDirectory prepares the DNS output directory for the
+// unprivileged discovery synchronizer. The parent is validated before any
+// child is created so a stale symlink cannot redirect generated zone data.
+func ensureDiscoveryDirectory(root string, service bool) error {
+	if err := ensureDataRoot(root); err != nil {
+		return err
+	}
+	path := filepath.Join(root, "dns")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		info, err = os.Lstat(path)
+	}
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err = os.Chmod(path, 0700); err != nil {
+		return err
+	}
+	return owned(path, service)
+}
+
 func material(p Progress) error {
 	// This function is only called before setup.json exists. Persisted installations
 	// are resumed, never silently assigned a fresh cluster identity or CA.
@@ -337,17 +365,20 @@ func material(p Progress) error {
 }
 func saveAgent(server, cluster, id, address string, ca []byte, pair pki.Pair) error {
 	dir := config.Directory + "/agent-pki"
-	if e := pairFiles(dir, pair, false); e != nil {
+	if e := pairFiles(dir, pair, true); e != nil {
 		return e
 	}
-	if e := write(dir+"/ca.crt", ca, false); e != nil {
+	if e := write(dir+"/ca.crt", ca, true); e != nil {
+		return e
+	}
+	if e := ensureDiscoveryDirectory(config.Data, true); e != nil {
 		return e
 	}
 	c := config.Agent{Client: config.Client{Server: server, ClusterID: cluster, CA: dir + "/ca.crt", Cert: dir + "/client.crt", Key: dir + "/client.key"}, NodeID: id, InstanceID: model.ID(), Address: address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: "/usr/share/werftkern/demo-image.tar"}
 	if e := os.MkdirAll(config.Data+"/agent", 0700); e != nil {
 		return e
 	}
-	return jsonFile(config.Directory+"/agent.json", c, false)
+	return jsonFile(config.Directory+"/agent.json", c, true)
 }
 func Init(ctx context.Context, name, address string, worker bool) error {
 	if e := Preflight(); e != nil {
@@ -379,6 +410,9 @@ func Resume(ctx context.Context) error {
 	}
 	p, e := config.Load[Progress](progressPath)
 	if e != nil {
+		return e
+	}
+	if e = ensureDiscoveryDirectory(config.Data, true); e != nil {
 		return e
 	}
 	if p.Role == "worker" {
@@ -738,7 +772,7 @@ func Join(ctx context.Context, path string) error {
 		return err
 	}
 	ag.Client.Servers = b.Servers
-	if err = safefile.JSON(config.Directory+"/agent.json", ag, 0600); err != nil {
+	if err = jsonFile(config.Directory+"/agent.json", ag, true); err != nil {
 		return err
 	}
 	p := Progress{Role: "worker", ClusterID: b.ClusterID, Name: b.NodeName, Address: b.Address, NodeID: b.NodeID, Stage: "configured", Worker: true}
