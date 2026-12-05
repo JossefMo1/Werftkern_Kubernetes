@@ -108,7 +108,10 @@ func PrepareRestoreMapped(b Snapshot, target *model.State, targetKey []byte, now
 	if b.State.ClusterID == target.ClusterID {
 		return nil, errors.New("RESTORE_REQUIRES_A_NEW_CLUSTER_IDENTITY")
 	}
-	if len(target.Workloads) > 0 || len(target.Allocations) > 0 || len(target.Secrets) > 0 {
+	// Receipts are part of the idempotency namespace. Keeping stale target
+	// receipts would allow a replay to return an old success for a workload
+	// that the restore intentionally discarded.
+	if len(target.Workloads) > 0 || len(target.Allocations) > 0 || len(target.Secrets) > 0 || len(target.Receipts) > 0 {
 		return nil, errors.New("RESTORE_TARGET_NOT_EMPTY")
 	}
 	if e := b.State.ValidateInventory(); e != nil {
