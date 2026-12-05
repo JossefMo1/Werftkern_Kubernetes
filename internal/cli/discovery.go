@@ -34,12 +34,9 @@ func discoveryCommand(ctx context.Context, args []string) error {
 	lastSuccess := time.Time{}
 	empty := discovery.Snapshot{ClusterID: c.Client.ClusterID}
 	writeZone := func(s discovery.Snapshot) error {
-		serial++
-		b, e := discovery.Render(s, serial)
-		if e != nil {
-			return e
-		}
-		return safefile.Write(*out, b, 0644)
+		var e error
+		serial, e = writeDiscoveryZone(*out, s, serial)
+		return e
 	}
 	if e = writeZone(empty); e != nil {
 		return e
@@ -76,4 +73,20 @@ func discoveryCommand(ctx context.Context, args []string) error {
 		case <-t.C:
 		}
 	}
+}
+
+
+// writeDiscoveryZone renders and atomically persists the service-discovery zone.
+// The zone contains live workload endpoints and is therefore private to the
+// discovery/CoreDNS service account rather than world-readable.
+func writeDiscoveryZone(path string, s discovery.Snapshot, serial uint32) (uint32, error) {
+	serial++
+	b, err := discovery.Render(s, serial)
+	if err != nil {
+		return serial, err
+	}
+	if err := safefile.Write(path, b, 0600); err != nil {
+		return serial, err
+	}
+	return serial, nil
 }
