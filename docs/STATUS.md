@@ -2,6 +2,14 @@
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
 
+## Join-/Endpoint-Härtung nach PR #702
+
+- [PR #702](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/702) validiert im Worker-Join jetzt die vollständige primäre und Failover-Endpunktliste, bevor `agent.json` geschrieben wird. Manipulierte oder nicht TLS-geschützte `servers`-Einträge werden mit `JOIN_BUNDLE_INVALID_OR_EXPIRED` fail-closed abgewiesen.
+- Regressionstest: `TestValidateJoinClientRejectsUntrustedFailoverEndpoint`.
+- PR-Checks: [Native 47454635409](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47454635409), [Kubernetes/Contracts 47454635495](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47454635495), [Source/Privacy 47454635474](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47454635474) erfolgreich.
+- Post-Merge: [Native 47455183239](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47455183239) und real-etcd erfolgreich, [Kubernetes/Contracts 47455183236](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47455183236) sowie [Source/Privacy 47455183233](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47455183233) erfolgreich; privilegierte Real-VM-, Upgrade/Rollback-, Load/Soak- und PITR-Jobs wurden planmäßig übersprungen.
+- Main-Commit: `83d7264bc45b568192e400516bcd29bdff36c086`. RC1 bleibt unverändert auf `db27ffd49965aea952e13826e0899960b4a5898a`; Countdown **84/100**, `productionReady=false`. Diese Härtung ist keine RC-/Production-Evidence.
+
 ## Runtime-/Security-Härtung nach PR #696
 
 - Main-Commit: [`da1db8c8fbddc63c5293415dfe2819320c188cf0`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/da1db8c8fbddc63c5293415dfe2819320c188cf0).
