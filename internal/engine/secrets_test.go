@@ -94,6 +94,9 @@ func TestSecretRootRejectsSymlinkedParent(t *testing.T) {
 	if _, err := f.d.secretDirectory(context.Background(), a); err == nil {
 		t.Fatal("symlinked secret root parent accepted")
 	}
+	if _, err := os.Stat(filepath.Join(target, "secrets")); !os.IsNotExist(err) {
+		t.Fatal("secret root was created through a symlinked parent")
+	}
 }
 
 func TestSecretManifestReuseRejectsContentDrift(t *testing.T) {

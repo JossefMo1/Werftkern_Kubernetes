@@ -73,17 +73,15 @@ func ensureSecretRoot(root string) error {
 	if !filepath.IsAbs(root) || filepath.Clean(root) != root || strings.ContainsAny(root, ":\n\r") {
 		return errors.New("SECRET_ROOT_INVALID")
 	}
+	// Validate existing parents before MkdirAll so an operator-provided
+	// symlink or attacker-writable directory cannot redirect secret staging.
+	if e := validateTrustedDirectoryParents(root); e != nil {
+		return errors.New("SECRET_ROOT_NOT_PRIVATE")
+	}
 	if e := os.MkdirAll(root, 0700); e != nil {
 		return e
 	}
-	// A private leaf is not sufficient: an operator-provided parent such as
-	// /run/werftkern-link/secrets could otherwise redirect secret staging to an
-	// unrelated tree. Re-check the complete chain after MkdirAll.
-	if e := noSymlinkPath(root); e != nil {
-		return errors.New("SECRET_ROOT_NOT_PRIVATE")
-	}
-	st, e := os.Lstat(root)
-	if e != nil || !st.IsDir() || st.Mode()&os.ModeSymlink != 0 || st.Mode().Perm() != 0700 {
+	if e := validateTrustedDirectory(root); e != nil {
 		return errors.New("SECRET_ROOT_NOT_PRIVATE")
 	}
 	return nil

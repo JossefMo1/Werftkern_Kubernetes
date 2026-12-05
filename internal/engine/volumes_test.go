@@ -101,3 +101,20 @@ func TestPersistentContainerDisablesDaemonRestartAndKeepsData(t *testing.T) {
 		t.Fatal("stop deleted persistent data")
 	}
 }
+
+func TestVolumeRootRejectsSymlinkedParentWithoutCreation(t *testing.T) {
+	d, a, _ := volumeFixture(t)
+	parent := t.TempDir()
+	target := t.TempDir()
+	link := filepath.Join(parent, "redirect")
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	d.VolumeRoot = filepath.Join(link, "volumes")
+	if _, err := d.volumeBinds(context.Background(), a); err == nil {
+		t.Fatal("symlinked volume root parent accepted")
+	}
+	if _, err := os.Stat(filepath.Join(target, "volumes")); !os.IsNotExist(err) {
+		t.Fatal("volume root was created through a symlinked parent")
+	}
+}
