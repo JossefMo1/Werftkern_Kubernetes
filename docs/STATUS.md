@@ -1940,3 +1940,10 @@ Die Prüfung qualifiziert den RC nicht: Die Native-Qualification-Datei ist nicht
 `82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`, RC-Artefakt \
 `sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`. \
 `productionReady=false`, Entscheidung `no-go`; HA/Multi-Host/Kubernetes-Production bleiben zurückgestellt.
+
+
+## Native etcd-State-Identitäts-Härtung — PR #699 (2026-12-05)
+
+PR [#699](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/699) wurde als [e4f8fbf0](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e4f8fbf07f8e702bd647ba3b3a26f59379f3b30b) gemergt. Der Native-etcd-Adapter akzeptiert Range-State nur noch, wenn die Antwort exakt den erwarteten Base64-State-Key enthält; Txn-Antworten mit Revision 0 oder ungültiger Revision werden fail-closed abgewiesen. Regressionstests decken falsche Schlüssel und ungültige Revisionen ab.
+
+Die PR-Checks [Native/runtime 47450589517](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47450589517), [Kubernetes/Contracts 47450589595](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47450589595) und [Source/Privacy 47450589504](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47450589504) sowie die Post-Merge-Läufe [Native/runtime 47451356357](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47451356357), [Kubernetes/Contracts 47451356297](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47451356297) und [Source/Privacy 47451356310](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47451356310) bestanden; der Native-Lauf enthielt einen erfolgreichen real-etcd-Job. Privilegierte Real-VM-, Upgrade/Rollback-, Load/Soak- und PITR-Jobs wurden planmäßig übersprungen. Diese Härtung ist keine RC-Evidence und schließt kein Production-Gate; RC1 bleibt unverändert, Countdown **84/100**, `productionReady=false`. HA/Multi-Host/Kubernetes-Production bleiben zurückgestellt.
