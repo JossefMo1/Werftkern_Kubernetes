@@ -40,6 +40,15 @@ func TestEncryptedBackupRestoreIsPausedAndRekeys(t *testing.T) {
 	}
 	target := model.NewState(model.ID(), "destination", time.Now())
 	newKey, _ := vault.GenerateKey()
+	staleReceiptID := model.ID()
+	target.Receipts[staleReceiptID] = model.Receipt{
+		ID: staleReceiptID, Hash: strings.Repeat("b", 64),
+		WorkloadUID: model.ID(), Generation: 1, At: time.Now(),
+	}
+	if _, e = PrepareRestore(snap, target, newKey, time.Now()); e == nil || e.Error() != "RESTORE_TARGET_NOT_EMPTY" {
+		t.Fatalf("restore accepted stale target receipt: %v", e)
+	}
+	delete(target.Receipts, staleReceiptID)
 	out, e := PrepareRestore(snap, target, newKey, time.Now())
 	if e != nil {
 		t.Fatal(e)
