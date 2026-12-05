@@ -98,3 +98,31 @@ func TestCallRejectsAmbiguousControlPlaneErrorResponses(t *testing.T) {
 	}
 }
 
+
+
+func TestEndpointSetKeepsPrimaryFirstAndDeduplicatesHAList(t *testing.T) {
+	got, err := endpointSet("https://primary.example", []string{
+		"https://secondary.example",
+		"https://primary.example/",
+	})
+	if err != nil {
+		t.Fatalf("endpointSet() error = %v", err)
+	}
+	want := []string{"https://primary.example", "https://secondary.example"}
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("endpointSet() = %v, want %v", got, want)
+	}
+}
+
+func TestEndpointSetRejectsMoreThanFiveUniqueEndpoints(t *testing.T) {
+	_, err := endpointSet("https://primary.example", []string{
+		"https://a.example",
+		"https://b.example",
+		"https://c.example",
+		"https://d.example",
+		"https://e.example",
+	})
+	if err == nil || err.Error() != "TOO_MANY_ENDPOINTS" {
+		t.Fatalf("endpointSet() error = %v, want TOO_MANY_ENDPOINTS", err)
+	}
+}
