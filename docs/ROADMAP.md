@@ -1,6 +1,6 @@
 ## Release-/Security-Preflight nach PR #719–#725 (2026-12-05)
 
-Der aktuelle Main-Tip ist [34b4a705](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/34b4a705e5c98fef7d6a84f4383fa172b138979d). Die nach dem RC-Freeze integrierten Änderungen sind Preflight-Härtungen für einen künftigen Kandidaten:
+Der letzte funktionale Main-Tip vor diesem Dokumentations-Commit ist [34b4a705](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/34b4a705e5c98fef7d6a84f4383fa172b138979d); der aktuelle Branch-Tip enthält zusätzlich diese Dokumentationsänderung. Die nach dem RC-Freeze integrierten Änderungen sind Preflight-Härtungen für einen künftigen Kandidaten:
 
 - [PR #719](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/719) bindet RC-Asset-Publikation an Release-Tag, Candidate-Commit und Main-Ancestor.
 - [PR #720](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/720) weist malformed RC-Trigger-Tags fail-closed ab.
