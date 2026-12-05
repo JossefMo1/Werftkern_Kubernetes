@@ -4,6 +4,12 @@
 
 ## Roadmap-/Release-Stand
 
+## Join-/Endpoint-Härtung nach PR #702
+
+- [PR #702](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/702) prüft beim Worker-Join jetzt primäre und Failover-Control-Plane-Endpunkte vor jeder lokalen Agent-State-Persistierung. Ungültige oder nicht TLS-geschützte `servers`-Einträge werden fail-closed verworfen.
+- Verifiziert durch Regressionstest `TestValidateJoinClientRejectsUntrustedFailoverEndpoint`, erfolgreiche PR-/Post-Merge-Checks und einen erfolgreichen real-etcd-Job ([Native 47455183239](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47455183239)). Privilegierte Live-Jobs bleiben übersprungen.
+- Main steht auf `83d7264bc45b568192e400516bcd29bdff36c086`; RC1 und alle RC-Digests bleiben unverändert. Countdown **84/100**, `productionReady=false`. Kein Production-Gate wird durch diese Härtung geschlossen.
+
 ## Runtime-/Security-Härtung nach PR #696
 
 [PR #696](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/696) ist als [`da1db8c8fbddc63c5293415dfe2819320c188cf0`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/da1db8c8fbddc63c5293415dfe2819320c188cf0) gemergt. Digest-gepinnte Docker-Images werden vor der Container-Erstellung gegen die vom Daemon gemeldete Identität geprüft; Abweichungen werden fail-closed abgewiesen. Native-, Kubernetes/Contracts- und Source/Privacy-Post-Merge-Prüfungen waren erfolgreich. Die Änderung ist für künftige Kandidaten bestimmt, ändert weder RC1 noch die Production-Gates; Countdown **84/100**, `productionReady=false`, **no-go**.
