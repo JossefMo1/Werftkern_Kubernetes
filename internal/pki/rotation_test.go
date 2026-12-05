@@ -139,18 +139,18 @@ func TestReadBundleRejectsUntrustedParentAndDoesNotCreateRenewalLock(t *testing.
 	}
 	path := filepath.Join(unsafeDir, "identity.pem")
 	bundle(t, p, path)
-	if err := os.Chmod(unsafeDir, 0770); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ReadBundle(path); err == nil {
-		t.Fatal("accepted bundle below group-writable parent")
-	}
 	next, err := Renew(ca, p, 365, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
 	candidate := filepath.Join(unsafeDir, "candidate.pem")
 	bundle(t, next, candidate)
+	if err := os.Chmod(unsafeDir, 0770); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadBundle(path); err == nil {
+		t.Fatal("accepted bundle below group-writable parent")
+	}
 	leafBefore, _ := leaf(p)
 	if err := InstallRenewal(ca.Cert, path, candidate, Fingerprint(leafBefore)); err == nil {
 		t.Fatal("renewal accepted untrusted parent")
