@@ -130,6 +130,36 @@ func TestRotationOverRealTLSChangesServerAndClientCertificates(t *testing.T) {
 		t.Fatal("cached identity accepted damaged file")
 	}
 }
+func TestReadBundleRejectsUntrustedParentAndDoesNotCreateRenewalLock(t *testing.T) {
+	ca, p := issueForRotation(t, "node:a", false)
+	dir := t.TempDir()
+	unsafeDir := filepath.Join(dir, "writable")
+	if err := os.Mkdir(unsafeDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(unsafeDir, "identity.pem")
+	bundle(t, p, path)
+	if err := os.Chmod(unsafeDir, 0770); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadBundle(path); err == nil {
+		t.Fatal("accepted bundle below group-writable parent")
+	}
+	next, err := Renew(ca, p, 365, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidate := filepath.Join(unsafeDir, "candidate.pem")
+	bundle(t, next, candidate)
+	leafBefore, _ := leaf(p)
+	if err := InstallRenewal(ca.Cert, path, candidate, Fingerprint(leafBefore)); err == nil {
+		t.Fatal("renewal accepted untrusted parent")
+	}
+	if _, err := os.Stat(path + ".renew.lock"); !os.IsNotExist(err) {
+		t.Fatalf("created renewal lock below untrusted parent: %v", err)
+	}
+}
+
 func TestReloaderRejectsUnsafePathExpiryAndForeignCA(t *testing.T) {
 	ca, p := issueForRotation(t, "node:a", false)
 	dir := t.TempDir()
