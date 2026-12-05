@@ -2,6 +2,14 @@
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
 
+## Restore-Zielzustand gegen stale Receipts gehärtet nach PR #707
+
+- [PR #707](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/707) ist als Merge [`e95c2e2017495e0ad8928a262297c0ea4bdcca73`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e95c2e2017495e0ad8928a262297c0ea4bdcca73) in `main` übernommen.
+- `PrepareRestoreMapped` weist Zielzustände mit alten Idempotency-Receipts jetzt mit `RESTORE_TARGET_NOT_EMPTY` ab. Workloads und Allocations werden beim Restore bewusst verworfen; veraltete Receipts dürfen danach keine alten Erfolge mehr liefern.
+- Regressionstest: `TestEncryptedBackupRestoreIsPausedAndRekeys` prüft die fail-closed Zielzustandsgrenze. PR-[Native 47464328650](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328650), [Kubernetes/Contracts 47464328643](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328643) und [Source/Privacy 47464328619](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328619) waren erfolgreich; Real-etcd war erfolgreich.
+- Privilegierte Ubuntu-VM-, Upgrade/Rollback-, Load/Soak- und PITR-Jobs wurden im PR-Kontext planmäßig übersprungen. Die nach dem RC-Freeze gemergte Recovery-Härtung schließt kein Production-Gate.
+- Main steht auf `e95c2e2017495e0ad8928a262297c0ea4bdcca73`; RC1 bleibt unverändert auf `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`, Entscheidung **no-go**.
+
 ## Primär-Endpunkt-Reihenfolge nach PR #704
 
 - [PR #704](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/704) ist als Merge [`d5e297ef4933f26a1e0c94cb2801529a7d35e87b`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5e297ef4933f26a1e0c94cb2801529a7d35e87b) in `main` übernommen.
