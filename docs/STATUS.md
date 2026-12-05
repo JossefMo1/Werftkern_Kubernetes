@@ -1,3 +1,11 @@
+## Discovery-Zonen-Härtung nach PR #735 (2026-12-05)
+
+[PR #735](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/735) schreibt die dynamische CoreDNS-Zone aus `werft discovery` jetzt atomar mit Dateimodus `0600` statt `0644`. Die Zone enthält Live-Workload-Endpunkte und bleibt damit auf den bereits unprivilegierten Service-Pfad begrenzt. Der neue Go-Test `TestDiscoveryZoneIsPrivate` prüft den effektiven Modus.
+
+PR-Native [47579821516](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47579821516), PR-Contracts [47579821451](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47579821451), PR-Source/Privacy [47579821461](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47579821461) sowie die Post-Merge-Prüfungen Native [47580803448](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47580803448), Contracts [47580803408](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47580803408) und Source/Privacy [47580803418](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47580803418) waren erfolgreich; der Native-Lauf enthielt einen erfolgreichen Real-etcd-Job.
+
+Diese Änderung ist automatisierte Security-/Runtime-Preflight-Evidence für künftige Kandidaten. Der unveränderte RC1 bleibt auf `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`, Entscheidung **no-go**; kein Production-Gate wurde geschlossen.
+
 ## Compatibility-Input-Härtung nach PR #729 (2026-12-05)
 
 [PR #729](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/729) bindet externe dev.3-Kompatibilitätsbundles vor dem Entpacken an ein Sidecar-Manifest. Die Prüfung erzwingt den historischen Commit `67f5617188a8536d0ce915267a27ed552e55687e`, Paket `0.2.0~dev3`, Architektur `amd64`, den genehmigten Bundle-SHA-256 `ae14dd172a8286876b0f6d8f1b2806d4d1da5012ca633b48cf1eecad5a9b7fd8` und `productionReady=false`; doppelte JSON-Schlüssel, Symlinks sowie Commit-, Versions-, Architektur- und Digest-Abweichungen werden fail-closed abgewiesen.
