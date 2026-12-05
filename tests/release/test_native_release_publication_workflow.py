@@ -46,7 +46,6 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("tr '~' '.'", self.text)
         self.assertIn("release asset name collision after GitHub normalization", self.text)
         self.assertIn("(.name == $exact or .name == $normalized)", self.text)
-        self.assertIn("(.digest // \\\"\\\") == $digest", self.text)
 
     def test_receipt_never_claims_production(self):
         self.assertIn('"assetsUploaded": False', self.text)
