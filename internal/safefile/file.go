@@ -11,25 +11,20 @@ import (
 	"syscall"
 )
 
-func validateDirectorySecurity(info os.FileInfo, directParent bool) error {
+func validateDirectorySecurity(info os.FileInfo, directParent bool, requireOwner bool) error {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {
 		return errors.New("PARENT_METADATA_UNAVAILABLE")
 	}
 	owner := uint32(st.Uid)
 	euid := uint32(os.Geteuid())
-	if owner != 0 && owner != euid {
-		// Only the direct destination parent must be owned by the service/root.
-		// Higher ancestors may belong to a trusted launcher account (for
-		// example the Actions temp root); symlink and writable checks still
-		// apply to every ancestor.
-		if directParent {
-			return errors.New("PARENT_OWNER_UNTRUSTED")
-		}
-		if info.Mode().Perm()&0022 != 0 {
-			return errors.New("PARENT_WRITABLE_UNTRUSTED")
-		}
-		return nil
+	if requireOwner && owner != 0 && owner != euid && directParent {
+		// Writes to the direct destination parent must be owned by the
+		// service/root. Higher ancestors may belong to a trusted launcher
+		// account (for example the Actions temp root); symlink and writable
+		// checks still apply to every ancestor. Read-only access permits a
+		// private application-owned volume directory.
+		return errors.New("PARENT_OWNER_UNTRUSTED")
 	}
 	if info.Mode().Perm()&0022 != 0 {
 		// Root-owned sticky directories such as /tmp are safe for the
@@ -42,7 +37,7 @@ func validateDirectorySecurity(info os.FileInfo, directParent bool) error {
 	return nil
 }
 
-func validateParentChain(path string) error {
+func validateParentChain(path string) error {\n\treturn validateParentChainMode(path, true)\n}\n\nfunc validateParentChainMode(path string, requireOwner bool) error {
 	first := true
 	for current := filepath.Clean(path); ; current = filepath.Dir(current) {
 		info, err := os.Lstat(current)
@@ -66,7 +61,7 @@ func validateParentChain(path string) error {
 		if !info.IsDir() {
 			return errors.New("PARENT_NOT_DIRECTORY")
 		}
-		if err := validateDirectorySecurity(info, first); err != nil {
+		if err := validateDirectorySecurity(info, first, requireOwner); err != nil {
 			return err
 		}
 		first = false
@@ -95,7 +90,7 @@ func ValidateCreateParent(path string) error {
 }
 
 func openTrusted(path string) (*os.File, error) {
-	if err := validateParentChain(filepath.Dir(path)); err != nil {
+	if err := validateParentChainMode(filepath.Dir(path), false); err != nil {
 		return nil, err
 	}
 	fd, err := syscall.Open(path, syscall.O_RDONLY|syscall.O_CLOEXEC|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
