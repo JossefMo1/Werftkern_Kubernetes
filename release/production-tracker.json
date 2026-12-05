@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T03:14:20.639Z",
+  "updatedAt": "2026-12-05T03:58:36Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -62,7 +62,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #710 wurde als Merge 7bf3634e4f4036772d565f88f749d57dc63019ab übernommen; PR #711 wurde als Merge 6e1636d4358e432619123b48ccce99fe6a13795d zur Tracker-/Status-/Roadmap-Synchronisierung übernommen. Credential-Parent-Härtung und Checks sind dokumentiert; RC1 bleibt unverändert und nicht production-ready.",
+    "summary": "PR #713 wurde als Merge 758313fd4da2242a387c5f9429105f690386f95b übernommen; Runtime-Directory-Ownership- und Symlink-Redirection-Härtung ist dokumentiert. RC1 bleibt unverändert und nicht production-ready.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -2291,8 +2291,8 @@
   "codeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/711",
-  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 934810e6 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert. PR #700 synchronisiert die Dokumentations- und Tracker-Pointer auf Main 934810e6; RC1 und productionReady=false bleiben unverändert. PR #702 validiert vor dem Worker-Join alle primären und Failover-Control-Plane-Endpunkte mit derselben TLS-/Cluster-ID-Policy. Nicht vertrauenswürdige oder manipulierte `servers`-Listen werden vor der Agent-State-Persistierung fail-closed abgewiesen; Regressionstest und Post-Merge-Checks bestanden. Dies ist Security-/Runtime-Preflight für künftige Kandidaten, keine RC-/Production-Gate-Schließung. PR #710 (Merge 7bf3634e) ergänzt fail-closed Credential-Parent-Prüfungen; RC1 und productionReady=false bleiben unverändert.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/710",
+  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 934810e6 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert. PR #700 synchronisiert die Dokumentations- und Tracker-Pointer auf Main 934810e6; RC1 und productionReady=false bleiben unverändert. PR #702 validiert vor dem Worker-Join alle primären und Failover-Control-Plane-Endpunkte mit derselben TLS-/Cluster-ID-Policy. Nicht vertrauenswürdige oder manipulierte `servers`-Listen werden vor der Agent-State-Persistierung fail-closed abgewiesen; Regressionstest und Post-Merge-Checks bestanden. Dies ist Security-/Runtime-Preflight für künftige Kandidaten, keine RC-/Production-Gate-Schließung. PR #710 (Merge 7bf3634e) ergänzt fail-closed Credential-Parent-Prüfungen; RC1 und productionReady=false bleiben unverändert. PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/713",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/702",
     "mergeCommit": "83d7264bc45b568192e400516bcd29bdff36c086",
@@ -2446,8 +2446,8 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "7bf3634e4f4036772d565f88f749d57dc63019ab",
-  "currentMainCommit": "7bf3634e4f4036772d565f88f749d57dc63019ab",
+  "currentMainDocumentationCommit": "758313fd4da2242a387c5f9429105f690386f95b",
+  "currentMainCommit": "758313fd4da2242a387c5f9429105f690386f95b",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2725,20 +2725,17 @@
     "note": "The workflow never creates tags, never changes productionReady, and does not close live gates."
   },
   "latestSecurityHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/710",
-    "mergeCommit": "7bf3634e4f4036772d565f88f749d57dc63019ab",
-    "currentMainCommit": "7bf3634e4f4036772d565f88f749d57dc63019ab",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/713",
+    "mergeCommit": "758313fd4da2242a387c5f9429105f690386f95b",
+    "currentMainCommit": "758313fd4da2242a387c5f9429105f690386f95b",
     "qualification": "automated-security-hardening-preflight-only; not production evidence",
     "productionReady": false,
     "automatedChecks": {
-      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470558849",
-      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470558625",
-      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470558631",
-      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47471054541",
-      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47471054498",
-      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47471054490"
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475814039",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813988",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813958"
     },
-    "summary": "PR #710 schließt eine mTLS-Credential-TOCTOU-Grenze: readCredential akzeptiert keine group/other-writable oder untrusted parent directories mehr; root-owned sticky temp parents wie /tmp bleiben für isolierte Tests zulässig. Die Regression deckt eine group-writable Credential-Directory ab. PR-Native 47470712120, Kubernetes/Contracts 47470712124 und Source/Privacy 47470712109 waren erfolgreich; Real-etcd war erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe wurden im PR-/Push-Kontext planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
+    "summary": "PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
   },
   "latestTechnicalMerges": [
     {
@@ -2765,6 +2762,11 @@
       "pullRequest": 710,
       "mergeCommit": "7bf3634e4f4036772d565f88f749d57dc63019ab",
       "summary": "PR #710 schließt eine mTLS-Credential-TOCTOU-Grenze: readCredential akzeptiert keine group/other-writable oder untrusted parent directories mehr; root-owned sticky temp parents wie /tmp bleiben für isolierte Tests zulässig. Die Regression deckt eine group-writable Credential-Directory ab. PR-Native 47470712120, Kubernetes/Contracts 47470712124 und Source/Privacy 47470712109 waren erfolgreich; Real-etcd war erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe wurden im PR-/Push-Kontext planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
+    },
+    {
+      "pullRequest": 713,
+      "mergeCommit": "758313fd4da2242a387c5f9429105f690386f95b",
+      "summary": "PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
     }
   ],
   "latestRuntimeFix": {
@@ -2793,5 +2795,18 @@
       "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328619",
       "realEtcd": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47464328650"
     }
+  },
+  "latestRuntimeDirectoryHardening": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/713",
+    "mergeCommit": "758313fd4da2242a387c5f9429105f690386f95b",
+    "currentMainCommit": "758313fd4da2242a387c5f9429105f690386f95b",
+    "qualification": "automated-security-hardening-preflight-only; not production evidence",
+    "productionReady": false,
+    "automatedChecks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475814039",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813988",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813958"
+    },
+    "summary": "PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
   }
 }
