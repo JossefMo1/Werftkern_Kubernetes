@@ -1,3 +1,22 @@
+## Release-/Security-Preflight nach PR #719–#725 (2026-12-05)
+
+Der aktuelle Main-Tip ist [34b4a705](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/34b4a705e5c98fef7d6a84f4383fa172b138979d). Die nach dem RC-Freeze integrierten Änderungen sind Preflight-Härtungen für einen künftigen Kandidaten:
+
+- [PR #719](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/719) bindet RC-Asset-Publikation an Release-Tag, Candidate-Commit und Main-Ancestor.
+- [PR #720](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/720) weist malformed RC-Trigger-Tags fail-closed ab.
+- [PR #722](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/722) weist normalisierte Asset-Namenskollisionen bei abweichendem SHA-256-Digest ab.
+- [PR #723](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/723) prüft PKI-Bundle- und Credential-Parent-Grenzen vor Rotation und Lock-Erzeugung.
+- [PR #725](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/725) synchronisiert den Tracker mit den gemergten PRs.
+
+PR- und Post-Merge-Checks waren erfolgreich, einschließlich Real-etcd im Native-Workflow:
+[Native 47564116856](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47564116856),
+[Kubernetes 47564116850](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47564116850),
+[Source/Privacy 47564116803](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47564116803).
+
+Diese Nachweise schließen kein Production-Gate und requalifizieren den RC nicht rückwirkend. Der unveränderte RC1 bleibt auf `db27ffd49965aea952e13826e0899960b4a5898a`, Paket-SHA-256 `82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746`, Evidence-Digest `sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63`, `productionReady=false`, Countdown **84/100** und Entscheidung **no-go**.
+
+Offen bleiben insbesondere die Punkte 10–13, 57–58 und 91–100 sowie unabhängige Maintainer-Prüfung, Nutzerfeedback und unveränderliche Release-Assets. HA/Multi-Host und Kubernetes-Production bleiben außerhalb des ersten Scopes.
+
 # Aktueller Produktionsstand — 2026-12-05
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
