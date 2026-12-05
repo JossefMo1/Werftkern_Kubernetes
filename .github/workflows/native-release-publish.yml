@@ -120,7 +120,7 @@ jobs:
           release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CANDIDATE_TAG")"
           test "$(jq -r '.tag_name // ""' <<<"$release")" = "$CANDIDATE_TAG"
           target_commit="$(jq -r '.target_commitish // ""' <<<"$release")"
-          test "$target_commit" = "${{ steps.candidate.outputs.sha }}}"
+          test "$target_commit" = "${{ steps.candidate.outputs.sha }}"
           test "$(jq -r '.draft' <<<"$release")" = false
           test "$(jq -r '.prerelease' <<<"$release")" = true
           test "$(jq '.assets | length' <<<"$release")" = 0
