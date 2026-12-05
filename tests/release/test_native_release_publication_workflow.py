@@ -33,6 +33,11 @@ class NativeReleasePublicationWorkflowTests(unittest.TestCase):
         self.assertIn("jq -r '.target_commitish // \"\"'", self.text)
         self.assertIn('test "$target_commit" = "${{ steps.candidate.outputs.sha }}"', self.text)
 
+    def test_candidate_commit_is_reachable_from_main(self):
+        self.assertIn("Require candidate commit to be reachable from main", self.text)
+        self.assertIn("git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main", self.text)
+        self.assertIn('git merge-base --is-ancestor "$candidate" refs/remotes/origin/main', self.text)
+
     def test_existing_release_must_be_empty_and_upload_cannot_overwrite(self):
         self.assertIn("jq '.assets | length'", self.text)
         self.assertIn("= 0", self.text)
