@@ -115,11 +115,16 @@ func Client(ca []byte, pair Pair) (*http.Client, error) {
 	return &http.Client{Transport: t, Timeout: 20 * time.Second, CheckRedirect: func(r *http.Request, via []*http.Request) error { return http.ErrUseLastResponse }}, nil
 }
 func validateCredentialParent(info os.FileInfo) error {
-	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
 		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
 	}
 	owner, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {
+		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
+	}
+	// A root-owned sticky directory such as /tmp protects entries from
+	// cross-user rename/unlink; other writable parents are not trusted.
+	if info.Mode().Perm()&0022 != 0 && (info.Mode()&os.ModeSticky == 0 || owner.Uid != 0) {
 		return errors.New("CREDENTIAL_PARENT_DIRECTORY_UNSAFE")
 	}
 	euid := uint32(os.Geteuid())
