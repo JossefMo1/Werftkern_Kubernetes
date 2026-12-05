@@ -1444,3 +1444,10 @@ Nächster Release-Schritt ist kein Parser-Refresh, sondern die echte Qualifikati
 PR [#699](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/699) wurde als [e4f8fbf0](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e4f8fbf07f8e702bd647ba3b3a26f59379f3b30b) gemergt und bindet etcd-State-Antworten an Schlüsselidentität und positive Transaktionsrevision. Die automatisierten PR-/Post-Merge-Checks inklusive real-etcd bestanden; privilegierte Live-Qualifikationsjobs wurden übersprungen. Die Änderung schützt künftige Kandidaten vor Cross-Key-State und ungültiger Revisionsevidence, qualifiziert aber weder den unveränderten RC1 noch schließt sie Gates.
 
 Nächster Schritt: Maintainer-Review, Nutzerfeedback und Go/No-Go für denselben unveränderten RC1; anschließend nur bei vollständiger Evidence-Konsolidierung eine Veröffentlichung. `productionReady=false`; HA, Multi-Host und Kubernetes-Production bleiben zurückgestellt.
+
+
+## Safefile-Parent-Grenze — PR #716 (2026-12-05)
+
+[#716](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/716) ist als [9d6725d6](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9d6725d64f662c6dd5ff6d16b184bb7601d8056a) gemergt. Schreibpfade verlangen für den direkten Ziel-Parent Root-/Service-Ownership und blockieren group/other-writable Eltern außer root-owned sticky Staging; Read-Pfade erlauben private application-owned Volume-Daten, prüfen aber weiterhin Symlinks und writable Eltern. Die Regression TestRefusesWritableParent und die Root-only Volume-CLI-Integration bestanden im Native-Lauf [47482305689](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47482305689). PR-/Post-Merge-Checks inklusive Real-etcd waren erfolgreich; privilegierte Live-Qualifikationsjobs blieben übersprungen.
+
+Diese Runtime-/Security-Härtung ist kein RC-Gate und verändert v0.2.0-rc.1 nicht. Nächster Schritt bleibt die unabhängige Maintainer-Prüfung mit Nutzerfeedback für den unveränderten RC1; erst danach darf eine same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung erfolgen. productionReady=false; Countdown 84/100. HA/Multi-Host und Kubernetes-Production bleiben zurückgestellt.

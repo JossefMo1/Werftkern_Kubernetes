@@ -231,3 +231,10 @@ Der Checker \
 Der aktuelle Bericht ist erwartungsgemäß blockiert: \
 `v0.2.0-rc.1` zeigt auf \
 `db27ffd49965aea952e13826e0899960b4a5898a`, aber die Qualification-Datei ist noch nicht auf diesen RC gebunden; die GitHub-Pre-Release ist nicht unveränderlich und hat keine Assets. Die Prüfung ist nur Konsolidierungstooling und schließt kein Live-Gate. Eine spätere erfolgreiche Konsolidierung darf nur mit einem unveränderten RC und echten taggebundenen Nachweisen erfolgen.
+
+
+## Safefile-Parent-Grenze — PR #716 (2026-12-05)
+
+Der Sicherheits-PR [#716](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/716) wurde mit [9d6725d6](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/9d6725d64f662c6dd5ff6d16b184bb7601d8056a) gemergt. internal/safefile weist atomare Schreibvorgänge über nicht vertrauenswürdige direkte Parents (fremder Owner oder group/other-writable) zurück, erlaubt root-owned sticky Staging wie /tmp und hält Read-Pfade für private application-owned Volume-Daten funktionsfähig. Symlink- und writable-Parent-Prüfungen gelten weiterhin für alle vorhandenen Komponenten. Die Regression TestRefusesWritableParent und der Root-only Volume-CLI-Test liefen im Native-Workflow [47482305689](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47482305689) erfolgreich; Real-etcd [145555923226](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47482305689/job/145555923226) war erfolgreich.
+
+Dies ist eine nach dem RC-Freeze erfolgte Security-/Runtime-Härtung. Sie ist keine unveränderte-RC-Evidence und schließt keinen Countdown-Punkt. Die privilegierten Real-VM-, Upgrade/Rollback-, PITR- und Load/Soak-Läufe wurden nicht ausgeführt.
