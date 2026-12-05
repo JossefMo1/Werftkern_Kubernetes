@@ -4,6 +4,12 @@
 
 ## Roadmap-/Release-Stand
 
+## Runtime-Verzeichnisgrenze nach PR #713
+
+PR [#713](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/713) wurde als Merge [758313fd4da2242a387c5f9429105f690386f95b](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/758313fd4da2242a387c5f9429105f690386f95b) übernommen. Der Docker-Adapter validiert bestehende Parent-Verzeichnisse vor `MkdirAll` und weist Symlinks, fremde Eigentümer sowie unzulässige Schreibrechte fail-closed ab. Secret-/Volume-Roots werden zusätzlich auf `0700` und Eigentümer des effektiven Service-Users gebunden. Regressionen beweisen, dass keine Root-Erstellung über symlinked Parents umgeleitet wird.
+
+Die PR-Prüfungen [Native 47475814039](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475814039), [Kubernetes/Contracts 47475813988](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813988) und [Source/Privacy 47475813958](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47475813958) bestanden; Native-Test und Real-etcd waren erfolgreich. Privilegierte Live-Jobs wurden planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Härtung ist Preflight-Evidence und schließt kein Production-Gate. RC1, Countdown **84/100**, `productionReady=false` und No-Go bleiben unverändert.
+
 ## mTLS-Credential-Parent-Grenze nach PR #710
 
 PR [#710](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/710) wurde als Merge [7bf3634e4f4036772d565f88f749d57dc63019ab](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/7bf3634e4f4036772d565f88f749d57dc63019ab) übernommen. Die Credential-Lesegrenze weist group/other-writable oder untrusted Parent-Verzeichnisse vor dem Öffnen von CA-, Zertifikats- und Key-Dateien ab; root-owned sticky Temp-Parents bleiben für isolierte Testpfade erlaubt. Der Regressionstest TestClientFilesRejectsWritableCredentialParent und die Checks [Native 47470712120](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470712120), [Kubernetes/Contracts 47470712124](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470712124), [Source/Privacy 47470712109](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47470712109) sowie Real-etcd waren erfolgreich; privilegierte Live-Jobs wurden planmäßig übersprungen. RC1, Countdown **84/100**, productionReady=false und No-Go bleiben unverändert. Diese nach dem RC-Freeze gemergte Härtung ist Preflight-Evidence, keine Production-Gate-Schließung.
