@@ -1,6 +1,14 @@
-# Aktueller Produktionsstand — 2026-12-04
+# Aktueller Produktionsstand — 2026-12-05
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
+
+## Primär-Endpunkt-Reihenfolge nach PR #704
+
+- [PR #704](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/704) ist als Merge [`d5e297ef4933f26a1e0c94cb2801529a7d35e87b`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5e297ef4933f26a1e0c94cb2801529a7d35e87b) in `main` übernommen.
+- Der API-Client verwendet bei gesetzter `server`-Adresse diese Adresse deterministisch zuerst. Die `servers`-Liste wird als geordnete Failover-Liste dedupliziert; mehr als fünf eindeutige Endpunkte werden fail-closed abgewiesen.
+- Regressionstests prüfen Primärreihenfolge, HA-Deduplizierung und die Endpoint-Obergrenze. PR-[Native 47457911775](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911775), [Kubernetes/Contracts 47457911764](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911764) und [Source/Privacy 47457911785](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911785) waren erfolgreich.
+- Privilegierte Ubuntu-VM-, Upgrade/Rollback-, Load/Soak- und PITR-Jobs wurden im PR-Kontext planmäßig übersprungen. Die nach dem RC-Freeze gemergte Runtime-Härtung schließt daher kein Production-Gate.
+- Main steht auf `d5e297ef4933f26a1e0c94cb2801529a7d35e87b`; RC1 bleibt unverändert auf `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`, Entscheidung **no-go**.
 
 ## Join-/Endpoint-Härtung nach PR #702
 
