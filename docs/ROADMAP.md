@@ -1,8 +1,12 @@
-# Aktueller Produktionsstand — 2026-12-04
+# Aktueller Produktionsstand — 2026-12-05
 
 > Dieser Abschnitt ist der maßgebliche Stand für den ersten Native-Single-Host-Release. Ältere Laufberichte und Handoffs weiter unten bleiben historische Evidence und dürfen nicht als aktueller Status interpretiert werden.
 
 ## Roadmap-/Release-Stand
+
+## Primär-Endpunkt-Reihenfolge nach PR #704
+
+PR [#704](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/704) wurde als Merge [`d5e297ef4933f26a1e0c94cb2801529a7d35e87b`](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/d5e297ef4933f26a1e0c94cb2801529a7d35e87b) übernommen. Die Client-Failover-Reihenfolge bewahrt `server` als primären Endpunkt, dedupliziert `servers` und begrenzt die Konfiguration auf fünf eindeutige Endpunkte. Regressionen sowie die PR-Checks [Native 47457911775](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911775), [Kubernetes/Contracts 47457911764](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911764) und [Source/Privacy 47457911785](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47457911785) waren erfolgreich. Die privilegierten Live-Jobs wurden planmäßig übersprungen; die nach dem RC-Freeze gemergte Änderung schließt kein RC-/Production-Gate. Main ist `d5e297ef4933f26a1e0c94cb2801529a7d35e87b`, RC1 bleibt `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`.
 
 ## Join-/Endpoint-Härtung nach PR #702
 
