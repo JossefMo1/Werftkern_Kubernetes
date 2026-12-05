@@ -276,6 +276,12 @@ func InstallRenewal(ca []byte, current, candidate, expected string) error {
 	if current == candidate {
 		return errors.New("RENEWAL_CANDIDATE_MUST_BE_SEPARATE")
 	}
+	// Validate the destination parent before creating the lock file. This
+	// prevents a rejected path from causing any side effect below an
+	// untrusted or redirected directory.
+	if e := validateBundleParents(current); e != nil {
+		return e
+	}
 	fd, e := os.OpenFile(current+".renew.lock", os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0600)
 	if e != nil {
 		return e
