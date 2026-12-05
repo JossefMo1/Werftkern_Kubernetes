@@ -50,6 +50,10 @@ func validateParentChain(path string) error {
 			if !errors.Is(err, os.ErrNotExist) {
 				return err
 			}
+			// If the requested destination parent does not exist yet, the
+			// first existing ancestor is not the direct write parent. It is
+			// still checked for symlinks and writable permissions below.
+			first = false
 			parent := filepath.Dir(current)
 			if parent == current {
 				return err
