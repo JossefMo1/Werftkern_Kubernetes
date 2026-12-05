@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T21:01:52.561Z",
+  "updatedAt": "2026-12-05T21:14:36.351Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -66,7 +66,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #729 ist als a7a31018 in Main integriert; externe dev.3-Kompatibilitätsinputs werden vor dem Entpacken manifest-, commit-, Paket-, Architektur- und digestgebunden geprüft. Die fehlende historische Bundle-Lieferung aus Issue #8 bleibt offen; der unveränderte RC1 bleibt nicht production-ready und die unabhängige Maintainer-Prüfung bleibt offen.",
+    "summary": "PR #729 ist als a7a31018 integriert und PR #731 synchronisiert die Release-Dokumentation auf 5b18ceee. Externe dev.3-Kompatibilitätsinputs werden vor dem Entpacken manifest-, commit-, Paket-, Architektur- und digestgebunden geprüft; die fehlende historische Bundle-Lieferung aus Issue #8 bleibt offen. Der unveränderte RC1 bleibt nicht production-ready und die unabhängige Maintainer-Prüfung bleibt offen.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -328,7 +328,13 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406874",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406898",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406876",
-      "dev3ExternalManifestValidation=passed-contracts; historicalBundleStillMissing; productionReady=false"
+      "dev3ExternalManifestValidation=passed-contracts; historicalBundleStillMissing; productionReady=false",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/731",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/5b18ceeea3f0d0fe2c60b2a2f7bf6da86157e7a0",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569661990",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569661937",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569662014",
+      "documentationPointer=5b18ceee; PR729CompatibilityHardeningDocumented; productionReady=false"
     ],
     "pendingReviewPullRequests": []
   },
@@ -2523,7 +2529,7 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "0598989cf65a8f9b5b00fea524740392d2d0569a",
+  "currentMainDocumentationCommit": "5b18ceeea3f0d0fe2c60b2a2f7bf6da86157e7a0",
   "currentMainCommit": "a7a310186f0c2673f8cce08943bdf5dea03bb537",
   "lastTechnicalMerges": [
     {
@@ -2970,6 +2976,21 @@
       "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406874",
       "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406898",
       "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47568406876"
+    }
+  },
+  "latestDocumentationSync": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/731",
+    "mergeCommit": "5b18ceeea3f0d0fe2c60b2a2f7bf6da86157e7a0",
+    "qualification": "documentation-synchronization-only; not production evidence",
+    "productionReady": false,
+    "summary": "STATUS, ROADMAP und der deutsche Production-E2E-Plan dokumentieren PR #729, die erfolgreichen Checks und den offenen historischen dev.3-Baseline-Blocker aus Issue #8. RC1, Countdown 84/100 und No-Go bleiben unverändert.",
+    "automatedChecks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569372475",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569372326",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569372387",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569661990",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569661937",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47569662014"
     }
   }
 }
