@@ -1413,3 +1413,10 @@ PR [#694](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/694), Merge \
 `productionReady` bleibt zwingend `false`.
 
 Nächster Release-Schritt ist kein Parser-Refresh, sondern die echte Qualifikation desselben unveränderten Kandidaten: Native-Qualification-Manifest, unveränderliche GitHub-Release-Metadaten/Assets, Maintainer-Feedback und Go/No-Go müssen nachgewiesen werden. Alte Kandidaten oder Main-Läufe dürfen nicht übernommen werden.
+
+
+## Nächster Native-Single-Host-Handoff — PR #699 (2026-12-05)
+
+PR [#699](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/699) wurde als [e4f8fbf0](https://github.com/JossefMo1/Werftkern_Kubernetes/commit/e4f8fbf07f8e702bd647ba3b3a26f59379f3b30b) gemergt und bindet etcd-State-Antworten an Schlüsselidentität und positive Transaktionsrevision. Die automatisierten PR-/Post-Merge-Checks inklusive real-etcd bestanden; privilegierte Live-Qualifikationsjobs wurden übersprungen. Die Änderung schützt künftige Kandidaten vor Cross-Key-State und ungültiger Revisionsevidence, qualifiziert aber weder den unveränderten RC1 noch schließt sie Gates.
+
+Nächster Schritt: Maintainer-Review, Nutzerfeedback und Go/No-Go für denselben unveränderten RC1; anschließend nur bei vollständiger Evidence-Konsolidierung eine Veröffentlichung. `productionReady=false`; HA, Multi-Host und Kubernetes-Production bleiben zurückgestellt.
