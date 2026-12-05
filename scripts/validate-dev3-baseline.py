@@ -17,8 +17,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-SHA256 = re.compile(r"[a-f0-9]{64}\\Z")
-COMMIT = re.compile(r"[0-9a-f]{40}\\Z")
+SHA256 = re.compile(r"[a-f0-9]{64}\Z")
+COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 MAX_BUNDLE_BYTES = 2 * 1024 * 1024 * 1024
 
