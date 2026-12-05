@@ -4,6 +4,8 @@ Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/etc/werftkern/agent.json
 [Service]
+User=wk-runtime
+Group=wk-runtime
 ExecStart=/usr/bin/werft discovery
 Restart=on-failure
 RestartSec=2
@@ -22,7 +24,9 @@ RestrictSUIDSGID=true
 RestrictRealtime=true
 SystemCallArchitectures=native
 CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 ReadWritePaths=/var/lib/werftkern/dns
+ReadOnlyPaths=/etc/werftkern/agent.json /etc/werftkern/agent-pki
 UMask=0077
 [Install]
 WantedBy=multi-user.target
