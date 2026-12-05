@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T14:55:47Z",
+  "updatedAt": "2026-12-05T15:01:28Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -276,6 +276,12 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/723",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/131c2a87bd1d0e0fb0af6c3b676fd9d82a3fae8a",
       "PR #723 security hardening: PKI bundle parent boundaries fail-closed; checks pending; productionReady=false",
+      "PR #723 security hardening: PKI bundle parent boundaries fail-closed; checks passed; privileged VM/upgrade/PITR/load jobs skipped in PR context; no production gate; productionReady=false",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47533514640",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47533514640/job/145715768796",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47533514640/job/145715768970",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47533514544",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47533514626",
     ]
   },
   "workstreams": [
