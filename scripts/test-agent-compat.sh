@@ -22,15 +22,15 @@ else
     echo "BLOCKED: historical dev.3 commit absent; set WERFT_PREVIOUS_BUNDLE to the exact verified private .bundle (no mock fallback)." >&2
     exit 3
   fi
-  if [[ -z "${WERFT_COMPAT_MANIFEST:-}" ]]; then
-    echo "BLOCKED: external dev.3 bundle requires WERFT_COMPAT_MANIFEST; an unbound digest is not accepted." >&2
-    exit 3
-  fi
   bundle="$(realpath -e -- "$WERFT_PREVIOUS_BUNDLE")"
   [[ -f "$bundle" && ! -L "$bundle" ]] || { echo 'BLOCKED: bundle must be a regular non-symlink file.' >&2; exit 3; }
   actual="$(sha256sum -- "$bundle" | awk '{print $1}')"
   if [[ "$actual" != "$expected_bundle_sha256" ]]; then
     echo 'BLOCKED: historical dev.3 bundle SHA256 does not match the approved delivery manifest.' >&2
+    exit 3
+  fi
+  if [[ -z "${WERFT_COMPAT_MANIFEST:-}" ]]; then
+    echo "BLOCKED: external dev.3 bundle requires WERFT_COMPAT_MANIFEST; an unbound digest is not accepted." >&2
     exit 3
   fi
   python3 scripts/validate-dev3-baseline.py \
