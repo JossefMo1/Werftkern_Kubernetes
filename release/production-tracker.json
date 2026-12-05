@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T00:05:22.243Z",
+  "updatedAt": "2026-12-05T00:14:40.603Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -34,7 +34,8 @@
       "PR #679 (Merge 08ad4c81139e6dca1fb9d142b23f0979c201ce16) akzeptiert zusätzlich die tatsächlich beobachtete optionale Schreibweise `dialing dial tcp`. Main-Lauf 47377220899 erzeugte echte Ubuntu-Evidence mit knownExpectedMarkers=3, unexpectedErrorLines=0, leakMarkers=0 und invalid-state stateUnchanged=true. Diese Evidence ist unqualified-lab-mechanics-only und kein RC-/Production-Gate; Punkte 57–58 sowie 91–100 bleiben offen.",
       "PR #688 (Merge f1bf46d37c944dc9124f2d52021cbfc7a8fee737) synchronisierte STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE mit dem manuellen append-only Native-RC-Asset-Publikationspfad. Die Post-Merge-Prüfungen Native 47424075755, Kubernetes/Contracts 47424075744, Source/Privacy 47424075865 und private Alpha 47424163276/47424175447 bestanden; privilegierte Live-Jobs wurden planmäßig übersprungen. Keine Gate-, Countdown- oder productionReady-Änderung.",
       "PR #696 wurde als da1db8c8fbddc63c5293415dfe2819320c188cf0 gemergt. Der Docker-Adapter bindet digest-gepinnte Images an die vom Docker-Daemon gemeldete Identität und weist Abweichungen vor der Container-Erstellung mit IMAGE_DIGEST_MISMATCH zurück. Native-, Kubernetes/Contracts- und Source/Privacy-Post-Merge-Prüfungen waren erfolgreich; dies ist Security-/Runtime-Härtung für künftige Kandidaten und schließt kein RC- oder Production-Gate.",
-      "PR #699 (Merge e4f8fbf07f8e702bd647ba3b3a26f59379f3b30b) bindet etcd-Range-Antworten an den erwarteten State-Key und weist ungültige Txn-Revisionen zurück. Native 47451356357 (inkl. real-etcd), Kubernetes/Contracts 47451356297 und Source/Privacy 47451356310 bestanden; privilegierte Real-VM-/Upgrade-/Load-/PITR-Jobs wurden planmäßig übersprungen. Dies ist Preflight-Härtung ohne RC-/Production-Gate."
+      "PR #699 (Merge e4f8fbf07f8e702bd647ba3b3a26f59379f3b30b) bindet etcd-Range-Antworten an den erwarteten State-Key und weist ungültige Txn-Revisionen zurück. Native 47451356357 (inkl. real-etcd), Kubernetes/Contracts 47451356297 und Source/Privacy 47451356310 bestanden; privilegierte Real-VM-/Upgrade-/Load-/PITR-Jobs wurden planmäßig übersprungen. Dies ist Preflight-Härtung ohne RC-/Production-Gate.",
+      "PR #700 wurde als Merge 934810e6b706797a9ef71b13ad0e4d28087732d6 übernommen und setzt die Tracker-/Dokumentations-Pointer auf den tatsächlichen Main-Stand. Post-Merge Native 47452266008, Kubernetes/Contracts 47452265934 und Source/Privacy 47452265860 bestanden; kein RC-/Production-Gate wurde geschlossen."
     ],
     "blockingGates": [
       "same-commit evidence consolidation and installation/troubleshooting documentation",
@@ -59,7 +60,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #699 ist als Datenintegritäts-/Runtime-Härtung gemergt; der unveränderte RC v0.2.0-rc.1 bleibt nicht production-ready. Maintainer-Review, Nutzerfeedback und Go/No-Go bleiben offen.",
+    "summary": "PR #699 ist als Datenintegritäts-/Runtime-Härtung gemergt; PR #700 synchronisiert Tracker, STATUS und ROADMAP auf Main 934810e6. Der unveränderte RC v0.2.0-rc.1 bleibt nicht production-ready; Maintainer-Review, Nutzerfeedback und Go/No-Go bleiben offen.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -2258,8 +2259,8 @@
   "commit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "codeCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
-  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/681",
-  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 47765379 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert.",
+  "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/700",
+  "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 934810e6 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert. PR #700 synchronisiert die Dokumentations- und Tracker-Pointer auf Main 934810e6; RC1 und productionReady=false bleiben unverändert.",
   "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/699",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/699",
@@ -2301,8 +2302,8 @@
     },
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/665"
   },
-  "documentationMergedCommit": "4776537919f44fc8d974e246ace42825a168db65",
-  "documentationSummary": "PR #670 und PR #672 synchronisieren STATUS, ROADMAP, Ubuntu-Installations-, E2E- und Testrelease-Dokumentation. Die GitHub-Pre-Release v0.2.0-rc.1 hat keine Release-Assets und meldet immutable=false; nur die tag-/commit-/digestgebundene Workflow-Evidence ist verwertbar. RC bleibt db27ffd49965aea952e13826e0899960b4a5898a, Main ist 4776537919f44fc8d974e246ace42825a168db65. productionReady=false, Countdown 84/100. PR #697 dokumentiert zusätzlich die Docker-Digest-Identitätshärtung und den exakten Main-Stand. PR #699 ist als Runtime-/Datenintegritäts-Härtung dokumentiert; die Post-Merge-Checks bestanden, privilegierte Live-Jobs wurden übersprungen, und es wurde kein Production-Gate geschlossen.",
+  "documentationMergedCommit": "934810e6b706797a9ef71b13ad0e4d28087732d6",
+  "documentationSummary": "PR #670 und PR #672 synchronisieren STATUS, ROADMAP, Ubuntu-Installations-, E2E- und Testrelease-Dokumentation. Die GitHub-Pre-Release v0.2.0-rc.1 hat keine Release-Assets und meldet immutable=false; nur die tag-/commit-/digestgebundene Workflow-Evidence ist verwertbar. RC bleibt db27ffd49965aea952e13826e0899960b4a5898a, Main ist 4776537919f44fc8d974e246ace42825a168db65. productionReady=false, Countdown 84/100. PR #697 dokumentiert zusätzlich die Docker-Digest-Identitätshärtung und den exakten Main-Stand. PR #699 ist als Runtime-/Datenintegritäts-Härtung dokumentiert; die Post-Merge-Checks bestanden, privilegierte Live-Jobs wurden übersprungen, und es wurde kein Production-Gate geschlossen. PR #700 wurde als Merge 934810e6b706797a9ef71b13ad0e4d28087732d6 übernommen und synchronisiert Tracker-/Status-/Roadmap-Handoff mit dem tatsächlichen Main-Stand. Die drei Post-Merge-Workflows (Native 47452266008, Kubernetes/Contracts 47452265934, Source/Privacy 47452265860) waren erfolgreich; dies schließt kein RC- oder Production-Gate.",
   "currentMainQualification": {
     "status": "partial-lab-mechanics-with-immutable-rc",
     "sourceCommit": "db27ffd49965aea952e13826e0899960b4a5898a",
@@ -2414,8 +2415,8 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "4776537919f44fc8d974e246ace42825a168db65",
-  "currentMainCommit": "e4f8fbf07f8e702bd647ba3b3a26f59379f3b30b",
+  "currentMainDocumentationCommit": "934810e6b706797a9ef71b13ad0e4d28087732d6",
+  "currentMainCommit": "934810e6b706797a9ef71b13ad0e4d28087732d6",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2650,7 +2651,7 @@
     },
     "qualification": "unqualified-lab-mechanics-only; not production evidence"
   },
-  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/697",
+  "latestDocumentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/700",
   "latestToolingFix": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/684",
     "mergeCommit": "fb496000eb8bdd8942ad9dafe38d73ea3cb8bf16",
