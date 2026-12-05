@@ -1,3 +1,9 @@
+## Nachlaufende Discovery-Ausgabe-Härtung nach PR #735 (2026-12-05)
+
+PR [#735](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/735) setzt für die atomare DNS-Zone des headless Discovery-Dienstes den Dateimodus `0600`. Der Modus wird durch `TestDiscoveryZoneIsPrivate` verifiziert. Die automatisierten PR- und Post-Merge-Prüfungen bestanden; der Post-Merge-Native-Lauf enthielt einen erfolgreichen Real-etcd-Job.
+
+Dies ist keine rückwirkende RC-Evidence: v0.2.0-rc.1 bleibt unverändert, die Release-Metadaten bleiben `immutable=false` ohne Assets, Countdown **84/100** und `productionReady=false`. Privilegierte Ubuntu-VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe bleiben für einen exakten, unveränderten Kandidaten erforderlich.
+
 ## Compatibility-Input-Härtung nach PR #729 (2026-12-05)
 
 [PR #729](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/729) bindet externe dev.3-Kompatibilitätsbundles vor dem Entpacken an ein Sidecar-Manifest. Die Prüfung erzwingt den historischen Commit `67f5617188a8536d0ce915267a27ed552e55687e`, Paket `0.2.0~dev3`, Architektur `amd64`, den genehmigten Bundle-SHA-256 `ae14dd172a8286876b0f6d8f1b2806d4d1da5012ca633b48cf1eecad5a9b7fd8` und `productionReady=false`; doppelte JSON-Schlüssel, Symlinks sowie Commit-, Versions-, Architektur- und Digest-Abweichungen werden fail-closed abgewiesen.
