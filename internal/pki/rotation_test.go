@@ -130,6 +130,36 @@ func TestRotationOverRealTLSChangesServerAndClientCertificates(t *testing.T) {
 		t.Fatal("cached identity accepted damaged file")
 	}
 }
+func TestReadBundleRejectsUntrustedParentAndDoesNotCreateRenewalLock(t *testing.T) {
+	ca, p := issueForRotation(t, "node:a", false)
+	dir := t.TempDir()
+	unsafeDir := filepath.Join(dir, "writable")
+	if err := os.Mkdir(unsafeDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(unsafeDir, "identity.pem")
+	bundle(t, p, path)
+	next, err := Renew(ca, p, 365, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidate := filepath.Join(unsafeDir, "candidate.pem")
+	bundle(t, next, candidate)
+	if err := os.Chmod(unsafeDir, 0770); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadBundle(path); err == nil {
+		t.Fatal("accepted bundle below group-writable parent")
+	}
+	leafBefore, _ := leaf(p)
+	if err := InstallRenewal(ca.Cert, path, candidate, Fingerprint(leafBefore)); err == nil {
+		t.Fatal("renewal accepted untrusted parent")
+	}
+	if _, err := os.Stat(path + ".renew.lock"); !os.IsNotExist(err) {
+		t.Fatalf("created renewal lock below untrusted parent: %v", err)
+	}
+}
+
 func TestReloaderRejectsUnsafePathExpiryAndForeignCA(t *testing.T) {
 	ca, p := issueForRotation(t, "node:a", false)
 	dir := t.TempDir()
@@ -275,5 +305,24 @@ func TestServerFilesRejectsUnsafeSeparatePrivateKey(t *testing.T) {
 	}
 	if _, err := ServerFiles(caPath, certPath, keyPath); err == nil {
 		t.Fatal("symlinked server private key accepted")
+	}
+}
+
+
+func TestInstallRenewalRejectsRelativePathsWithoutCreatingLock(t *testing.T) {
+	ca, _ := issueForRotation(t, "node:a", false)
+	name := "werftkern-relative-renewal-" + strings.ReplaceAll(t.Name(), "/", "-") + ".pem"
+	lock := name + ".renew.lock"
+	_ = os.Remove(name)
+	_ = os.Remove(lock)
+	t.Cleanup(func() {
+		_ = os.Remove(name)
+		_ = os.Remove(lock)
+	})
+	if err := InstallRenewal(ca.Cert, name, filepath.Join(t.TempDir(), "candidate.pem"), ""); err == nil {
+		t.Fatal("accepted relative current bundle path")
+	}
+	if _, err := os.Lstat(lock); !os.IsNotExist(err) {
+		t.Fatalf("created renewal lock for rejected relative path: %v", err)
 	}
 }
