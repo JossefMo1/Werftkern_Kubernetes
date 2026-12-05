@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-05T14:01:08Z",
+  "updatedAt": "2026-12-05T14:55:47Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -63,7 +63,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #719, PR #720 und PR #722 sind offen und für Maintainer-Prüfung vorgemerkt; RC1 bleibt unverändert und nicht production-ready.",
+    "summary": "PR #719, PR #720, PR #722 und PR #723 sind offen und für Maintainer-Prüfung vorgemerkt; RC1 bleibt unverändert und nicht production-ready.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -75,7 +75,7 @@
       "productionReady bleibt false bis Maintainer-Review und Go/No-Go."
     ],
     "safeRollback": "RC unverändert lassen; nur neue Dokumentations-/Tracker-Commits auf Main zulassen.",
-    "nextStep": "Unveränderten RC1 einer unabhängigen Maintainer-Prüfung mit Nutzerfeedback vorlegen; offene Release-PRs #719, #720 und #722 prüfen, danach same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung. Keine RC-Tag- oder Produktionsmutation.",
+    "nextStep": "Unveränderten RC1 einer unabhängigen Maintainer-Prüfung mit Nutzerfeedback vorlegen; offene Release-PRs #719, #720, #722 und #723 prüfen, danach same-commit Evidence-Konsolidierung, Go/No-Go und Veröffentlichung. Keine RC-Tag- oder Produktionsmutation.",
     "lastEvidence": [
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/46254018313/job/141319179532",
@@ -271,7 +271,11 @@
     "pendingReviewPullRequests": [
       719,
       720,
-      722
+      722,
+      723
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/723",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/commit/131c2a87bd1d0e0fb0af6c3b676fd9d82a3fae8a",
+      "PR #723 security hardening: PKI bundle parent boundaries fail-closed; checks pending; productionReady=false",
     ]
   },
   "workstreams": [
@@ -2892,6 +2896,14 @@
       "headCommit": "ac5c1501ed2b1cc8796fda0d8ce51c8d4fd9ac77",
       "baseCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
       "summary": "RC-Asset-Verifier akzeptiert GitHub-normalisierte Basenames nur bei identischem SHA-256-Inhaltsdigest und weist Normalisierungskollisionen vor dem Upload zurück."
+    },
+    {
+      "pullRequest": 723,
+      "url": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/723",
+      "status": "open",
+      "headCommit": "131c2a87bd1d0e0fb0af6c3b676fd9d82a3fae8a",
+      "baseCommit": "d1c250c63e25a53645dfb63e7f8ad67af1c85387",
+      "summary": "PKI-Bundle-Lese- und Erneuerungspfade lehnen nicht vertrauenswürdige Parent-Verzeichnisse vor Lock-Erzeugung und Zertifikatsrotation fail-closed ab."
     }
   ]
 }
