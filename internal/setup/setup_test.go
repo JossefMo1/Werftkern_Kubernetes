@@ -18,7 +18,7 @@ func TestEnsureDataRootCreatesTraversableDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !info.IsDir() || info.Mode().Perm() != 0755 {
+	if !info.IsDir() || info.Mode().Perm() != 0750 {
 		t.Fatalf("unexpected data root: mode=%v dir=%v", info.Mode().Perm(), info.IsDir())
 	}
 }
