@@ -410,7 +410,7 @@ jobs:
           key_path="/etc/werftkern/agent-pki/client.key"
           # Do not let a missing credential make the negative authorization
           # assertion vacuously pass.
-          test -f "$key_path"
+          sudo test -f "$key_path"
           if sudo test -e "$key_path"; then
             if sudo -u nobody test -r "$key_path" || sudo -u nobody sh -c "cat \"$key_path\" >/dev/null" >/dev/null 2>&1; then
               echo "agent private key is readable by nobody" >&2
