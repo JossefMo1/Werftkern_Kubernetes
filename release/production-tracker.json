@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T01:55:00Z",
+  "updatedAt": "2026-12-06T02:05:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -68,7 +68,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #743, PR #745 und die Tracker-Synchronisation aus PR #746 sind integriert. Der Main-Zeiger ist aktuell; der unveränderte RC1 bleibt nicht production-ready und Issue #8 sowie Live-/Maintainer-Gates bleiben offen.",
+    "summary": "PR #743, PR #745 und die Tracker-Synchronisation aus PR #746 sind integriert. Der Tracker verweist auf den zuletzt gemergten funktionalen Main-Commit 3cb1fc0 und den Dokumentationsstand 393f0be; der unveränderte RC1 bleibt nicht production-ready und Issue #8 sowie Live-/Maintainer-Gates bleiben offen.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -2560,7 +2560,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e",
-  "currentMainCommit": "e131df9e9ca12f60de87923af81851c583277132",
+  "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -3152,8 +3152,8 @@
     "mergeCommit": "e131df9e9ca12f60de87923af81851c583277132",
     "qualification": "tracker-synchronization-only; not production evidence",
     "productionReady": false,
-    "summary": "PR #746 synchronisiert den Tracker nach der Dokumentationsänderung aus PR #745. Der Main-Zeiger ist e131df9; der dokumentierte Code-Stand bleibt 3cb1fc0 und der Dokumentationsstand 393f0be.",
-    "currentMainCommit": "e131df9e9ca12f60de87923af81851c583277132",
+    "summary": "PR #746 synchronisierte den Tracker nach PR #745; der top-level Main-Codezeiger bezeichnet den zuletzt gemergten funktionalen Commit 3cb1fc0, während der Dokumentationszeiger auf 393f0be zeigt. RC1 und productionReady=false bleiben unverändert.",
+    "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
     "currentMainDocumentationCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e"
   }
 }
