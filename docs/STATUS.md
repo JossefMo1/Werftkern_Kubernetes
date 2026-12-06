@@ -1,3 +1,11 @@
+## Native-Datenwurzel auf 0750 nach PR #743 (2026-12-06)
+
+[PR #743](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/743) begrenzt die Native-Datenwurzel `/var/lib/werftkern` auf Modus `0750` und `root:wk-runtime`. Debian-Postinst und `ensureDataRoot` setzen dieselbe Parent-Grenze; die darunterliegenden Secret-/Volume-Pfade bleiben privat. Package-Layout- und Setup-Regressionen sichern die Grenze.
+
+Die automatisierten PR- und Post-Merge-Prüfungen liefen erfolgreich: [Native](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591448), [Kubernetes/Contracts](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591367), [Source/Privacy](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591359) sowie [Post-Merge Native inklusive Real-etcd-Job](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820143). Privilegierte Ubuntu-E2E-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe wurden dabei nicht ausgeführt.
+
+Dies ist automatisierte Security-/Runtime-Preflight-Evidence und kein Live-Production-Gate. RC1 `v0.2.0-rc.1` bleibt am unveränderten Commit `db27ffd49965aea952e13826e0899960b4a5898a`, der Countdown bleibt `84/100`, `productionReady=false` und die Go-/No-Go-Entscheidung bleibt offen.
+
 ## CoreDNS-Ausführung ohne Root nach PR #739 (2026-12-06)
 
 [PR #739](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/739) führt das separat verifizierte CoreDNS-Binary im systemd-Dienst jetzt als `wk-runtime` statt als root aus. Für den DNS-Listener wird ausschließlich `CAP_NET_BIND_SERVICE` über `AmbientCapabilities`/ `CapabilityBoundingSet` gewährt; Corefile und private DNS-Zone sind für den Dienst explizit read-only. Die Package-Layout-Regression prüft Benutzer-/Gruppenbindung, Capability- und Pfadgrenze.
