@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T00:15:00Z",
+  "updatedAt": "2026-12-06T01:20:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -68,7 +68,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #739 ist als c113f7ff integriert. CoreDNS läuft im Dienstmodell nun als wk-runtime mit minimaler Bind-Capability; Corefile und private Zone sind read-only. Der unveränderte RC1 bleibt nicht production-ready; Issue #8 sowie Live-/Maintainer-Gates bleiben offen.",
+    "summary": "PR #743 ist als 3cb1fc0 integriert und schränkt die Native-Datenwurzel auf 0750 root:wk-runtime ein; PR #739 bleibt ebenfalls integriert. Der unveränderte RC1 bleibt nicht production-ready; Issue #8 sowie Live-/Maintainer-Gates bleiben offen.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -2396,7 +2396,7 @@
   "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/660",
   "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/741",
   "summary": "Der unveränderte RC v0.2.0-rc.1 bleibt auf db27ffd49965aea952e13826e0899960b4a5898a mit Paket sha256:82207bd40148343416eb159b8a9ec9acc0e952a6b51b9777cdeb4bee56246746 und RC-Artefakt sha256:e0583290a7fead9ff20108cb75d74a96561c8b4d4f4226fbe79cfe72fac29a63. Main 934810e6 enthält zusätzlich die gemergte Docker-Digest-Identitätsprüfung; der diagnostische, eng allowlistete Error-Journal-Harness bleibt historisch; der markergebundene Main-Lauf 47377220899 bestand Ubuntu-24.04-/Docker-/etcd-/Workload-/Backup-/Restore-/Negativmechanik. Das bleibt ausdrücklich unqualified-lab-mechanics-only und requalifiziert RC1 nicht. Countdown 84/100, productionReady=false. PR #699 (e4f8fbf0) ergänzt fail-closed etcd-Key-/Revision-Validierung; RC1 und productionReady=false bleiben unverändert. PR #700 synchronisiert die Dokumentations- und Tracker-Pointer auf Main 934810e6; RC1 und productionReady=false bleiben unverändert. PR #702 validiert vor dem Worker-Join alle primären und Failover-Control-Plane-Endpunkte mit derselben TLS-/Cluster-ID-Policy. Nicht vertrauenswürdige oder manipulierte `servers`-Listen werden vor der Agent-State-Persistierung fail-closed abgewiesen; Regressionstest und Post-Merge-Checks bestanden. Dies ist Security-/Runtime-Preflight für künftige Kandidaten, keine RC-/Production-Gate-Schließung. PR #710 (Merge 7bf3634e) ergänzt fail-closed Credential-Parent-Prüfungen; RC1 und productionReady=false bleiben unverändert. PR #713 schließt eine Runtime-Verzeichnisgrenze: vor MkdirAll werden bestehende Parent-Verzeichnisse fail-closed auf Symlinks, Eigentümer und Schreibbarkeit geprüft; Secret-/Volume-Roots müssen danach 0700 und dem effektiven Service-User gehören. Regressionen beweisen, dass symlink-basierte Umleitungen keine Secret-/Volume-Roots im Zielverzeichnis erzeugen. Native 47475814039, Kubernetes/Contracts 47475813988 und Source/Privacy 47475813958 waren erfolgreich; Native-Test und Real-etcd waren erfolgreich, privilegierte VM-, Upgrade/Rollback-, Load/Soak- und PITR-Läufe planmäßig übersprungen. Diese nach dem RC-Freeze gemergte Security-Härtung schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #716 (Merge 9d6725d6) härtet safefile-Parent-Grenzen für atomare Schreibpfade; PR-/Real-etcd-Checks bestanden, keine RC-/Production-Gate-Schließung. PR #717 (Merge 26364ae5) synchronisiert STATUS, ROADMAP und E2E-Plan. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. Tracker-Synchronisierung: Main ist d1c250c; offene reviewbare Release-PRs sind #719, #720, #722 und #723. Dies schließt kein Production-Gate. PR #723 aktualisierte seinen offenen Security-Head auf a5c81b0850d08ff9f6635e21199eaed4e2128c5d; die neuen relativen-/nicht-kanonischen PKI-Renewal-Pfade werden vor Lock-Erzeugung abgewiesen. PR-Checks 47539113863 (Native/real-etcd), 47539113939 (Kubernetes/Contracts) und 47539113866 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #723 aktualisierte seinen offenen Security-Head auf 4553ac82175281e56df7ac70db319d271d403da0; die PKI-Bundle-Parent-Grenzen, der nil-sichere Credential-Parent-Check und die Regression für fehlende Credential-Parents sind enthalten. Die PR-Checks 47545498017 (Native runtime/real-etcd), 47545498111 (Kubernetes/Contracts) und 47545498033 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #719 aktualisierte seinen offenen Release-Head auf 029b15226e9741a83011917a5d3c3bd8651a7089; vor der Asset-Publikation muss der exakte RC-Commit nun als Ancestor von refs/heads/main nachweisbar sein. Die PR-Checks 47556443072 (Native/real-etcd), 47556443040 (Kubernetes/Contracts) und 47556443016 (Source/Privacy) bestanden; privilegierte Live-Jobs bleiben im PR-Kontext übersprungen. RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #719, #720, #722 und #723 wurden in Main integriert; die jeweiligen Post-Merge-Checks waren erfolgreich. Dies ist Security-/Release-Preflight für künftige Kandidaten, schließt kein RC-/Production-Gate; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. Dokumentations-Sync #726/#727 aktualisiert den Main-Dokumentationspointer auf 0598989c; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #733 ergänzt eine unprivilegierte Discovery-Ausführung mit service-owned Credentials und begrenztem DNS-Schreibpfad; dies ist keine RC-/Production-Gate-Schließung. PR #735 schreibt die dynamische Discovery-Zone mit 0600 statt 0644 und prüft dies per Go-Regressionstest; PR-/Post-Merge-Checks sowie Real-etcd erfolgreich. Dies ist automatisierte Security-/Runtime-Preflight-Evidence, keine RC-/Production-Gate-Schließung; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #737 synchronisiert STATUS, ROADMAP und den deutschen E2E-Plan mit der 0600-Discovery-Zonen-Härtung; Dokumentationschecks erfolgreich. Dies ist keine RC-/Production-Gate-Evidence, RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #739 führt CoreDNS als wk-runtime mit CAP_NET_BIND_SERVICE und read-only DNS-Eingängen aus; PR-/Post-Merge-Checks inklusive Real-etcd bestanden. Dies ist Security-/Runtime-Preflight ohne RC-/Production-Gate-Schließung; RC1, Countdown 84/100 und productionReady=false bleiben unverändert. PR #741 synchronisiert STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE mit der CoreDNS-Least-Privilege-Härtung; Dokumentationschecks inklusive Real-etcd erfolgreich. Dies ist keine RC-/Production-Gate-Evidence, RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
-  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/739",
+  "latestPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/743",
   "latestHardening": {
     "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/733",
     "mergeCommit": "106ee47f17bb95c6c40e56703b49fd13aa0a15c4",
@@ -2553,7 +2553,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "44ad07a3d112e7b80afd20abead2d76210d0e8a8",
-  "currentMainCommit": "c113f7fffc234e0ce2d464f48af7a4ee36b08eaf",
+  "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2639,6 +2639,11 @@
       "pullRequest": 735,
       "mergeCommit": "446fb2d2b3fd031663516cfa24d82a536fb88a27",
       "summary": "PR #735 schreibt die dynamische Discovery-Zone mit 0600 statt 0644; Go-Regressionstest und PR-/Post-Merge-Checks inklusive Real-etcd erfolgreich. Keine RC-/Production-Gate-Schließung."
+    },
+    {
+      "pullRequest": 743,
+      "mergeCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
+      "summary": "PR #743 begrenzt die Native-Datenwurzel auf /var/lib/werftkern mit Modus 0750 und root:wk-runtime. Debian-Postinst und ensureDataRoot setzen die Parent-Grenze konsistent; Service-Prozesse können traversieren, nicht privilegierte lokale Benutzer erhalten keine Verzeichnisnamen. PR-/Post-Merge-Checks inklusive Real-etcd waren erfolgreich; privilegierte Ubuntu-/Upgrade-/Rollback-/Load-/Soak-/PITR-Läufe wurden nicht ausgeführt. RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
     }
   ],
   "latestEvidenceConsolidation": {
@@ -2846,26 +2851,22 @@
     "note": "The workflow never creates tags, never changes productionReady, and does not close live gates."
   },
   "latestSecurityHardening": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/739",
-    "mergeCommit": "c113f7fffc234e0ce2d464f48af7a4ee36b08eaf",
-    "currentMainCommit": "c113f7fffc234e0ce2d464f48af7a4ee36b08eaf",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/743",
+    "mergeCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
+    "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
     "qualification": "automated-security-hardening-preflight-only; not production evidence",
     "productionReady": false,
     "automatedChecks": {
-      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585151864",
-      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585151871",
-      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585151848",
-      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404265",
-      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404500",
-      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404339",
-      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404265/job/145879147362"
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591448",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591367",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591359",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820143",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820146",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820081",
+      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820143/job/145895799378"
     },
-    "summary": "PR #739 führt CoreDNS als wk-runtime statt als root aus. Das separat verifizierte CoreDNS-Binary erhält ausschließlich CAP_NET_BIND_SERVICE über AmbientCapabilities; Corefile und die private DNS-Zone sind für den Dienst explizit read-only. Die Package-Layout-Regression prüft Identität, Capability und Pfadgrenze. PR- und Post-Merge-Checks bestanden; Real-etcd war erfolgreich, privilegierte Ubuntu-/Upgrade-/Load-/PITR-Läufe wurden planmäßig übersprungen. Diese Änderung ist automatisierte Security-/Runtime-Preflight-Evidence für künftige Kandidaten; RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
-    "sourceHardeningCommit": "c113f7fffc234e0ce2d464f48af7a4ee36b08eaf",
-    "previousPullRequests": [
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/735",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/733"
-    ],
+    "summary": "PR #743 begrenzt die Native-Datenwurzel auf /var/lib/werftkern mit Modus 0750 und root:wk-runtime. Debian-Postinst und ensureDataRoot setzen die Parent-Grenze konsistent; Service-Prozesse können traversieren, nicht privilegierte lokale Benutzer erhalten keine Verzeichnisnamen. PR-/Post-Merge-Checks inklusive Real-etcd waren erfolgreich; privilegierte Ubuntu-/Upgrade-/Rollback-/Load-/Soak-/PITR-Läufe wurden nicht ausgeführt. RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
+    "sourceHardeningCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
     "liveGateStatus": "passed-automated-security-hardening-preflight-only-no-immutable-rc-run"
   },
   "latestTechnicalMerges": [
@@ -2937,6 +2938,11 @@
       "pullRequest": 739,
       "mergeCommit": "c113f7fffc234e0ce2d464f48af7a4ee36b08eaf",
       "summary": "PR #739 führt CoreDNS unprivilegiert als wk-runtime mit CAP_NET_BIND_SERVICE und read-only DNS-Eingängen aus. PR-/Post-Merge-Checks inklusive Real-etcd waren erfolgreich; privilegierte Live-Jobs bleiben planmäßig übersprungen. Dies ist Security-/Runtime-Preflight für künftige Kandidaten und schließt kein RC-/Production-Gate."
+    },
+    {
+      "pullRequest": 743,
+      "mergeCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
+      "summary": "PR #743 begrenzt die Native-Datenwurzel auf /var/lib/werftkern mit Modus 0750 und root:wk-runtime. Debian-Postinst und ensureDataRoot setzen die Parent-Grenze konsistent; Service-Prozesse können traversieren, nicht privilegierte lokale Benutzer erhalten keine Verzeichnisnamen. PR-/Post-Merge-Checks inklusive Real-etcd waren erfolgreich; privilegierte Ubuntu-/Upgrade-/Rollback-/Load-/Soak-/PITR-Läufe wurden nicht ausgeführt. RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
     }
   ],
   "latestRuntimeFix": {
@@ -3095,6 +3101,25 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/735",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/733"
     ],
+    "liveGateStatus": "passed-automated-security-hardening-preflight-only-no-immutable-rc-run"
+  },
+  "latestDataRootHardening": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/743",
+    "mergeCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
+    "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
+    "qualification": "automated-security-hardening-preflight-only; not production evidence",
+    "productionReady": false,
+    "automatedChecks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591448",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591367",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590591359",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820143",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820146",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820081",
+      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47590820143/job/145895799378"
+    },
+    "summary": "PR #743 begrenzt die Native-Datenwurzel auf /var/lib/werftkern mit Modus 0750 und root:wk-runtime. Debian-Postinst und ensureDataRoot setzen die Parent-Grenze konsistent; Service-Prozesse können traversieren, nicht privilegierte lokale Benutzer erhalten keine Verzeichnisnamen. PR-/Post-Merge-Checks inklusive Real-etcd waren erfolgreich; privilegierte Ubuntu-/Upgrade-/Rollback-/Load-/Soak-/PITR-Läufe wurden nicht ausgeführt. RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
+    "sourceHardeningCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
     "liveGateStatus": "passed-automated-security-hardening-preflight-only-no-immutable-rc-run"
   }
 }
