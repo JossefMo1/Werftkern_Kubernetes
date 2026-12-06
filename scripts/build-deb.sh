@@ -101,6 +101,8 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build "${build_flags[@]}" -ldflags='-s 
 python3 scripts/make-demo-image.py
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 install -d "$stage/DEBIAN" "$stage/usr/bin" "$stage/usr/lib/systemd/system" "$stage/usr/share/werftkern" "$stage/usr/share/doc/werftkern"
+# Package data is immutable input; keep its parent non-writable for safefile trust checks.
+chmod 0755 "$stage/usr/share/werftkern"
 install -m 0755 build/werft "$stage/usr/bin/werft"
 install -m 0755 scripts/werft-ops "$stage/usr/bin/werft-ops"
 install -d "$stage/usr/lib/werftkern/ops/werftops"
