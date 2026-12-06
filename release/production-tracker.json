@@ -65,9 +65,9 @@
     "summary": "Letzter qualifizierter Labor-Lauf bleibt 46648790536 auf e9e9df3; Main db27ffd4 enthält danach Supply-Chain-/RC-Identitäts-Härtung, den taggebundenen Native-RC-Workflow, die RC-Paketbindung der Live-Gates und die synchronisierte Dokumentation. Der einmalige Tag-Versuch ist mangels GitHub-Anmeldedaten blockiert; productionReady=false."
   },
   "nextAction": {
-    "id": "E2E-N02-RC3",
+    "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
-    "status": "blocked-on-new-tag",
+    "status": "blocked-external",
     "summary": "RC2 ist wegen echter Setup-Fehler no-go. Nach dem gemergten safefile-Fix muss ein neuer, unveränderlicher RC auf Main a1b514242b557c4a022d90a02c1adc37d71e77b6 erstellt werden; RC2 bleibt unverändert.",
     "blockers": [
       "Neuer Tag/Release-Kandidat erforderlich; RC2 darf nicht mutiert oder nachqualifiziert werden.",
