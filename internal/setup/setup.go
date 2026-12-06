@@ -160,15 +160,16 @@ func pairFiles(dir string, p pki.Pair, service bool) error {
 // ensureDataRoot recreates the package data root after a destructive identity
 // reset. MkdirAll on a missing child would otherwise leave /var/lib/werftkern
 // owned by root with mode 0700, preventing the wk-runtime etcd service from
-// traversing its new data directory. Symlinks and non-directories are rejected
-// at this privileged boundary.
+// traversing its new data directory. The parent stays root-owned and is only
+// traversable by the wk-runtime group; child state directories remain private.
+// Symlinks and non-directories are rejected at this privileged boundary.
 func ensureDataRoot(path string) error {
 	if strings.TrimSpace(path) == "" {
 		return errors.New("DATA_DIRECTORY_INVALID")
 	}
 	info, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
-		if err = os.MkdirAll(path, 0755); err != nil {
+		if err = os.MkdirAll(path, 0750); err != nil {
 			return err
 		}
 		info, err = os.Lstat(path)
@@ -179,11 +180,20 @@ func ensureDataRoot(path string) error {
 	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
 		return errors.New("DATA_DIRECTORY_INVALID")
 	}
-	if err = os.Chmod(path, 0755); err != nil {
+	if err = os.Chmod(path, 0750); err != nil {
 		return err
 	}
 	if os.Geteuid() == 0 {
-		return os.Chown(path, 0, 0)
+		// Preflight guarantees wk-runtime on an installed host. Keep unit tests
+		// usable in a root-only environment by leaving the existing group intact
+		// when that account is intentionally absent.
+		if u, lookupErr := user.Lookup("wk-runtime"); lookupErr == nil {
+			gid, parseErr := strconv.Atoi(u.Gid)
+			if parseErr != nil {
+				return parseErr
+			}
+			return os.Chown(path, 0, gid)
+		}
 	}
 	return nil
 }
