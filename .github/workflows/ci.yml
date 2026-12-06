@@ -286,22 +286,94 @@ jobs:
             done
             exit "$setup_rc"
           fi
-          for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
-            sudo systemctl is-active --quiet "$unit"
-          done
-          wait_for_health() {
-            local output="$1"
+          echo "package-smoke stage=setup-complete"
+          wait_for_active() {
+            local unit="$1"
             for attempt in $(seq 1 60); do
-              if sudo werft health --all --json > "$output"; then
+              if sudo systemctl is-active --quiet "$unit"; then
                 return 0
               fi
               sleep 1
             done
-            sudo werft health --all --json > "$output" || true
+            sudo systemctl status --no-pager "$unit" >&2 || true
+            return 1
+          }
+          for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
+            wait_for_active "$unit"
+          done
+          echo "package-smoke stage=services-active"
+          wait_for_health() {
+            local output="$1"
+            local error_output="${output%.json}.err"
+            for attempt in $(seq 1 60); do
+              : > "$output"
+              if sudo werft health --all --json > "$output" 2> "$error_output"; then
+                if python3 - "$output" <<'PY'
+          import json
+          import sys
+
+          document = json.load(open(sys.argv[1], encoding="utf-8"))
+          controllers = document.get("controllers", [])
+          assert controllers and all(item.get("status") == "ready" for item in controllers)
+          PY
+                then
+                  return 0
+                fi
+              fi
+              sleep 1
+            done
+            cat "$error_output" >&2 || true
+            cat "$output" >&2 || true
+            return 1
+          }
+          wait_for_status() {
+            local output="$1"
+            local error_output="${output%.json}.err"
+            for attempt in $(seq 1 60); do
+              : > "$output"
+              if sudo werft status --json > "$output" 2> "$error_output"; then
+                if python3 - "$output" <<'PY'
+          import json
+          import sys
+
+          document = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert isinstance(document.get("clusterId"), str) and document["clusterId"]
+          assert isinstance(document.get("nodes"), dict)
+          PY
+                then
+                  return 0
+                fi
+              fi
+              sleep 1
+            done
+            cat "$error_output" >&2 || true
+            cat "$output" >&2 || true
             return 1
           }
           wait_for_health evidence/package-setup-smoke/health.json
-          sudo werft status --json > evidence/package-setup-smoke/status.json
+          wait_for_status evidence/package-setup-smoke/status.json
+          echo "package-smoke stage=control-readiness"
+          # Explicitly prove that the local Docker Engine required by the
+          # Native Single-Host scope is active and reachable by the worker.
+          wait_for_docker() {
+            for attempt in $(seq 1 60); do
+              if sudo systemctl is-active --quiet docker.service; then
+                return 0
+              fi
+              sleep 1
+            done
+            sudo systemctl status --no-pager docker.service >&2 || true
+            return 1
+          }
+          wait_for_docker
+          if ! sudo docker info --format '{{.ServerVersion}}' > evidence/package-setup-smoke/docker-server-version.txt; then
+            echo "docker info failed after docker.service readiness" >&2
+            sudo systemctl status --no-pager docker.service >&2 || true
+            sudo journalctl --no-pager -n 100 -u docker.service >&2 || true
+            exit 1
+          fi
+          test -s evidence/package-setup-smoke/docker-server-version.txt
+          echo "package-smoke stage=docker-ready"
           test "$(sudo stat -c '%U:%G:%a' /etc/werftkern)" = "root:wk-runtime:750"
           test "$(sudo stat -c '%U:%G:%a' /var/lib/werftkern)" = "root:wk-runtime:750"
           for dir in control-pki etcd-pki etcd-client-pki agent-pki; do
@@ -318,20 +390,10 @@ jobs:
               sudo stat -c '%U:%G:%a %n' "/etc/werftkern/$dir"
             done
           } > evidence/package-setup-smoke/permissions.txt
+          echo "package-smoke stage=permissions"
           # Restart etcd, control and the local worker in dependency order. This
           # proves the installed units recover on the same fresh host without
           # turning the preflight into immutable RC evidence.
-          wait_for_active() {
-            local unit="$1"
-            for attempt in $(seq 1 60); do
-              if sudo systemctl is-active --quiet "$unit"; then
-                return 0
-              fi
-              sleep 1
-            done
-            sudo systemctl status --no-pager "$unit" >&2 || true
-            return 1
-          }
           restart_and_wait() {
             local unit="$1"
             sudo systemctl restart "$unit"
@@ -341,10 +403,14 @@ jobs:
             restart_and_wait "$unit"
           done
           wait_for_health evidence/package-setup-smoke/health-after-restart.json
-          sudo werft status --json > evidence/package-setup-smoke/status-after-restart.json
+          wait_for_status evidence/package-setup-smoke/status-after-restart.json
+          echo "package-smoke stage=restart-recovery"
           # Verify the least-privilege boundary without printing key material.
           # The service key must remain unreadable by an unrelated account.
           key_path="/etc/werftkern/agent-pki/client.key"
+          # Do not let a missing credential make the negative authorization
+          # assertion vacuously pass.
+          sudo test -f "$key_path"
           if sudo test -e "$key_path"; then
             if sudo -u nobody test -r "$key_path" || sudo -u nobody sh -c "cat \"$key_path\" >/dev/null" >/dev/null 2>&1; then
               echo "agent private key is readable by nobody" >&2
@@ -352,6 +418,7 @@ jobs:
             fi
           fi
           printf '%s\\n' "negative secret access: denied as expected" > evidence/package-setup-smoke/negative-secret-access.txt
+          echo "package-smoke stage=negative-auth"
           python3 - "$GITHUB_SHA" > evidence/package-setup-smoke/result.json <<'PY'
           import json
           import sys
@@ -367,6 +434,7 @@ jobs:
                   "rootSetup": "passed",
                   "rootOwnedPkiParents": "passed",
                   "etcdControllerAgentActive": "passed",
+                  "dockerEngine": "passed",
                   "serviceRestartRecovery": "passed",
                   "mtlsHealth": "passed",
                   "cliStatus": "passed",
