@@ -445,7 +445,7 @@ func saveAgent(server, cluster, id, address string, ca []byte, pair pki.Pair) er
 	if e := ensureDiscoveryDirectory(config.Data, true); e != nil {
 		return e
 	}
-	c := config.Agent{Client: config.Client{Server: server, ClusterID: cluster, CA: dir + "/ca.crt", Cert: dir + "/client.crt", Key: dir + "/client.key"}, NodeID: id, InstanceID: model.ID(), Address: address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: "/usr/share/werftkern/demo-image.tar"}
+	c := config.Agent{Client: config.Client{Server: server, ClusterID: cluster, CA: dir + "/ca.crt", Cert: dir + "/client.crt", Key: dir + "/client.key"}, NodeID: id, InstanceID: model.ID(), Address: address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: config.PackagedDemoArchive}
 	if e := ensureAgentDirectory(config.Data); e != nil {
 		return e
 	}
