@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T05:57:31Z",
+  "updatedAt": "2026-12-06T07:58:46Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2559,7 +2559,7 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "90c3457ac6f31e28f00dbf39a558d764dc6c437c",
+  "currentMainDocumentationCommit": "2be8565295bb0d0e03cedb60d044fdae67e6c418",
   "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
   "lastTechnicalMerges": [
     {
@@ -3205,6 +3205,22 @@
       "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295868",
       "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295886",
       "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295867/job/145973946139"
+    }
+  },
+  "latestOpenSourceChecklist": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/755",
+    "mergeCommit": "2be8565295bb0d0e03cedb60d044fdae67e6c418",
+    "qualification": "documentation-synchronization-only; not production evidence",
+    "productionReady": false,
+    "summary": "PR #755 markiert die frühere Private-to-Public-Launch-Prozedur ausdrücklich als historische Dokumentation und ergänzt den verifizierten öffentlichen Ruleset-/Release-Stand vom 2026-12-06. Unverifizierte Tag-Schutz-, Token- und Security-Service-Details bleiben fail-closed offen; RC1, Countdown 84/100 und productionReady=false bleiben unverändert.",
+    "automatedChecks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47624984992",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47624984973",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47624984993",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246993",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246976",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246949",
+      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246993/job/146005130163"
     }
   }
 }
