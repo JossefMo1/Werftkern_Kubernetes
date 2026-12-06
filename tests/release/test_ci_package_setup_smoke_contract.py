@@ -17,7 +17,7 @@ class PackageSetupSmokeContractTests(unittest.TestCase):
             "werftkern-etcd.service werftkern-control.service werftkern-agent.service",
             "sudo werft health --all --json",
             "sudo werft status --json",
-            "/etc/werftkern/control-pki",
+            "control-pki etcd-pki etcd-client-pki agent-pki",
             "wk-runtime:wk-runtime:700",
             "root:wk-runtime:750",
             "werftkern/package-setup-smoke/v1",
@@ -40,7 +40,7 @@ class PackageSetupSmokeContractTests(unittest.TestCase):
 
         self.assertIn("fresh-runner preflight only", step)
         self.assertIn("not immutable RC production evidence", step)
-        self.assertNotIn("productionReady": True", step)
+        self.assertNotIn('"productionReady": True', step)
         self.assertNotIn("refs/tags/v0.2.0-rc.", step)
 
 
