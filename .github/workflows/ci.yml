@@ -264,10 +264,21 @@ jobs:
           mkdir -p evidence/package-setup-smoke
           # Exercise the actual privileged package path that RC2 exposed. This
           # is a fresh-runner preflight only; it is not immutable RC evidence.
+          set +e
           sudo env WERFT_DISPOSABLE_VM=1 timeout 180s werft setup \
             --name package-smoke \
             --address 127.0.0.1 \
             | tee evidence/package-setup-smoke/setup.txt
+          setup_rc="${PIPESTATUS[0]}"
+          set -e
+          if [ "$setup_rc" -ne 0 ]; then
+            # Emit metadata only: paths, types, modes and owners; never credential contents.
+            sudo namei -l /etc/werftkern/etcd-client-pki/ca.crt >&2 || true
+            sudo find /etc/werftkern -mindepth 1 -maxdepth 2 \
+              -printf '%y %m %u %g %p -> %l\n' \
+              | LC_ALL=C sort >&2 || true
+            exit "$setup_rc"
+          fi
           for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
             sudo systemctl is-active --quiet "$unit"
           done
