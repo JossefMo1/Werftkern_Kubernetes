@@ -21,6 +21,7 @@ class PackageSetupSmokeContractTests(unittest.TestCase):
             "root:wk-runtime:750",
             "wk-runtime:wk-runtime:600",
             "restart_and_wait",
+            "wait_for_health",
             "systemctl restart",
             "health-after-restart.json",
             "status-after-restart.json",
