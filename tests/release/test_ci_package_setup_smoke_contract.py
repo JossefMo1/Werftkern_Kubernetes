@@ -28,7 +28,7 @@ class PackageSetupSmokeContractTests(unittest.TestCase):
             "docker.service",
             "docker info --format",
             "docker-server-version.txt",
-            "test -f "$key_path"",
+            'test -f "$key_path"',
             '"dockerEngine": "passed"',
             "negative secret access: denied as expected",
             '"serviceRestartRecovery": "passed"',
