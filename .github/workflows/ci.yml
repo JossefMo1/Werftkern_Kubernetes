@@ -277,6 +277,10 @@ jobs:
             sudo find /etc/werftkern -mindepth 1 -maxdepth 2 \
               -printf '%y %m %u %g %p -> %l\n' \
               | LC_ALL=C sort >&2 || true
+            for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
+              sudo systemctl status --no-pager "$unit" >&2 || true
+              sudo journalctl --no-pager -n 100 -u "$unit" >&2 || true
+            done
             exit "$setup_rc"
           fi
           for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
