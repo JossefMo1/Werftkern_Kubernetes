@@ -913,7 +913,7 @@ func demoCommand(ctx context.Context, args []string) error {
 	if f.NArg() != 0 {
 		return errors.New("UNEXPECTED_ARGUMENT")
 	}
-	m, e := config.Load[DemoMetadata]("/usr/share/werftkern/demo.json")
+	m, e := config.Load[DemoMetadata](config.PackagedDemoMetadata)
 	if e != nil {
 		return e
 	}
