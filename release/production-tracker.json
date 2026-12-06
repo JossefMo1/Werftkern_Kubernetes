@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T07:58:46Z",
+  "updatedAt": "2026-12-06T08:58:54Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2559,7 +2559,7 @@
     "qualification": "unqualified-lab-mechanics-only; not production evidence",
     "productionReady": false
   },
-  "currentMainDocumentationCommit": "2be8565295bb0d0e03cedb60d044fdae67e6c418",
+  "currentMainDocumentationCommit": "ac02f2e5d5f36d09910aec5cc73695a76c8ff6d7",
   "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
   "lastTechnicalMerges": [
     {
@@ -3221,6 +3221,22 @@
       "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246976",
       "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246949",
       "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47625246993/job/146005130163"
+    }
+  },
+  "latestGovernanceReviewProtocol": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/757",
+    "mergeCommit": "ac02f2e5d5f36d09910aec5cc73695a76c8ff6d7",
+    "qualification": "governance-process-definition-only; not production evidence",
+    "productionReady": false,
+    "summary": "PR #757 definiert die unabhängige Maintainerprüfung für einen unveränderten Native-Single-Host-RC. Die Kriterien umfassen Same-Commit-Evidence, Live-Lifecycle, Backup/Restore, Upgrade/Rollback, Load/Soak, SBOM, Signierung/Provenienz, Einschränkungen und Nutzerfeedback. Die Definition weist keine Maintainerrolle zu und schließt kein Gate.",
+    "automatedChecks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630155813",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630155860",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630155833",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630386308",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630386346",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630386390",
+      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47630386308/job/146021332000"
     }
   }
 }
