@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T20:18:00Z",
+  "updatedAt": "2026-12-06T21:05:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -45,7 +45,8 @@
       "PR #739 (Merge c113f7ff) führt CoreDNS unprivilegiert als wk-runtime mit CAP_NET_BIND_SERVICE sowie read-only Corefile-/Zonenpfad aus. Native 47585151864/47585404265, Kubernetes/Contracts 47585151871/47585404500 und Source/Privacy 47585151848/47585404339 bestanden; Real-etcd-Job 145879147362 bestand. Dies ist Security-/Runtime-Preflight, keine RC-/Production-Evidence.",
       "PR #741 (Merge 44ad07a3) synchronisiert STATUS, ROADMAP und den deutschen E2E-Plan mit der CoreDNS-Least-Privilege-Härtung. Die Dokumentationschecks 47586222386/47586488031, 47586222372/47586488063 und 47586222351/47586488020 bestanden; Real-etcd-Job 145882603125 bestand. Diese Synchronisierung ist keine RC-/Production-Evidence.",
       "v0.2.0-rc.3 wurde am 2026-12-06 auf exakt 6fad5ce4f13120d45f5bd0b47e6597dc9a472987 erstellt. Build/Attestation, Source/Privacy, Kubernetes-Contracts, Test und Real-etcd bestanden; Real-VM, Upgrade/Rollback und Load/Soak scheiterten jedoch beim Installationspfad mit CREDENTIAL_PARENT_DIRECTORY_UNSAFE. RC3 bleibt unverändert no-go; productionReady=false.",
-      "PR #766 (Merge 5b11887d46c1e0c0a1a92fcd34a744405edf50a7) verschiebt die Demo-Archive in den vertrauenswürdigen /usr/lib-Pfad und verifiziert den echten Debian-/Ubuntu-Setup-Smoke. Der Smoke-Test bestand auf frischem Ubuntu 24.04, ist aber ausdrücklich Preflight-Evidence und schließt kein Production-Gate."
+      "PR #766 (Merge 5b11887d46c1e0c0a1a92fcd34a744405edf50a7) verschiebt die Demo-Archive in den vertrauenswürdigen /usr/lib-Pfad und verifiziert den echten Debian-/Ubuntu-Setup-Smoke. Der Smoke-Test bestand auf frischem Ubuntu 24.04, ist aber ausdrücklich Preflight-Evidence und schließt kein Production-Gate.",
+      "PR #769 (Merge 5855dbb48616fcc04afb79daaa455de914836160) erweitert den Fresh-Runner-Paket-Smoke um begrenzte Controller-Readiness-Wartephase, dependency-ordered Neustarts von etcd/Control/Agent und eine negative Prüfung, dass der Agent-Private-Key für nobody unlesbar bleibt. Post-Merge Native 47701050642 (Test 146244989092, Real-etcd 146244989271), Contracts 47701050658 und Source/Privacy 47701050669 bestanden. Die Evidence bleibt ausdrücklich fresh-runner-package-preflight-only; not immutable RC production evidence."
     ],
     "blockingGates": [
       "same-commit evidence consolidation and installation/troubleshooting documentation",
@@ -62,17 +63,17 @@
     "e2ePlan": "docs/PRODUCTION-E2E-PLAN-DE.md"
   },
   "lastCompleted": {
-    "commit": "5b11887d46c1e0c0a1a92fcd34a744405edf50a7",
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/766",
-    "summary": "PR #766 wurde nach erfolgreichen Native-, Real-etcd-, Contracts- und Source/Privacy-Checks gemergt. Der frische Ubuntu-Paket-Smoke bestand; taggebundene RC3-Live-Gates bleiben unverändert no-go."
+    "commit": "5855dbb48616fcc04afb79daaa455de914836160",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/769",
+    "summary": "PR #769 wurde nach erfolgreichen Native-, Real-etcd-, Contracts- und Source/Privacy-Checks gemergt. Der frische Ubuntu-24.04-Paket-Smoke bestand mit begrenzter Controller-Readiness-Wartephase, dependency-ordered Dienst-/etcd-Neustarts und negativer Secret-Zugriffsprüfung; die Evidenz bleibt ausdrücklich Preflight und schließt kein Production-Gate."
   },
   "nextAction": {
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "blocked-external",
-    "summary": "RC3 ist wegen CREDENTIAL_PARENT_DIRECTORY_UNSAFE im taggebundenen Installationspfad no-go. PR #766 ist auf Main 5b11887d46c1e0c0a1a92fcd34a744405edf50a7 gemergt; PR #767 synchronisierte den Tracker auf den tatsächlichen Main-HEAD 0655e3350df142c0fc6aa343931c3cda2f606cd1. RC3 bleibt unverändert und darf nicht nachqualifiziert werden.",
+    "summary": "RC3 ist wegen CREDENTIAL_PARENT_DIRECTORY_UNSAFE im taggebundenen Installationspfad no-go. PR #766 reparierte den Paketpfad, PR #769 verifiziert zusätzlich Readiness, Dienst-/etcd-Neustarts und negative Secret-Autorisierung im Fresh-Runner-Smoke. RC3 bleibt unverändert und darf nicht nachqualifiziert werden.",
     "blockers": [
-      "Neuer unveränderlicher RC-Tag/Release auf dem tatsächlichen Main-HEAD 0655e3350df142c0fc6aa343931c3cda2f606cd1 erforderlich; RC3 darf nicht mutiert werden.",
+      "Neuer unveränderlicher RC-Tag/Release auf dem aktuellen Main-HEAD 5855dbb48616fcc04afb79daaa455de914836160 erforderlich; RC3 darf nicht mutiert werden.",
       "Taggebundene Real-VM-, Upgrade/Rollback- und Load/Soak-Läufe müssen am neuen Kandidaten erfolgreich sein.",
       "Same-commit Evidence-Konsolidierung, SBOM, Signierung/Provenienz, Nutzerfeedback, unabhängige Maintainer-Prüfung und Go/No-Go bleiben offen."
     ],
@@ -83,7 +84,7 @@
       "productionReady bleibt false bis Punkte 96–100 abgeschlossen sind."
     ],
     "safeRollback": "RC3 unverändert lassen; nur einen neuen RC aus dem gemergten Installationsfix erstellen.",
-    "nextStep": "Neuen RC-Tag/Release auf dem tatsächlichen Main-HEAD 0655e3350df142c0fc6aa343931c3cda2f606cd1 erstellen und die taggebundenen Live-Gates vollständig starten."
+    "nextStep": "Neuen RC-Tag/Release exakt auf Main 5855dbb48616fcc04afb79daaa455de914836160 erstellen und die taggebundenen Live-Gates vollständig starten."
   },
   "workstreams": [
     {
@@ -2179,7 +2180,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "0655e3350df142c0fc6aa343931c3cda2f606cd1",
-  "currentMainCommit": "5b11887d46c1e0c0a1a92fcd34a744405edf50a7",
+  "currentMainCommit": "5855dbb48616fcc04afb79daaa455de914836160",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2280,6 +2281,11 @@
       "pullRequest": 746,
       "mergeCommit": "e131df9e9ca12f60de87923af81851c583277132",
       "summary": "Tracker-Pointer-Synchronisation nach PR #745; RC1 und productionReady=false unverändert."
+    },
+    {
+      "pullRequest": 769,
+      "mergeCommit": "5855dbb48616fcc04afb79daaa455de914836160",
+      "summary": "Fresh-Runner-Paket-Smoke prüft Controller-Readiness, Neustarts von etcd/Control/Agent und negative Secret-Autorisierung; nur Preflight-Evidence."
     }
   ],
   "latestEvidenceConsolidation": {
@@ -2994,8 +3000,8 @@
     "note": "RC3 bleibt unverändert und wird weder mutiert noch nachqualifiziert. Ein neuer RC muss nach Merge von PR #766 auf dem exakten neuen Main-Commit gebaut und taggebunden erneut geprüft werden."
   },
   "latestQaPackageSetupSmoke": {
-    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/766",
-    "mergeCommit": "5b11887d46c1e0c0a1a92fcd34a744405edf50a7",
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/769",
+    "mergeCommit": "5855dbb48616fcc04afb79daaa455de914836160",
     "qualification": "fresh-runner-package-preflight-only; not immutable RC production evidence",
     "status": "passed",
     "platform": "ubuntu-24.04-amd64",
@@ -3003,17 +3009,20 @@
     "checks": {
       "aptPackageInstall": "passed",
       "rootSetup": "passed",
+      "rootOwnedPkiParents": "passed",
       "etcdControllerAgentActive": "passed",
+      "serviceRestartRecovery": "passed",
       "mtlsHealth": "passed",
       "cliStatus": "passed",
+      "negativeSecretAccess": "denied-as-expected",
       "permissionBoundaries": "passed"
     },
     "workflowRuns": {
-      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47695200886",
-      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47695200886/job/146226482647",
-      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47695200886/job/146226482952",
-      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47695200896",
-      "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47695200829"
+      "native": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47701050642",
+      "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47701050642/job/146244989271",
+      "testJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47701050642/job/146244989092",
+      "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47701050658",
+      "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47701050669"
     },
     "productionReady": false
   }
