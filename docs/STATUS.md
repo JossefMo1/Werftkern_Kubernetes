@@ -1,3 +1,11 @@
+## RC2-Live-Gates: No-Go und Root-Setup-Fix (2026-12-06)
+
+Der Pre-Release-Candidate [v0.2.0-rc.2](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.2) ist unveränderlich an den Tag-Commit `cd2fda5f00e02d348b861460c7c7c0b386763fb1` gebunden. Build/Attestation, Contracts, Publication-Audit und Real-etcd liefen erfolgreich. Die taggebundenen Ubuntu-Upgrade/Rollback- und Load/Soak-Läufe scheiterten jedoch beide beim Setup mit `PARENT_OWNER_UNTRUSTED`; deshalb wurde kein Production-Gate geschlossen und RC2 wird nicht nachqualifiziert.
+
+[PR #763](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/763) wurde als `a1b514242b557c4a022d90a02c1adc37d71e77b6` gemergt. Root darf damit service-owned Setup-Eltern initialisieren; unprivilegierte Parent-Owner-/Writable-Grenzen bleiben fail-closed. Native-Test, Contracts, Publication-Audit und Real-etcd des PRs waren erfolgreich. Diese Härtung ist nur Preflight-Evidence und kein Production-Gate.
+
+Der Tracker-Sync [PR #764](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/764) wurde als `e9800929199c67257ad193ced6575576ffb2fbe8` gemergt. Countdown bleibt **84/100**, `productionReady=false`, Entscheidung **no-go**. Für einen neuen RC ist ein neuer Tag auf dem aktuellen Main und ein vollständiger taggebundener Live-Lauf erforderlich; RC2 bleibt unverändert.
+
 ## QA-Vertrag für historische dev.3-Kompatibilität nach PR #761 (2026-12-06)
 
 [PR #761](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/761) ergänzt einen Contract-Test für den historischen Native-Kompatibilitätspfad. Der Test bindet den exakten dev.3-Commit, verlangt bei fehlender Historie den fail-closed-Status `previousAgentCompatibilityVerified=false` und stellt sicher, dass der echte Vorgänger-Test nur bei `WERFT_COMPAT_BASE_AVAILABLE=true` läuft. Externe Bundles bleiben an Manifest und SHA-256 gebunden; Mock-Fallbacks sind ausgeschlossen.
