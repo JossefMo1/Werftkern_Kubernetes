@@ -1,3 +1,11 @@
+## CoreDNS-Ausführung ohne Root nach PR #739 (2026-12-06)
+
+[PR #739](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/739) führt das separat verifizierte CoreDNS-Binary im systemd-Dienst jetzt als `wk-runtime` statt als root aus. Für den DNS-Listener wird ausschließlich `CAP_NET_BIND_SERVICE` über `AmbientCapabilities`/ `CapabilityBoundingSet` gewährt; Corefile und private DNS-Zone sind für den Dienst explizit read-only. Die Package-Layout-Regression prüft Benutzer-/Gruppenbindung, Capability- und Pfadgrenze.
+
+Die PR-Prüfungen [Native 47585151864](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585151864), [Kubernetes/Contracts 47585151871](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585151871) und [Source/Privacy 47585151848](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585151848) sowie die Post-Merge-Prüfungen [Native 47585404265](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404265), [Kubernetes/Contracts 47585404500](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404500) und [Source/Privacy 47585404339](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404339) waren erfolgreich; der Native-Lauf enthielt den erfolgreichen Real-etcd-Job [145879147362](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47585404265/job/145879147362).
+
+Diese Änderung ist automatisierte Security-/Runtime-Preflight-Evidence für künftige Kandidaten. Der unveränderte RC1 bleibt auf `db27ffd49965aea952e13826e0899960b4a5898a`, Countdown **84/100**, `productionReady=false`, Entscheidung **no-go**; kein Production-Gate wurde geschlossen.
+
 ## Nachlaufende Discovery-Ausgabe-Härtung nach PR #735 (2026-12-05)
 
 PR [#735](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/735) setzt für die atomare DNS-Zone des headless Discovery-Dienstes den Dateimodus `0600`. Der Modus wird durch `TestDiscoveryZoneIsPrivate` verifiziert. Die automatisierten PR- und Post-Merge-Prüfungen bestanden; der Post-Merge-Native-Lauf enthielt einen erfolgreichen Real-etcd-Job.
