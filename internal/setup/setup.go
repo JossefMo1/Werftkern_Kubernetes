@@ -258,6 +258,39 @@ func ensureDataVolumeDirectory(root string) error {
 }
 
 
+// ensureAgentDirectory prepares the durable agent state directory before
+// the root-owned setup process starts a root service. Existing directories are
+// repaired to a private 0700 mode; symlinks and non-directories are rejected.
+func ensureAgentDirectory(root string) error {
+	if strings.TrimSpace(root) == "" {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err := ensureDataRoot(root); err != nil {
+		return err
+	}
+	path := filepath.Join(root, "agent")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		info, err = os.Lstat(path)
+	}
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err = os.Chmod(path, 0700); err != nil {
+		return err
+	}
+	if os.Geteuid() == 0 {
+		return os.Chown(path, 0, 0)
+	}
+	return nil
+}
+
 // ensureDiscoveryDirectory prepares the DNS output directory for the
 // unprivileged discovery synchronizer. The parent is validated before any
 // child is created so a stale symlink cannot redirect generated zone data.
@@ -413,7 +446,7 @@ func saveAgent(server, cluster, id, address string, ca []byte, pair pki.Pair) er
 		return e
 	}
 	c := config.Agent{Client: config.Client{Server: server, ClusterID: cluster, CA: dir + "/ca.crt", Cert: dir + "/client.crt", Key: dir + "/client.key"}, NodeID: id, InstanceID: model.ID(), Address: address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: "/usr/share/werftkern/demo-image.tar"}
-	if e := os.MkdirAll(config.Data+"/agent", 0700); e != nil {
+	if e := ensureAgentDirectory(config.Data); e != nil {
 		return e
 	}
 	return jsonFile(config.Directory+"/agent.json", c, true)
