@@ -80,6 +80,15 @@ class NativePackageLayoutTests(unittest.TestCase):
         self.assertIn("ReadOnlyPaths=/etc/werftkern/agent.json /etc/werftkern/agent-pki", content)
         self.assertIn("ReadWritePaths=/var/lib/werftkern/dns", content)
 
+    def test_dns_service_drops_root_and_only_reads_dns_inputs(self):
+        content = (pathlib.Path(__file__).parents[2] / "packaging" / "systemd" / "werftkern-dns.service").read_text()
+        self.assertIn("User=wk-runtime", content)
+        self.assertIn("Group=wk-runtime", content)
+        self.assertIn("AmbientCapabilities=CAP_NET_BIND_SERVICE", content)
+        self.assertIn("CapabilityBoundingSet=CAP_NET_BIND_SERVICE", content)
+        self.assertIn("ReadOnlyPaths=/etc/werftkern/Corefile /var/lib/werftkern/dns", content)
+        self.assertNotIn("ReadWritePaths=", content)
+
     def test_native_services_keep_kernel_and_privilege_hardening(self):
         root = pathlib.Path(__file__).parents[2] / "packaging" / "systemd"
         for service in NATIVE_SERVICES:
