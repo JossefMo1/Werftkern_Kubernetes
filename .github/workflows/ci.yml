@@ -274,7 +274,8 @@ jobs:
           if [ "$setup_rc" -ne 0 ]; then
             # Emit metadata only: paths, types, modes and owners; never credential contents.
             sudo namei -l /etc/werftkern/etcd-client-pki/ca.crt >&2 || true
-            sudo find /etc/werftkern -mindepth 1 -maxdepth 2 \
+            sudo namei -l /var/lib/werftkern/agent/journal.json >&2 || true
+            sudo find /etc/werftkern /var/lib/werftkern -mindepth 1 -maxdepth 2 \
               -printf '%y %m %u %g %p -> %l\n' \
               | LC_ALL=C sort >&2 || true
             for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
