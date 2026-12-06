@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T10:06:00Z",
+  "updatedAt": "2026-12-06T15:05:35Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -3279,5 +3279,21 @@
     "qualification": "tracker-pointer-synchronization-only; not production evidence",
     "productionReady": false,
     "summary": "Der Tracker zeigt auf den tatsächlichen Main-Merge nach dem Owner-Maintainer-Review. Countdown 84/100 und No-Go bleiben unverändert."
+  },
+  "latestQaContract": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/761",
+    "mergeCommit": "d61afc806068b47911f653c2b2054be2deb476ef",
+    "qualification": "qa-ci-contract-only; not production evidence",
+    "productionReady": false,
+    "summary": "PR #761 hält die historische dev.3-Kompatibilitätsprüfung fail-closed: exakter Vorgänger-Commit, expliziter BLOCKED-Status bei fehlender Historie und Ausführung nur bei WERFT_COMPAT_BASE_AVAILABLE=true. Issue #8 bleibt offen; Countdown 84/100 und No-Go bleiben unverändert.",
+    "checks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664029422",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664029395",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664029382",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415986",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415945",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415941",
+      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415986/job/146129010687"
+    }
   }
 }
