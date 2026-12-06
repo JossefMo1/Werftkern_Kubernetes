@@ -1611,14 +1611,14 @@
     "productionReady": false,
     "qualification": "not-production-qualified",
     "mainAfterCandidate": {
-      "commit": "5b11887d46c1e0c0a1a92fcd34a744405edf50a7",
-      "codeCommit": "5b11887d46c1e0c0a1a92fcd34a744405edf50a7",
-      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/766",
-      "summary": "Main 5b11887d46c1e0c0a1a92fcd34a744405edf50a7 enthält die Installations-/Agent-Preflight-Härtung: der echte Paket-Smoke auf Ubuntu 24.04 besteht; RC3 bleibt wegen CREDENTIAL_PARENT_DIRECTORY_UNSAFE im alten taggebundenen Installationslauf no-go.",
+      "commit": "5855dbb48616fcc04afb79daaa455de914836160",
+      "codeCommit": "5855dbb48616fcc04afb79daaa455de914836160",
+      "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/769",
+      "summary": "Main 5855dbb48616fcc04afb79daaa455de914836160 enthält den Fresh-Runner-Paket-Smoke mit Readiness-Wartephase, dependency-ordered Dienst-/etcd-Neustarts und negativer Secret-Autorisierungsprüfung; RC3 bleibt wegen CREDENTIAL_PARENT_DIRECTORY_UNSAFE im alten taggebundenen Installationslauf no-go.",
       "nextCandidateRequired": true,
-      "documentationMergedCommit": "0655e3350df142c0fc6aa343931c3cda2f606cd1",
-      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/765",
-      "documentationSummary": "PR #767 synchronisiert Tracker, STATUS und ROADMAP nach RC3-No-Go und zeigt auf den tatsächlichen Main-HEAD; dies ist keine Production-Evidence."
+      "documentationMergedCommit": "ca54fb4a366212b5bbabebfa240583690b7a564a",
+      "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/770",
+      "documentationSummary": "PR #770 synchronisiert Tracker, STATUS und ROADMAP mit der neuen Preflight-Evidence; dies ist keine Production-Evidence."
     },
     "commit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
     "codeCommit": "0901cbefef9d2450e97360a8d85894ad0375cb27",
