@@ -1,3 +1,11 @@
+## QA-Vertrag für historische dev.3-Kompatibilität nach PR #761 (2026-12-06)
+
+[PR #761](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/761) ergänzt einen Contract-Test für den historischen Native-Kompatibilitätspfad. Der Test bindet den exakten dev.3-Commit, verlangt bei fehlender Historie den fail-closed-Status `previousAgentCompatibilityVerified=false` und stellt sicher, dass der echte Vorgänger-Test nur bei `WERFT_COMPAT_BASE_AVAILABLE=true` läuft. Externe Bundles bleiben an Manifest und SHA-256 gebunden; Mock-Fallbacks sind ausgeschlossen.
+
+Die PR- und Post-Merge-Checks waren erfolgreich: [PR Native](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664029422), [PR Contracts](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664029395), [PR Publication Audit](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664029382), [Post-Merge Native inkl. Real-etcd](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415986), [Post-Merge Contracts](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415945) und [Post-Merge Source/Privacy](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47664415941).
+
+Dies ist QA-/CI-Vertragsevidence und kein Live-Production-Gate. Issue #8 bleibt offen; Countdown **84/100**, `productionReady=false`, die RC1-No-Go-Entscheidung und die offenen Punkte 10–13, 57–58 sowie 91–100 bleiben unverändert.
+
 ## RC1-Attestation-Prüfung nach PR #749/#750 (2026-12-06)
 
 Die Prüfung des unveränderten Pre-Release-Candidates `v0.2.0-rc.1` auf `db27ffd49965aea952e13826e0899960b4a5898a` fand im ausgelieferten Workflow-Artefakt einen echten Integritätsfehler: `ATTESTATION_SHA256SUMS` enthielt `release-assets/attestations/*`, obwohl das extrahierte Artefakt `attestations/*` als Root enthält. Die Basis-`SHA256SUMS` war erfolgreich; die selbständige Attestation-Prüfung schlug fehl.
