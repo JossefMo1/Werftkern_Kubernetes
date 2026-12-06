@@ -307,6 +307,40 @@ jobs:
               sudo stat -c '%U:%G:%a %n' "/etc/werftkern/$dir"
             done
           } > evidence/package-setup-smoke/permissions.txt
+          # Restart etcd, control and the local worker in dependency order. This
+          # proves the installed units recover on the same fresh host without
+          # turning the preflight into immutable RC evidence.
+          wait_for_active() {
+            local unit="$1"
+            for attempt in $(seq 1 60); do
+              if sudo systemctl is-active --quiet "$unit"; then
+                return 0
+              fi
+              sleep 1
+            done
+            sudo systemctl status --no-pager "$unit" >&2 || true
+            return 1
+          }
+          restart_and_wait() {
+            local unit="$1"
+            sudo systemctl restart "$unit"
+            wait_for_active "$unit"
+          }
+          for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
+            restart_and_wait "$unit"
+          done
+          sudo werft health --all --json > evidence/package-setup-smoke/health-after-restart.json
+          sudo werft status --json > evidence/package-setup-smoke/status-after-restart.json
+          # Verify the least-privilege boundary without printing key material.
+          # The service key must remain unreadable by an unrelated account.
+          key_path="/etc/werftkern/agent-pki/client.key"
+          if sudo test -e "$key_path"; then
+            if sudo -u nobody test -r "$key_path" || sudo -u nobody sh -c "cat \"$key_path\" >/dev/null" >/dev/null 2>&1; then
+              echo "agent private key is readable by nobody" >&2
+              exit 1
+            fi
+          fi
+          printf '%s\\n' "negative secret access: denied as expected" > evidence/package-setup-smoke/negative-secret-access.txt
           python3 - "$GITHUB_SHA" > evidence/package-setup-smoke/result.json <<'PY'
           import json
           import sys
@@ -322,8 +356,10 @@ jobs:
                   "rootSetup": "passed",
                   "rootOwnedPkiParents": "passed",
                   "etcdControllerAgentActive": "passed",
+                  "serviceRestartRecovery": "passed",
                   "mtlsHealth": "passed",
                   "cliStatus": "passed",
+                  "negativeSecretAccess": "denied-as-expected",
               },
               "qualification": "fresh-runner-package-preflight-only; not immutable RC production evidence",
               "productionReady": False,
