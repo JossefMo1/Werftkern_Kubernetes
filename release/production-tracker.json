@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T08:58:54Z",
+  "updatedAt": "2026-12-06T10:06:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -2560,7 +2560,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "ac02f2e5d5f36d09910aec5cc73695a76c8ff6d7",
-  "currentMainCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
+  "currentMainCommit": "15f6314d4404747534f279ca6eb8b63e72ec1ef3",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -3267,6 +3267,17 @@
     "tagAttempt": {
       "status": "blocked",
       "reason": "Die autorisierte GitHub-Verbindung bietet keinen Create-Ref-Endpunkt; ein einmaliger Versuch, refs/tags/v0.2.0-rc.2 auf den aktuellen Main-Commit zu erstellen, antwortete HTTP 422 Reference does not exist. Kein Tag wurde mutiert oder ersetzt; kein weiterer Versuch wird wiederholt."
-    }
+    },
+    "mainCommitAtReview": "15f6314d4404747534f279ca6eb8b63e72ec1ef3",
+    "trackerCommit": "15f6314d4404747534f279ca6eb8b63e72ec1ef3"
+  },
+  "latestTrackerPointerSync": {
+    "sourcePullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/759",
+    "sourceMergeCommit": "15f6314d4404747534f279ca6eb8b63e72ec1ef3",
+    "currentMainCommit": "15f6314d4404747534f279ca6eb8b63e72ec1ef3",
+    "currentMainDocumentationCommit": "ac02f2e5d5f36d09910aec5cc73695a76c8ff6d7",
+    "qualification": "tracker-pointer-synchronization-only; not production evidence",
+    "productionReady": false,
+    "summary": "Der Tracker zeigt auf den tatsächlichen Main-Merge nach dem Owner-Maintainer-Review. Countdown 84/100 und No-Go bleiben unverändert."
   }
 }
