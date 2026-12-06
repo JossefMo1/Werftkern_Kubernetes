@@ -2,6 +2,7 @@ package safefile
 
 import (
 	"os"
+	"syscall"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -214,5 +215,24 @@ func TestJSONExclusiveDoesNotReplaceExistingDestination(t *testing.T) {
 	}
 	if err := JSONExclusive(link, map[string]string{"value": "link"}, 0600); err == nil {
 		t.Fatal("followed destination symlink")
+	}
+}
+
+
+func TestRootMayInitializeServiceOwnedParent(t *testing.T) {
+	dir := t.TempDir()
+	info, err := os.Stat(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		t.Fatal("missing stat metadata")
+	}
+	if err := validateDirectorySecurityAs(info, true, true, 0); err != nil {
+		t.Fatalf("root rejected service-owned parent: %v", err)
+	}
+	if err := validateDirectorySecurityAs(info, true, true, uint32(st.Uid)+1); err == nil {
+		t.Fatal("unprivileged mismatched owner accepted")
 	}
 }

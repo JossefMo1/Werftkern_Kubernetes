@@ -12,18 +12,19 @@ import (
 )
 
 func validateDirectorySecurity(info os.FileInfo, directParent bool, requireOwner bool) error {
+	return validateDirectorySecurityAs(info, directParent, requireOwner, uint32(os.Geteuid()))
+}
+
+func validateDirectorySecurityAs(info os.FileInfo, directParent bool, requireOwner bool, euid uint32) error {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {
 		return errors.New("PARENT_METADATA_UNAVAILABLE")
 	}
 	owner := uint32(st.Uid)
-	euid := uint32(os.Geteuid())
-	if requireOwner && owner != 0 && owner != euid && directParent {
-		// Writes to the direct destination parent must be owned by the
-		// service/root. Higher ancestors may belong to a trusted launcher
-		// account (for example the Actions temp root); symlink and writable
-		// checks still apply to every ancestor. Read-only access permits a
-		// private application-owned volume directory.
+	if requireOwner && euid != 0 && owner != 0 && owner != euid && directParent {
+		// Unprivileged writers may only write through a direct parent owned by
+		// themselves or root. Root is allowed to initialize service-owned
+		// directories; the process itself is the privileged boundary.
 		return errors.New("PARENT_OWNER_UNTRUSTED")
 	}
 	if info.Mode().Perm()&0022 != 0 {
@@ -36,7 +37,6 @@ func validateDirectorySecurity(info os.FileInfo, directParent bool, requireOwner
 	}
 	return nil
 }
-
 func validateParentChain(path string) error {
 	return validateParentChainMode(path, true)
 }
