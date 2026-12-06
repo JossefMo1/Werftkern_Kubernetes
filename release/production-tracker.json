@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T01:45:00Z",
+  "updatedAt": "2026-12-06T01:55:00Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -68,7 +68,7 @@
     "id": "E2E-N01-SINGLE-HOST",
     "priority": "P0",
     "status": "in-progress",
-    "summary": "PR #743 und die synchronisierende Dokumentation aus PR #745 sind integriert. Die Native-Datenwurzel ist auf 0750 root:wk-runtime begrenzt; der unveränderte RC1 bleibt nicht production-ready und Issue #8 sowie Live-/Maintainer-Gates bleiben offen.",
+    "summary": "PR #743, PR #745 und die Tracker-Synchronisation aus PR #746 sind integriert. Der Main-Zeiger ist aktuell; der unveränderte RC1 bleibt nicht production-ready und Issue #8 sowie Live-/Maintainer-Gates bleiben offen.",
     "blockers": [
       "Points 91–95 benötigen eine explizite, same-commit Evidence-Konsolidierung und Dokumentationsprüfung.",
       "Nutzerfeedback und Maintainer-Freigabe fehlen.",
@@ -362,7 +362,8 @@
       "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/745",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47591629129",
       "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47591629212",
-      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47591629181"
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47591629181",
+      "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/746"
     ],
     "pendingReviewPullRequests": []
   },
@@ -2559,7 +2560,7 @@
     "productionReady": false
   },
   "currentMainDocumentationCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e",
-  "currentMainCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e",
+  "currentMainCommit": "e131df9e9ca12f60de87923af81851c583277132",
   "lastTechnicalMerges": [
     {
       "pullRequest": 667,
@@ -2655,6 +2656,11 @@
       "pullRequest": 745,
       "mergeCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e",
       "summary": "PR #745 synchronisiert STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE mit PR #743. Die Dokumente halten die Native-Datenwurzel auf 0750 root:wk-runtime sowie die erfolgreiche Security-/Runtime-Preflight fest; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
+    },
+    {
+      "pullRequest": 746,
+      "mergeCommit": "e131df9e9ca12f60de87923af81851c583277132",
+      "summary": "Tracker-Pointer-Synchronisation nach PR #745; RC1 und productionReady=false unverändert."
     }
   ],
   "latestEvidenceConsolidation": {
@@ -2960,6 +2966,11 @@
       "pullRequest": 745,
       "mergeCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e",
       "summary": "PR #745 synchronisiert STATUS, ROADMAP und PRODUCTION-E2E-PLAN-DE mit PR #743. Die Dokumente halten die Native-Datenwurzel auf 0750 root:wk-runtime sowie die erfolgreiche Security-/Runtime-Preflight fest; RC1, Countdown 84/100 und productionReady=false bleiben unverändert."
+    },
+    {
+      "pullRequest": 746,
+      "mergeCommit": "e131df9e9ca12f60de87923af81851c583277132",
+      "summary": "Tracker-Pointer-Synchronisation nach PR #745; RC1 und productionReady=false unverändert."
     }
   ],
   "latestRuntimeFix": {
@@ -3135,5 +3146,14 @@
     "sourceHardeningCommit": "3cb1fc0cc40fd7f5e561f803856c9cdd0212edf9",
     "liveGateStatus": "passed-automated-security-hardening-preflight-only-no-immutable-rc-run",
     "documentationPullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/745"
+  },
+  "latestTrackerSync": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/746",
+    "mergeCommit": "e131df9e9ca12f60de87923af81851c583277132",
+    "qualification": "tracker-synchronization-only; not production evidence",
+    "productionReady": false,
+    "summary": "PR #746 synchronisiert den Tracker nach der Dokumentationsänderung aus PR #745. Der Main-Zeiger ist e131df9; der dokumentierte Code-Stand bleibt 3cb1fc0 und der Dokumentationsstand 393f0be.",
+    "currentMainCommit": "e131df9e9ca12f60de87923af81851c583277132",
+    "currentMainDocumentationCommit": "393f0bec0f1c0278b83b71c158f205866c738e9e"
   }
 }
