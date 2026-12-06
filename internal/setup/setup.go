@@ -115,23 +115,48 @@ func command(ctx context.Context, name string, args ...string) error {
 	c.Stdin = nil
 	return c.Run()
 }
+func runtimeIdentity() (int, int, error) {
+	u, e := user.Lookup("wk-runtime")
+	if e != nil {
+		return 0, 0, e
+	}
+	uid, e := strconv.Atoi(u.Uid)
+	if e != nil {
+		return 0, 0, e
+	}
+	gid, e := strconv.Atoi(u.Gid)
+	if e != nil {
+		return 0, 0, e
+	}
+	return uid, gid, nil
+}
 func owned(path string, service bool) error {
 	if !service {
 		return nil
 	}
-	u, e := user.Lookup("wk-runtime")
-	if e != nil {
-		return e
-	}
-	uid, e := strconv.Atoi(u.Uid)
-	if e != nil {
-		return e
-	}
-	gid, e := strconv.Atoi(u.Gid)
+	uid, gid, e := runtimeIdentity()
 	if e != nil {
 		return e
 	}
 	return os.Chown(path, uid, gid)
+}
+// protectCredentialDirectory prevents the runtime account from replacing its
+// credential files while still allowing it to traverse the directory. Files
+// remain owned by wk-runtime with mode 0600; only root controls their names.
+func protectCredentialDirectory(path string, service bool) error {
+	uid, gid, mode := 0, 0, os.FileMode(0700)
+	if service {
+		_, runtimeGID, e := runtimeIdentity()
+		if e != nil {
+			return e
+		}
+		gid = runtimeGID
+		mode = 0750
+	}
+	if e := os.Chown(path, uid, gid); e != nil {
+		return e
+	}
+	return os.Chmod(path, mode)
 }
 func write(path string, b []byte, service bool) error {
 	if e := safefile.Write(path, b, 0600); e != nil {
@@ -149,7 +174,10 @@ func pairFiles(dir string, p pki.Pair, service bool) error {
 	if e := os.MkdirAll(dir, 0700); e != nil {
 		return e
 	}
-	if e := owned(dir, service); e != nil {
+	if e := safefile.ValidateCreateParent(filepath.Join(dir, "client.crt")); e != nil {
+		return e
+	}
+	if e := protectCredentialDirectory(dir, service); e != nil {
 		return e
 	}
 	if e := write(filepath.Join(dir, "client.crt"), p.Cert, service); e != nil {
