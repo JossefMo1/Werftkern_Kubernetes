@@ -41,6 +41,14 @@ class NativePackageLayoutTests(unittest.TestCase):
         self.assertIn("/usr/bin/werft --help", content)
         self.assertIn("/usr/bin/werft-ops --help", content)
 
+    def test_postinst_restricts_native_data_root(self):
+        content = POSTINST.read_text()
+        self.assertIn(
+            "install -d -m 0750 -o root -g wk-runtime /var/lib/werftkern",
+            content,
+        )
+        self.assertNotIn("install -d -m 0755 /var/lib/werftkern", content)
+
     def test_native_package_messages_match_current_scope(self):
         postinst = POSTINST.read_text().lower()
         self.assertIn('native single-host package installed', postinst)
