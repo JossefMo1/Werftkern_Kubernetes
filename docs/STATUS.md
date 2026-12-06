@@ -1,3 +1,11 @@
+## RC1-Attestation-Prüfung nach PR #749/#750 (2026-12-06)
+
+Die Prüfung des unveränderten Pre-Release-Candidates `v0.2.0-rc.1` auf `db27ffd49965aea952e13826e0899960b4a5898a` fand im ausgelieferten Workflow-Artefakt einen echten Integritätsfehler: `ATTESTATION_SHA256SUMS` enthielt `release-assets/attestations/*`, obwohl das extrahierte Artefakt `attestations/*` als Root enthält. Die Basis-`SHA256SUMS` war erfolgreich; die selbständige Attestation-Prüfung schlug fehl.
+
+RC1 wurde nicht verändert und nicht nachqualifiziert. [PR #749](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/749) erzeugt und prüft die Attestation-Prüfsummen künftig relativ zum Upload-Root; [PR #750](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/750) dokumentiert Befund und erforderliche Neubewertung. Die PR-/Post-Merge-Checks waren erfolgreich, einschließlich Real-etcd im Native-Workflow. Die lokale relative Nachprüfung bestand, ist aber keine Live- oder RC1-Evidence.
+
+Ein neuer unveränderlicher RC muss aus dem korrigierten Workflow gebaut und vollständig verifiziert werden. Countdown bleibt **84/100**, `productionReady=false`; kein Production-Gate wird dadurch geschlossen.
+
 ## Native-Datenwurzel auf 0750 nach PR #743 (2026-12-06)
 
 [PR #743](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/743) begrenzt die Native-Datenwurzel `/var/lib/werftkern` auf Modus `0750` und `root:wk-runtime`. Debian-Postinst und `ensureDataRoot` setzen dieselbe Parent-Grenze; die darunterliegenden Secret-/Volume-Pfade bleiben privat. Package-Layout- und Setup-Regressionen sichern die Grenze.
