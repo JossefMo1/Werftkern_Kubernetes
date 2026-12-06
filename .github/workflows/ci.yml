@@ -287,7 +287,7 @@ jobs:
           test "$(sudo stat -c '%U:%G:%a' /etc/werftkern)" = "root:wk-runtime:750"
           test "$(sudo stat -c '%U:%G:%a' /var/lib/werftkern)" = "root:wk-runtime:750"
           for dir in control-pki etcd-pki etcd-client-pki agent-pki; do
-            test "$(sudo stat -c '%U:%G:%a' "/etc/werftkern/$dir")" = "wk-runtime:wk-runtime:700"
+            test "$(sudo stat -c '%U:%G:%a' "/etc/werftkern/$dir")" = "root:wk-runtime:750"
             for file in client.crt client.key ca.crt; do
               if sudo test -e "/etc/werftkern/$dir/$file"; then
                 test "$(sudo stat -c '%U:%G:%a' "/etc/werftkern/$dir/$file")" = "wk-runtime:wk-runtime:600"
@@ -313,7 +313,7 @@ jobs:
               "checks": {
                   "aptPackageInstall": "passed",
                   "rootSetup": "passed",
-                  "serviceOwnedPkiParents": "passed",
+                  "rootOwnedPkiParents": "passed",
                   "etcdControllerAgentActive": "passed",
                   "mtlsHealth": "passed",
                   "cliStatus": "passed",
