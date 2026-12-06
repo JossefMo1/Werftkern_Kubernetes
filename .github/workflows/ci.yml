@@ -289,7 +289,18 @@ jobs:
           for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
             sudo systemctl is-active --quiet "$unit"
           done
-          sudo werft health --all --json > evidence/package-setup-smoke/health.json
+          wait_for_health() {
+            local output="$1"
+            for attempt in $(seq 1 60); do
+              if sudo werft health --all --json > "$output"; then
+                return 0
+              fi
+              sleep 1
+            done
+            sudo werft health --all --json > "$output" || true
+            return 1
+          }
+          wait_for_health evidence/package-setup-smoke/health.json
           sudo werft status --json > evidence/package-setup-smoke/status.json
           test "$(sudo stat -c '%U:%G:%a' /etc/werftkern)" = "root:wk-runtime:750"
           test "$(sudo stat -c '%U:%G:%a' /var/lib/werftkern)" = "root:wk-runtime:750"
@@ -329,7 +340,7 @@ jobs:
           for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
             restart_and_wait "$unit"
           done
-          sudo werft health --all --json > evidence/package-setup-smoke/health-after-restart.json
+          wait_for_health evidence/package-setup-smoke/health-after-restart.json
           sudo werft status --json > evidence/package-setup-smoke/status-after-restart.json
           # Verify the least-privilege boundary without printing key material.
           # The service key must remain unreadable by an unrelated account.
