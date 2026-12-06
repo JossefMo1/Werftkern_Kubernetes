@@ -2,6 +2,7 @@ package safefile
 
 import (
 	"os"
+	"syscall"
 	"path/filepath"
 	"strings"
 	"testing"
