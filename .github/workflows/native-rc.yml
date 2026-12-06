@@ -294,8 +294,11 @@ jobs:
             --arg releaseUrl "$RELEASE_URL" \
             '{schema:"werftkern/native-attestation-summary/v1",sourceCommit:$commit,candidateTag:$tag,candidateRef:$ref,productionReady:false,provenance:{id:$provenanceId,url:$provenanceUrl},sbom:{id:$sbomId,url:$sbomUrl},releaseSet:{id:$releaseId,url:$releaseUrl}}' \
             > release-assets/attestation-summary.json
-          sha256sum release-assets/attestations/*.json release-assets/attestation-summary.json \
-            > release-assets/ATTESTATION_SHA256SUMS
+          (
+            cd release-assets
+            sha256sum attestations/*.json attestation-summary.json > ATTESTATION_SHA256SUMS
+            sha256sum --check ATTESTATION_SHA256SUMS
+          )
 
       - name: Upload the signed RC evidence without publishing a release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
