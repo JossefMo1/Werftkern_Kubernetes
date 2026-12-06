@@ -275,6 +275,8 @@ jobs:
             # Emit metadata only: paths, types, modes and owners; never credential contents.
             sudo namei -l /etc/werftkern/etcd-client-pki/ca.crt >&2 || true
             sudo namei -l /var/lib/werftkern/agent/journal.json >&2 || true
+            sudo namei -l /usr/share/werftkern/demo-image.tar >&2 || true
+            sudo stat -c '%U:%G:%a %n' /usr/share/werftkern /usr/share/werftkern/demo-image.tar >&2 || true
             sudo find /etc/werftkern /var/lib/werftkern -mindepth 1 -maxdepth 2 \
               -printf '%y %m %u %g %p -> %l\n' \
               | LC_ALL=C sort >&2 || true
