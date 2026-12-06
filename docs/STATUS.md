@@ -1,3 +1,11 @@
+## RC3-Live-Gates: No-Go und Installationsfix (2026-12-06)
+
+Der Pre-Release-Candidate [v0.2.0-rc.3](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.3) war exakt an den Tag-Commit `6fad5ce4f13120d45f5bd0b47e6597dc9a472987` gebunden. Build/Attestation, Source/Privacy, Kubernetes-Contracts, Native-Test und Real-etcd liefen erfolgreich. Die taggebundenen [Real-VM](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47670843259/job/146150233979), [Upgrade/Rollback](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47670843259/job/146150233945) und [Load/Soak](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47670843259/job/146150233914)-Läufe scheiterten jedoch beim installierten Setup mit `CREDENTIAL_PARENT_DIRECTORY_UNSAFE`. RC3 bleibt unverändert **No-Go** und wird nicht nachqualifiziert; die Release-Metadaten melden `immutable=false` und keine Assets.
+
+[PR #766](https://github.com/JossefMo1/Werftkern_Kubernetes/pull/766) wurde als `5b11887d46c1e0c0a1a92fcd34a744405edf50a7` gemergt. Der echte [Ubuntu-24.04-Paket-Smoke](https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47695200886/job/146226482952) besteht nun: Debian-Paketinstallation, privilegiertes `werft setup`, etcd/Controller/Agent, mTLS-Health, CLI-Status und Berechtigungsgrenzen. Dieser Lauf ist ausdrücklich Fresh-Runner-Preflight und kein unveränderliches Production-Gate.
+
+Countdown bleibt **84/100**, `productionReady=false`, Entscheidung **no-go**. Für den nächsten Lauf ist ein neuer unveränderlicher RC auf Main `5b11887d46c1e0c0a1a92fcd34a744405edf50a7` erforderlich; RC3 bleibt unverändert.
+
 ## RC2-Live-Gates: No-Go und Root-Setup-Fix (2026-12-06)
 
 Der Pre-Release-Candidate [v0.2.0-rc.2](https://github.com/JossefMo1/Werftkern_Kubernetes/releases/tag/v0.2.0-rc.2) ist unveränderlich an den Tag-Commit `cd2fda5f00e02d348b861460c7c7c0b386763fb1` gebunden. Build/Attestation, Contracts, Publication-Audit und Real-etcd liefen erfolgreich. Die taggebundenen Ubuntu-Upgrade/Rollback- und Load/Soak-Läufe scheiterten jedoch beide beim Setup mit `PARENT_OWNER_UNTRUSTED`; deshalb wurde kein Production-Gate geschlossen und RC2 wird nicht nachqualifiziert.
