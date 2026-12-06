@@ -2,7 +2,7 @@
   "schema": "werftkern/production-tracker/v1",
   "status": "active-not-production-ready",
   "productionReady": false,
-  "updatedAt": "2026-12-06T03:56:16Z",
+  "updatedAt": "2026-12-06T05:57:31Z",
   "decision": {
     "status": "no-go",
     "decidedAt": "2026-12-04T12:47:00Z",
@@ -3189,6 +3189,22 @@
       "contracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47595837207",
       "sourcePrivacy": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47595837148",
       "realEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47595837168/job/145912496206"
+    }
+  },
+  "latestSecurityDocumentation": {
+    "pullRequest": "https://github.com/JossefMo1/Werftkern_Kubernetes/pull/753",
+    "mergeCommit": "833aa5df3ea5438edd14f8a6ec1a3e162f499a70",
+    "qualification": "security-documentation-correction-only; not production evidence",
+    "productionReady": false,
+    "summary": "PR #753 korrigiert GITHUB-SECURITY-SETTINGS.md: Die Dokumentation behauptet keine aktive Review-/CODEOWNERS-Pflicht mehr, wenn das Live-Ruleset required_approving_review_count=0 und require_code_owner_review=false meldet. Tag-Schutz und Token-/Security-Service-Details bleiben ausdrücklich offen.",
+    "automatedChecks": {
+      "pullRequestNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615080160",
+      "pullRequestContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615080162",
+      "pullRequestPublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615080185",
+      "postMergeNative": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295867",
+      "postMergeContracts": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295868",
+      "postMergePublicationAudit": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295886",
+      "postMergeRealEtcdJob": "https://github.com/JossefMo1/Werftkern_Kubernetes/actions/runs/47615295867/job/145973946139"
     }
   }
 }
