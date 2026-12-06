@@ -302,6 +302,11 @@ jobs:
           }
           wait_for_health evidence/package-setup-smoke/health.json
           sudo werft status --json > evidence/package-setup-smoke/status.json
+          # Explicitly prove that the local Docker Engine required by the
+          # Native Single-Host scope is active and reachable by the worker.
+          sudo systemctl is-active --quiet docker.service
+          sudo docker info --format '{{.ServerVersion}}' > evidence/package-setup-smoke/docker-server-version.txt
+          test -s evidence/package-setup-smoke/docker-server-version.txt
           test "$(sudo stat -c '%U:%G:%a' /etc/werftkern)" = "root:wk-runtime:750"
           test "$(sudo stat -c '%U:%G:%a' /var/lib/werftkern)" = "root:wk-runtime:750"
           for dir in control-pki etcd-pki etcd-client-pki agent-pki; do
@@ -345,6 +350,9 @@ jobs:
           # Verify the least-privilege boundary without printing key material.
           # The service key must remain unreadable by an unrelated account.
           key_path="/etc/werftkern/agent-pki/client.key"
+          # Do not let a missing credential make the negative authorization
+          # assertion vacuously pass.
+          test -f "$key_path"
           if sudo test -e "$key_path"; then
             if sudo -u nobody test -r "$key_path" || sudo -u nobody sh -c "cat \"$key_path\" >/dev/null" >/dev/null 2>&1; then
               echo "agent private key is readable by nobody" >&2
@@ -367,6 +375,7 @@ jobs:
                   "rootSetup": "passed",
                   "rootOwnedPkiParents": "passed",
                   "etcdControllerAgentActive": "passed",
+                  "dockerEngine": "passed",
                   "serviceRestartRecovery": "passed",
                   "mtlsHealth": "passed",
                   "cliStatus": "passed",
