@@ -341,7 +341,17 @@ jobs:
           wait_for_status evidence/package-setup-smoke/status.json
           # Explicitly prove that the local Docker Engine required by the
           # Native Single-Host scope is active and reachable by the worker.
-          sudo systemctl is-active --quiet docker.service
+          wait_for_docker() {
+            for attempt in $(seq 1 60); do
+              if sudo systemctl is-active --quiet docker.service; then
+                return 0
+              fi
+              sleep 1
+            done
+            sudo systemctl status --no-pager docker.service >&2 || true
+            return 1
+          }
+          wait_for_docker
           sudo docker info --format '{{.ServerVersion}}' > evidence/package-setup-smoke/docker-server-version.txt
           test -s evidence/package-setup-smoke/docker-server-version.txt
           test "$(sudo stat -c '%U:%G:%a' /etc/werftkern)" = "root:wk-runtime:750"
