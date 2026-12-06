@@ -8,17 +8,21 @@ blocked; public source availability is not production approval.
 **Commit GPG/SSH signatures must remain OPTIONAL.** Do not turn on
 `Require signed commits` or `Commits must have verified signatures`.
 
-## Verified public-repository settings (2026-10-15)
+## Verified public-repository settings (last checked 2026-12-06)
 
 - `main` is covered by the active `Protect main` ruleset.
 - Direct deletion and non-fast-forward updates are blocked.
-- Pull requests, one approval, CODEOWNERS review, stale-review dismissal,
-  last-push approval and conversation resolution are required.
+- Pull requests, merge commits, stale-review dismissal, resolved
+  conversations and bypass denial are enforced.
+- The live ruleset currently reports `required_approving_review_count=0` and
+  `require_code_owner_review=false`; an independent reviewer is therefore
+  not yet enforced. This remains open in issue #7.
 - `publication-audit`, `contracts`, `test` and `real-etcd` are required checks
   for the default branch.
-- Actions default permissions are read-only and Actions cannot approve reviews.
-- Dependabot security updates, secret scanning, push protection and private
-  vulnerability reporting are enabled.
+- Commit signatures are not required.
+- Actions default permissions, Dependabot, secret-scanning and vulnerability
+  reporting details are not fully readable through the available integration;
+  do not treat them as independently verified.
 - An independent reviewer still needs access before issue #7 can be closed.
 
 ## Controls already stored in the source repository
@@ -46,21 +50,19 @@ Actions to create/approve PRs only if demonstrably needed.
 Restrict/review who can register self-hosted runners; keep permanent
 production machines completely out of untrusted code paths.
 
-II. **Branch protection / rulesets**, when available for the plan:
-  - Target `main` and stable release/tag refs.
-  - Require pull requests instead of direct pushes (including owner where
-    supported), required passing status checks for the selected stable
-    CI job names (publication-audit, contracts, test, real-etcd), and
-    require conversation resolution.
-  - Require code-owner reviews; at least one *independent* reviewer
-    must have access. GitHub does not count self-approval. If working
-    alone, invite a trusted reviewer before enforcing this policy.
-  - Dismiss stale approvals on changed code; block force pushes,
-    branch deletion and bypass access for non-maintainers.
+II. **Branch protection / rulesets**:
+  - Keep `main` and stable release/tag refs protected.
+  - The active `main` ruleset already requires pull requests, selected
+    checks and conversation resolution; retain the no-bypass and
+    non-fast-forward/deletion controls.
+  - After a second trusted maintainer is available, raise the review count
+    and enable CODEOWNERS review. GitHub does not count self-approval.
+  - Verify tag protection separately; it is not covered by the current
+    `main` ruleset evidence.
   - **Do not enable Require signed commits**. Both signed and unsigned
     commits should be allowed if all other gates pass.
-  - Confirm by opening the `main` branch details: `protected:true`
-    and the expected required checks should actually appear.
+  - Confirm changes through the normal protected merge path and record the
+    exact ruleset evidence in issue #7.
 
 III. Keep security-advisory reviews and a confidential vulnerability-report
 channel operational; do not post exploit details in public issues.
@@ -69,9 +71,11 @@ channel operational; do not post exploit details in public issues.
 
 The 2026-10-12 private-repository snapshot recorded unavailable rulesets and
 private vulnerability reporting. After the owner changed visibility to PUBLIC
-on 2026-10-15, the ruleset and public security controls became configurable and
-were verified as listed above. Source files alone do **not** enable branch
-protection; re-check the live settings after administrator changes.
+on 2026-10-15, the active `main` ruleset and required CI contexts became
+readable and were rechecked on 2026-12-06. Review-count/CODEOWNERS enforcement,
+tag protection and several token/security-service details remain open or
+integration-limited. Source files alone do **not** enable branch protection;
+re-check the live settings after administrator changes.
 
 ## Release blockers
 
