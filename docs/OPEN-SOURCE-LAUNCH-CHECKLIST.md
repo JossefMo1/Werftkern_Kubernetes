@@ -13,6 +13,30 @@ succeed for the exact current main commit. No binaries or external distribution
 are authorized. The private alpha does not replace the requirements below
 for a future PUBLIC release. Never label it production-ready.
 
+## Current public-repository follow-up (verified 2026-12-06)
+
+The repository is already PUBLIC. The private-to-public procedure and private-plan
+wording below are retained as historical context; they are not current evidence
+or authorization.
+
+- The active `Protect main` ruleset targets `main`, denies bypass, and requires
+  pull requests, merge commits, stale-review dismissal, resolved conversations
+  and the published CI contexts `publication-audit`, `contracts`, `test`
+  and `real-etcd`.
+- Live ruleset evidence reports `required_approving_review_count=0` and
+  `require_code_owner_review=false`; an independent maintainer review is not
+  enforced yet. Issue [#7](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/7)
+  remains open.
+- Tag protection, default `GITHUB_TOKEN` permissions, Dependabot, secret
+  scanning and vulnerability-reporting details are not fully verified through
+  the available integration. They remain unchecked; source files alone do not
+  prove these settings. See
+  [docs/GITHUB-SECURITY-SETTINGS.md](GITHUB-SECURITY-SETTINGS.md).
+- The current release candidate is a prerelease with no assets and
+  `immutable=false`; its attestation checksum-path defect is documented in
+  [issue #16](https://github.com/JossefMo1/Werftkern_Kubernetes/issues/16).
+  Production publication remains on hold.
+
 ## Required checks (must be recorded by a maintainer)
 
 - [ ] **Ownership and IP**: verify permission to redistribute each reused
@@ -41,16 +65,13 @@ for a future PUBLIC release. Never label it production-ready.
   do not silently rename native `0.2.0-dev.4` or Kubernetes `0.1.0-dev.3`.
   Review BOTH existing releases and every public branch/tag. A visibility change
   does not update their notes or move their immutable source commits.
-- [ ] **Security settings**: enable Dependabot alerts and least-privilege
-  Actions permissions now. Protect `main` with PR reviews and status checks
-  if the current GitHub plan permits private-repository rules; verify its
-  protections immediately upon PUBLIC conversion otherwise. Enable available
-  GitHub secret scanning and push protection on the public repository; use
-  an independent history scanner *before* publication because the GitHub
-  repository's private-plan features may be limited. Private vulnerability
-  reporting was unavailable on the reviewed PRIVATE repository, so prepare a
-  confidential interim channel and enable GitHub reporting immediately
-  after the repository becomes public.
+- [ ] **Security settings (historical checklist; re-validate live state)**:
+  confirm Dependabot alerts, least-privilege Actions permissions, branch/ruleset
+  protections, available secret scanning/push protection and vulnerability
+  reporting. The reviewed PRIVATE-repository limitation is historical; the
+  current public-state evidence is recorded above and in
+  `docs/GITHUB-SECURITY-SETTINGS.md`. Do not mark this item from source text
+  alone.
 - [ ] **Threat model + scope**: review root/SSH, cloud deletion, fencing,
   credentials, SSL termination, snapshot restore and upgrade contracts. No
   production claims without independent assessment.
@@ -65,7 +86,7 @@ is expected to report `BLOCKED` because the production evidence gates
 are incomplete. **Do not edit JSON flags to make it pass**. Production
 qualification requires separate real-world evidence and independent review.
 
-## Public visibility change (only AFTER all checks pass)
+## Historical private-to-public procedure (already completed)
 
 The internal alpha is produced automatically by `.github/workflows/auto-alpha-release.yml`
 while the repository stays private. This section applies solely when approving
