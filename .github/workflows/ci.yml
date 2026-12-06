@@ -261,6 +261,56 @@ jobs:
           werft-ops --help > "$RUNNER_TEMP/werft-ops-installed-help.txt"
           grep -q -- "native-bootstrap" "$RUNNER_TEMP/werft-ops-installed-help.txt"
           werft --help > "$RUNNER_TEMP/werft-installed-help.txt"
+          mkdir -p evidence/package-setup-smoke
+          # Exercise the actual privileged package path that RC2 exposed. This
+          # is a fresh-runner preflight only; it is not immutable RC evidence.
+          sudo env WERFT_DISPOSABLE_VM=1 timeout 180s werft setup \
+            --name package-smoke \
+            --address 127.0.0.1 \
+            | tee evidence/package-setup-smoke/setup.txt
+          for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
+            sudo systemctl is-active --quiet "$unit"
+          done
+          sudo werft health --all --json > evidence/package-setup-smoke/health.json
+          sudo werft status --json > evidence/package-setup-smoke/status.json
+          test "$(sudo stat -c '%U:%G:%a' /etc/werftkern)" = "root:wk-runtime:750"
+          test "$(sudo stat -c '%U:%G:%a' /var/lib/werftkern)" = "root:wk-runtime:750"
+          for dir in control-pki etcd-pki etcd-client-pki agent-pki; do
+            test "$(sudo stat -c '%U:%G:%a' "/etc/werftkern/$dir")" = "wk-runtime:wk-runtime:700"
+            for file in client.crt client.key ca.crt; do
+              if sudo test -e "/etc/werftkern/$dir/$file"; then
+                test "$(sudo stat -c '%U:%G:%a' "/etc/werftkern/$dir/$file")" = "wk-runtime:wk-runtime:600"
+              fi
+            done
+          done
+          {
+            sudo stat -c '%U:%G:%a %n' /etc/werftkern /var/lib/werftkern
+            for dir in control-pki etcd-pki etcd-client-pki agent-pki; do
+              sudo stat -c '%U:%G:%a %n' "/etc/werftkern/$dir"
+            done
+          } > evidence/package-setup-smoke/permissions.txt
+          python3 - "$GITHUB_SHA" > evidence/package-setup-smoke/result.json <<'PY'
+          import json
+          import sys
+
+          print(json.dumps({
+              "schema": "werftkern/package-setup-smoke/v1",
+              "sourceCommit": sys.argv[1],
+              "platform": "ubuntu-24.04-amd64",
+              "topology": "one-controller-one-local-worker",
+              "status": "passed",
+              "checks": {
+                  "aptPackageInstall": "passed",
+                  "rootSetup": "passed",
+                  "serviceOwnedPkiParents": "passed",
+                  "etcdControllerAgentActive": "passed",
+                  "mtlsHealth": "passed",
+                  "cliStatus": "passed",
+              },
+              "qualification": "fresh-runner-package-preflight-only; not immutable RC production evidence",
+              "productionReady": False,
+          }, sort_keys=True))
+          PY
 
       - name: Actual previous verifier authenticates target package (ephemeral test signature only)
         if: env.WERFT_COMPAT_BASE_AVAILABLE == 'true'
@@ -321,6 +371,7 @@ jobs:
             evidence/native-security-tests.txt
             evidence/agent-compat/*.txt
             evidence/agent-compat/*.log
+            evidence/package-setup-smoke/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: upgrade-lab-current-source-baseline
