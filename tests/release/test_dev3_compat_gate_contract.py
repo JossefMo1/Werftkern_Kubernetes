@@ -7,6 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 SCRIPT = ROOT / "scripts" / "test-agent-compat.sh"
 BASELINE = "67f5617188a8536d0ce915267a27ed552e55687e"
+BUNDLE_SHA256 = "ae14dd172a8286876b0f6d8f1b2806d4d1da5012ca633b48cf1eecad5a9b7fd8"
 
 
 class Dev3CompatibilityGateContractTests(unittest.TestCase):
@@ -36,7 +37,8 @@ class Dev3CompatibilityGateContractTests(unittest.TestCase):
             self.script,
         )
         self.assertIn("no mock fallback", self.script)
-        self.assertIn("sha256-pinned-maintainer-delivery", self.script)
+        self.assertIn(BUNDLE_SHA256, self.script)
+        self.assertIn("scripts/validate-dev3-baseline.py", self.script)
         self.assertIn("WERFT_COMPAT_MANIFEST", self.script)
 
     def test_compatibility_step_is_not_unconditionally_enabled(self):
