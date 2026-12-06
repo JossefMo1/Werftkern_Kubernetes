@@ -286,8 +286,19 @@ jobs:
             done
             exit "$setup_rc"
           fi
+          wait_for_active() {
+            local unit="$1"
+            for attempt in $(seq 1 60); do
+              if sudo systemctl is-active --quiet "$unit"; then
+                return 0
+              fi
+              sleep 1
+            done
+            sudo systemctl status --no-pager "$unit" >&2 || true
+            return 1
+          }
           for unit in werftkern-etcd.service werftkern-control.service werftkern-agent.service; do
-            sudo systemctl is-active --quiet "$unit"
+            wait_for_active "$unit"
           done
           wait_for_health() {
             local output="$1"
@@ -373,17 +384,6 @@ jobs:
           # Restart etcd, control and the local worker in dependency order. This
           # proves the installed units recover on the same fresh host without
           # turning the preflight into immutable RC evidence.
-          wait_for_active() {
-            local unit="$1"
-            for attempt in $(seq 1 60); do
-              if sudo systemctl is-active --quiet "$unit"; then
-                return 0
-              fi
-              sleep 1
-            done
-            sudo systemctl status --no-pager "$unit" >&2 || true
-            return 1
-          }
           restart_and_wait() {
             local unit="$1"
             sudo systemctl restart "$unit"
