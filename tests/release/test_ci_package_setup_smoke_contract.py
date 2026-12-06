@@ -18,10 +18,11 @@ class PackageSetupSmokeContractTests(unittest.TestCase):
             "sudo werft health --all --json",
             "sudo werft status --json",
             "control-pki etcd-pki etcd-client-pki agent-pki",
-            "wk-runtime:wk-runtime:700",
+            "root:wk-runtime:750",
             "root:wk-runtime:750",
             "werftkern/package-setup-smoke/v1",
             "fresh-runner-package-preflight-only; not immutable RC production evidence",
+            '"rootOwnedPkiParents": "passed"',
             '"productionReady": False',
             "evidence/package-setup-smoke/",
         )
