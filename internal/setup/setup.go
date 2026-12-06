@@ -115,23 +115,48 @@ func command(ctx context.Context, name string, args ...string) error {
 	c.Stdin = nil
 	return c.Run()
 }
+func runtimeIdentity() (int, int, error) {
+	u, e := user.Lookup("wk-runtime")
+	if e != nil {
+		return 0, 0, e
+	}
+	uid, e := strconv.Atoi(u.Uid)
+	if e != nil {
+		return 0, 0, e
+	}
+	gid, e := strconv.Atoi(u.Gid)
+	if e != nil {
+		return 0, 0, e
+	}
+	return uid, gid, nil
+}
 func owned(path string, service bool) error {
 	if !service {
 		return nil
 	}
-	u, e := user.Lookup("wk-runtime")
-	if e != nil {
-		return e
-	}
-	uid, e := strconv.Atoi(u.Uid)
-	if e != nil {
-		return e
-	}
-	gid, e := strconv.Atoi(u.Gid)
+	uid, gid, e := runtimeIdentity()
 	if e != nil {
 		return e
 	}
 	return os.Chown(path, uid, gid)
+}
+// protectCredentialDirectory prevents the runtime account from replacing its
+// credential files while still allowing it to traverse the directory. Files
+// remain owned by wk-runtime with mode 0600; only root controls their names.
+func protectCredentialDirectory(path string, service bool) error {
+	uid, gid, mode := 0, 0, os.FileMode(0700)
+	if service {
+		_, runtimeGID, e := runtimeIdentity()
+		if e != nil {
+			return e
+		}
+		gid = runtimeGID
+		mode = 0750
+	}
+	if e := os.Chown(path, uid, gid); e != nil {
+		return e
+	}
+	return os.Chmod(path, mode)
 }
 func write(path string, b []byte, service bool) error {
 	if e := safefile.Write(path, b, 0600); e != nil {
@@ -149,7 +174,10 @@ func pairFiles(dir string, p pki.Pair, service bool) error {
 	if e := os.MkdirAll(dir, 0700); e != nil {
 		return e
 	}
-	if e := owned(dir, service); e != nil {
+	if e := safefile.ValidateCreateParent(filepath.Join(dir, "client.crt")); e != nil {
+		return e
+	}
+	if e := protectCredentialDirectory(dir, service); e != nil {
 		return e
 	}
 	if e := write(filepath.Join(dir, "client.crt"), p.Cert, service); e != nil {
@@ -229,6 +257,39 @@ func ensureDataVolumeDirectory(root string) error {
 	return nil
 }
 
+
+// ensureAgentDirectory prepares the durable agent state directory before
+// the root-owned setup process starts a root service. Existing directories are
+// repaired to a private 0700 mode; symlinks and non-directories are rejected.
+func ensureAgentDirectory(root string) error {
+	if strings.TrimSpace(root) == "" {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err := ensureDataRoot(root); err != nil {
+		return err
+	}
+	path := filepath.Join(root, "agent")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		info, err = os.Lstat(path)
+	}
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return errors.New("DATA_DIRECTORY_INVALID")
+	}
+	if err = os.Chmod(path, 0700); err != nil {
+		return err
+	}
+	if os.Geteuid() == 0 {
+		return os.Chown(path, 0, 0)
+	}
+	return nil
+}
 
 // ensureDiscoveryDirectory prepares the DNS output directory for the
 // unprivileged discovery synchronizer. The parent is validated before any
@@ -384,8 +445,8 @@ func saveAgent(server, cluster, id, address string, ca []byte, pair pki.Pair) er
 	if e := ensureDiscoveryDirectory(config.Data, true); e != nil {
 		return e
 	}
-	c := config.Agent{Client: config.Client{Server: server, ClusterID: cluster, CA: dir + "/ca.crt", Cert: dir + "/client.crt", Key: dir + "/client.key"}, NodeID: id, InstanceID: model.ID(), Address: address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: "/usr/share/werftkern/demo-image.tar"}
-	if e := os.MkdirAll(config.Data+"/agent", 0700); e != nil {
+	c := config.Agent{Client: config.Client{Server: server, ClusterID: cluster, CA: dir + "/ca.crt", Cert: dir + "/client.crt", Key: dir + "/client.key"}, NodeID: id, InstanceID: model.ID(), Address: address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: config.PackagedDemoArchive}
+	if e := ensureAgentDirectory(config.Data); e != nil {
 		return e
 	}
 	return jsonFile(config.Directory+"/agent.json", c, true)

@@ -14,6 +14,8 @@ import (
 
 const Directory = "/etc/werftkern"
 const Data = "/var/lib/werftkern"
+const PackagedDemoArchive = "/usr/lib/werftkern/demo-image.tar"
+const PackagedDemoMetadata = "/usr/lib/werftkern/demo.json"
 
 type Client struct {
 	Servers   []string `json:"servers,omitempty"`

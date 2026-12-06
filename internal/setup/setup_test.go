@@ -56,6 +56,40 @@ func TestEnsureDataVolumeDirectoryCreatesPrivateDirectory(t *testing.T) {
 	}
 }
 
+func TestEnsureAgentDirectoryRepairsExistingMode(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "werftkern")
+	if err := os.MkdirAll(filepath.Join(root, "agent"), 0777); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureAgentDirectory(root); err != nil {
+		t.Fatalf("repair agent directory: %v", err)
+	}
+	info, err := os.Stat(filepath.Join(root, "agent"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !info.IsDir() || info.Mode().Perm() != 0700 {
+		t.Fatalf("unexpected agent directory: mode=%v dir=%v", info.Mode().Perm(), info.IsDir())
+	}
+}
+
+func TestEnsureAgentDirectoryRejectsSymlink(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "werftkern")
+	if err := ensureDataRoot(root); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(t.TempDir(), "outside")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, filepath.Join(root, "agent")); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureAgentDirectory(root); err == nil || err.Error() != "DATA_DIRECTORY_INVALID" {
+		t.Fatalf("symlink accepted: %v", err)
+	}
+}
+
 func TestEnsureDataVolumeDirectoryRejectsSymlink(t *testing.T) {
 	d := t.TempDir()
 	root := filepath.Join(d, "werftkern")

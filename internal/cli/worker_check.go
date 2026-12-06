@@ -136,7 +136,7 @@ func workerCheck(ctx context.Context, args []string) error {
 	d.DNS = cfg.DNS
 	path := cfg.DemoArchive
 	if path == "" {
-		path = "/usr/share/werftkern/demo-image.tar"
+		path = config.PackagedDemoArchive
 	}
 	if e = verifyDemoArchive(path); e != nil {
 		return e

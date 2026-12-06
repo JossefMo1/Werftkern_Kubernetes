@@ -433,16 +433,16 @@ func agentCommand(ctx context.Context, args []string) error {
 	}
 	c, e := config.Load[config.Agent](*path)
 	if e != nil {
-		return e
+		return fmt.Errorf("AGENT_CONFIG_LOAD_FAILED: %w", e)
 	}
 	unlock, e := lock(filepath.Dir(c.Journal) + "/agent.lock")
 	if e != nil {
-		return e
+		return fmt.Errorf("AGENT_LOCK_FAILED: %w", e)
 	}
 	defer unlock()
 	cl, e := apiclient.New(c.Client)
 	if e != nil {
-		return e
+		return fmt.Errorf("AGENT_CONTROL_CLIENT_FAILED: %w", e)
 	}
 	d := engine.NewDocker(c.Socket, c.Client.ClusterID)
 	d.VolumeRoot = c.VolumeRoot
@@ -464,17 +464,17 @@ func agentCommand(ctx context.Context, args []string) error {
 	if c.DemoArchive != "" {
 		if _, e = os.Stat(c.DemoArchive); e == nil {
 			if e = verifyDemoArchive(c.DemoArchive); e != nil {
-				return e
+				return fmt.Errorf("AGENT_DEMO_ARCHIVE_VERIFY_FAILED: %w", e)
 			}
 			log.Print("loading_packaged_demo_image")
 			if e = d.Load(ctx, c.DemoArchive); e != nil {
-				return e
+				return fmt.Errorf("AGENT_DEMO_IMAGE_LOAD_FAILED: %w", e)
 			}
 		}
 	}
 	a, e := agent.New(c, cl, d)
 	if e != nil {
-		return e
+		return fmt.Errorf("AGENT_STATE_INITIALIZATION_FAILED: %w", e)
 	}
 	return a.Run(ctx)
 }
@@ -913,7 +913,7 @@ func demoCommand(ctx context.Context, args []string) error {
 	if f.NArg() != 0 {
 		return errors.New("UNEXPECTED_ARGUMENT")
 	}
-	m, e := config.Load[DemoMetadata]("/usr/share/werftkern/demo.json")
+	m, e := config.Load[DemoMetadata](config.PackagedDemoMetadata)
 	if e != nil {
 		return e
 	}

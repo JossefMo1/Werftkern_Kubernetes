@@ -156,7 +156,7 @@ func Prepare(t Topology, now time.Time) ([]Kit, error) {
 				return nil, e
 			}
 			pair("agent-pki", ag, ca.Cert)
-			put("agent.json", config.Agent{Client: client("agent-pki", urls[0], urls), NodeID: nodeIDs[h.Name], InstanceID: model.ID(), Address: h.Address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: "/usr/share/werftkern/demo-image.tar"})
+			put("agent.json", config.Agent{Client: client("agent-pki", urls[0], urls), NodeID: nodeIDs[h.Name], InstanceID: model.ID(), Address: h.Address, Journal: config.Data + "/agent/journal.json", Socket: "/var/run/docker.sock", DemoArchive: config.PackagedDemoArchive})
 		}
 		kits = append(kits, k)
 	}
