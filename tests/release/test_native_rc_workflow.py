@@ -58,6 +58,17 @@ class NativeRcWorkflowContractTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.workflow)
 
+    def test_attestation_checksums_are_relative_to_uploaded_artifact_root(self):
+        self.assertIn(
+            "sha256sum attestations/*.json attestation-summary.json > ATTESTATION_SHA256SUMS",
+            self.workflow,
+        )
+        self.assertIn("sha256sum --check ATTESTATION_SHA256SUMS", self.workflow)
+        self.assertNotIn(
+            "sha256sum release-assets/attestations/*.json release-assets/attestation-summary.json",
+            self.workflow,
+        )
+
     def test_signed_rc_still_cannot_claim_production(self):
         self.assertIn(".qualified=false", self.workflow)
         self.assertIn(".productionReady=false", self.workflow)
